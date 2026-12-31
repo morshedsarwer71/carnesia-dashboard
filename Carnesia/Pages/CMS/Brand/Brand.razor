@@ -37,10 +37,10 @@
             <RowTemplate>
                 <MudTd DataLabel="Brand Name">@context.name</MudTd>
                 <MudTd DataLabel="Logo">
-                    <MudImage @onclick="() => ShowImage(context.logoUrl)" Src="@($"https://api.retailsuite.store/{context.logoUrl}")" Alt="" Elevation="25" Class="rounded-lg" Style="width:100px" />
+                    <MudImage @onclick="() => ShowImage(context.logoUrl)" Src="@ApiFiles.Url(context.logoUrl)" Alt="" Elevation="25" Class="rounded-lg" Style="width:100px" />
                 </MudTd>
                 <MudTd DataLabel="Image">
-                    <MudImage @onclick="() => ShowImage(context.imageUrl)" Src="@($"https://api.retailsuite.store/{context.imageUrl}")" Alt="" Elevation="25" Class="rounded-lg" Style="width:100px" />
+                    <MudImage @onclick="() => ShowImage(context.imageUrl)" Src="@ApiFiles.Url(context.imageUrl)" Alt="" Elevation="25" Class="rounded-lg" Style="width:100px" />
                 </MudTd>
                 <MudTd DataLabel="Description">@context.description</MudTd>
                 <MudTd DataLabel="Publish">
@@ -112,7 +112,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Something Went Wrong!", Severity.Error);
-                throw;
             }
         }
     }
@@ -142,7 +141,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Something Went Wrong!", Severity.Error);
-                throw;
             }
         }
     }
@@ -164,7 +162,6 @@
         catch (Exception)
         {
             Snackbar.Add("Something Went Wrong!", Severity.Error);
-            throw;
         }
     }
 

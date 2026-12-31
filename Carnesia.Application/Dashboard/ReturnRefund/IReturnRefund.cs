@@ -9,7 +9,8 @@ namespace Carnesia.Application.Dashboard.ReturnRefund
 {
     public interface IReturnRefund
     {
-        Task<bool> IssueReturnRefund(CreateReturnRefundDTO items);
+        /// <summary>Returns what went wrong, or null.</summary>
+        Task<string?> IssueReturnRefund(CreateReturnRefundDTO items);
         Task<ReturnRefundDTO> GetItem(string trncode, string uid);
     }
 }

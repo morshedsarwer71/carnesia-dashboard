@@ -150,6 +150,10 @@
 
         var DecodedDescription = await _encodeDecode.DecodeBase64ToString(FormData.richDescription);
         await this.QuillNative.LoadHTMLContent(DecodedDescription);
+
+        // The values are filled in already, so Submit must not wait until every field was touched.
+        StateHasChanged();
+        if (form != null) await form.Validate();
     }
 
     [Parameter]
@@ -226,7 +230,7 @@
             }
             catch (Exception)
             {
-                throw;
+                Snackbar.Add("Something Went Wrong!", Severity.Error);
             }
         }
     }
@@ -272,7 +276,7 @@
             }
             catch (Exception)
             {
-                throw;
+                Snackbar.Add("Something Went Wrong!", Severity.Error);
             }
         }
     }

@@ -33,7 +33,7 @@
                 <MudTd DataLabel="URL">@context.url</MudTd>
                 <MudTd DataLabel="URL">@context.description</MudTd>
                 <MudTd DataLabel="Image">
-                    <MudImage @onclick="() => ShowImage(context.imageWebUrl)" Src="@($"https://api.retailsuite.store/{context.imageWebUrl}")" Alt="@context.name" Elevation="25" Class="rounded-lg" Style="width:100px" />
+                    <MudImage @onclick="() => ShowImage(context.imageWebUrl)" Src="@ApiFiles.Url(context.imageWebUrl)" Alt="@context.name" Elevation="25" Class="rounded-lg" Style="width:100px" />
                 </MudTd>
                 <MudTd DataLabel="Publish">
                     <MudSwitch @bind-Checked="@context.isPublish" Color="Color.Primary" @onclick="(() => ToggleBanner(context.id))"/>
@@ -98,7 +98,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Something Went Wrong!", Severity.Error);
-                throw;
             }
         }
     }
@@ -120,7 +119,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Something Went Wrong!", Severity.Error);
-                throw;
             }
         }
     }
@@ -166,7 +164,6 @@
         catch (Exception)
         {
             Snackbar.Add("Something Went Wrong!", Severity.Error);
-            throw;
         }
     }
 }

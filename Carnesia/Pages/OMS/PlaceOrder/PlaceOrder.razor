@@ -520,7 +520,7 @@
                 }
                 catch (Exception)
                 {
-                    throw;
+                    Snackbar.Add("Something Went Wrong!", Severity.Error);
                 }
             }
         }
@@ -554,7 +554,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Internal Server Error!", Severity.Error);
-                throw;
             }
         }
     }

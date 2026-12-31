@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.FullWidthBanner;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.FullWidthBanner;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +22,7 @@ namespace Carnesia.Application.CMS.Services.FullWidthBanner
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("FullWidthBanner/createfullwidthbanner", Banner);
+                await _httpClient.PostAsJsonAsync("FullWidthBanner/createfullwidthbanner", Banner).EnsureSaved();
             }
             catch (Exception)
             {
@@ -34,7 +35,7 @@ namespace Carnesia.Application.CMS.Services.FullWidthBanner
         {
             try
             {
-                await _httpClient.DeleteAsync($"FullWidthBanner/deletefullwidthbanner/{id}");
+                await _httpClient.DeleteAsync($"FullWidthBanner/deletefullwidthbanner/{id}").EnsureSaved();
             }
             catch (Exception)
             {

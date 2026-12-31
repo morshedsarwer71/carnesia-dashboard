@@ -32,7 +32,7 @@
                 <MudTd DataLabel="Name">@context.bannerName</MudTd>
                 <MudTd DataLabel="Placement">@context.bannerPlacement</MudTd>
                 <MudTd DataLabel="Image">
-                    <MudImage @onclick="() => ShowImage(context.imagePath)" Src="@($"https://api.retailsuite.store/{context.imagePath}")" Alt="@context.bannerName" Elevation="25" Class="rounded-lg" Style="width:50px" />
+                    <MudImage @onclick="() => ShowImage(context.imagePath)" Src="@ApiFiles.Url(context.imagePath)" Alt="@context.bannerName" Elevation="25" Class="rounded-lg" Style="width:50px" />
                 </MudTd>
                 <MudTd DataLabel="URL">@context.url</MudTd>
                 <MudTd DataLabel="Publish">
@@ -93,7 +93,6 @@
         catch (Exception)
         {
             Snackbar.Add("Something Went Wrong!", Severity.Error);
-            throw;
         }
     }
 
@@ -119,7 +118,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Something Went Wrong!", Severity.Error);
-                throw;
             }
         }
     }
@@ -141,7 +139,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Something Went Wrong!", Severity.Error);
-                throw;
             }
         }
     }

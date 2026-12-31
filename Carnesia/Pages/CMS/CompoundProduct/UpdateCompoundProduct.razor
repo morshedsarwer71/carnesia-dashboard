@@ -61,10 +61,10 @@
 					<MudNumericField @bind-Value="FormData.shelfLife" Label="Shelf Life" Required="true" RequiredError="Shelf Life is required!" />
 				</MudItem>
 				<MudItem sm="6">
-					<MudTextField @bind-Value="FormData.upSells" Label="Up Sell SKU. Separate with comma" Required="true" RequiredError="Up Sell SKU are required!" />
+					<MudTextField @bind-Value="FormData.upSells" Label="Up Sell SKU. Separate with comma" />
 				</MudItem>
 				<MudItem sm="6">
-					<MudTextField @bind-Value="FormData.crossSells" Label="Cross Sell SKU. Separate with comma" Required="true" RequiredError="Cross Sell SKU required!" />
+					<MudTextField @bind-Value="FormData.crossSells" Label="Cross Sell SKU. Separate with comma" />
 				</MudItem>
 				<MudItem sm="6">
 					<MudTextField @bind-Value="FormData.metaTags" Label="Meta Tags. Separate with comma" Required="true" RequiredError="Meta Tags are required!" />
@@ -192,7 +192,7 @@
 					{
 
 						<MudBadge Icon="@Icons.Filled.DeleteOutline" OnClick="() =>RemoveImage(image.id)" Color="Color.Error" Overlap="true" Class="mx-6 my-4" Style="cursor:pointer">
-							<MudImage Src="@($"https://api.retailsuite.store/{image.imageUrl}")" Alt="" Elevation="25" Class="rounded-lg mx-3" Style="width:100px;" />
+							<MudImage Src="@ApiFiles.Url(image.imageUrl)" Alt="" Elevation="25" Class="rounded-lg mx-3" Style="width:100px;" />
 						</MudBadge>
 					}
 				}
@@ -292,81 +292,58 @@
 	// Get Parent ID and Child As String
 	private async Task GetParentCatId(string s)
 	{
-		if (String.IsNullOrEmpty(s))
-		{
-			CategoryData.parentCatName = s;
-			if (GrandChildCats.Length > 0)
-			{
-				Array.Clear(GrandChildCats, 0, GrandChildCats.Length);
-				CategoryData.gChildCatName = String.Empty;
-			}
-			if (ChildCats.Length > 0)
-			{
-				Array.Clear(ChildCats, 0, ChildCats.Length);
-				CategoryData.childCatName = String.Empty;
-			}
-
-			return;
-		}
+		// A new parent makes the earlier child and grand child choice invalid.
 		CategoryData.parentCatName = s;
+		CategoryData.parentCatId = 0;
+		ClearChildCat();
+		ChildCats = new string[] { };
 
-		if (GrandChildCats.Length > 0)
-		{
-			Array.Clear(GrandChildCats, 0, GrandChildCats.Length);
-			CategoryData.gChildCatName = String.Empty;
-		}
+		if (String.IsNullOrEmpty(s)) return;
 
+		var parent = await _category.GetParentCat(s);
+		if (parent == null) return;
+
+		CategoryData.parentCatId = parent.id;
+		if (parent.child != null) ChildCats = await _category.GetChildCatAsString(parent.child);
+	}
+
+	private void ClearChildCat()
+	{
 		CategoryData.childCatName = String.Empty;
-
-		var result = await _category.GetParentCat(s);
-
-		CategoryData.parentCatId = result.id;
-
-		ChildCats = await _category.GetChildCatAsString(result.child);
+		CategoryData.childCatId = 0;
+		CategoryData.gChildCatName = String.Empty;
+		CategoryData.gChildCatId = 0;
+		GrandChildCats = new string[] { };
 	}
 
 	// Get Child Cat ID and GChild As String
 	private async Task GetChildCatId(string s)
 	{
-		if (String.IsNullOrEmpty(s))
-		{
-			CategoryData.childCatName = s;
-			if (GrandChildCats.Length > 0)
-			{
-				Array.Clear(GrandChildCats, 0, GrandChildCats.Length);
-				CategoryData.gChildCatName = String.Empty;
-			}
-			return;
-		}
-
+		ClearChildCat();
 		CategoryData.childCatName = s;
 
-		var result = await _category.GetParentCat(CategoryData.parentCatName);
+		if (String.IsNullOrEmpty(s)) return;
 
-		var Child = result.child.FirstOrDefault(x => x.childCat == s);
+		var parent = await _category.GetParentCat(CategoryData.parentCatName);
+		var child = parent?.child?.FirstOrDefault(x => x.childCat == s);
+		if (child == null) return;
 
-		CategoryData.childCatId = Child.id;
-
-		GrandChildCats = await _category.GetGrandChildCatAsString(Child.grandChild);
-
-		CategoryData.gChildCatName = String.Empty;
+		CategoryData.childCatId = child.id;
+		if (child.grandChild != null) GrandChildCats = await _category.GetGrandChildCatAsString(child.grandChild);
 	}
 
 	// Get GChild Cat ID
 	private async Task GetGrandChildId(string s)
 	{
 		CategoryData.gChildCatName = s;
+		CategoryData.gChildCatId = 0;
 
-		if (!String.IsNullOrEmpty(s))
-		{
-			var result = await _category.GetParentCat(CategoryData.parentCatName);
+		if (String.IsNullOrEmpty(s)) return;
 
-			var Child = result.child.FirstOrDefault(x => x.childCat == CategoryData.childCatName);
-
-			var GrandChild = Child.grandChild.FirstOrDefault(x => x.gChildCat == s);
-
-			CategoryData.gChildCatId = GrandChild.id;
-		}
+		var parent = await _category.GetParentCat(CategoryData.parentCatName);
+		var child = parent?.child?.FirstOrDefault(x => x.childCat == CategoryData.childCatName);
+		var grandChild = child?.grandChild?.FirstOrDefault(x => x.gChildCat == s);
+		if (grandChild != null) CategoryData.gChildCatId = grandChild.id;
 	}
 
 	// Autocomplite Search Func for ParentCat
@@ -463,7 +440,7 @@
 		}
 
 
-		CategoryList.Add(CategoryData);
+		CategoryList = new List<ProductCategoryDTO> { CategoryData };
 
 		UpdatedProduct.updateFreeProducts = FormData.freeProducts;
 		UpdatedProduct.updateProductDTO = FormData;
@@ -484,7 +461,6 @@
 		catch (Exception)
 		{
 			Snackbar.Add("Internal Server Error!", Severity.Error);
-			throw;
 		}
 	}
 
@@ -499,7 +475,7 @@
 		}
 		catch (Exception)
 		{
-			throw;
+			Snackbar.Add("Something Went Wrong!", Severity.Error);
 		}
 	}
 
@@ -548,7 +524,7 @@
 		}
 		catch (Exception)
 		{
-			throw;
+			Snackbar.Add("Something Went Wrong!", Severity.Error);
 		}
 	}
 }

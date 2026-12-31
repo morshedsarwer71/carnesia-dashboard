@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.ParentProduct;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.ParentProduct;
 using Carnesia.Domain.CMS.SimpleProduct;
 using System;
 using System.Collections.Generic;
@@ -86,7 +87,7 @@ namespace Carnesia.Application.CMS.Services.ParentProduct
                 var list = new List<string>();
                 var products = await GetParentProducts();
                 list.AddRange(products.Select(x => x.name));
-                return list.ToArray();
+                return list.Where(x => x != null).Distinct().ToArray();
         }
 
         public async Task<int> GetParentProductID(string ProductName)
@@ -137,36 +138,7 @@ namespace Carnesia.Application.CMS.Services.ParentProduct
             try
             {
                 var Products = new List<CreateParentProductDTO>();
-                DataTable dt = new DataTable();
-                var fileStream = e.File.OpenReadStream();
-                var ms = new MemoryStream();
-                await fileStream.CopyToAsync(ms);
-                fileStream.Close();
-                ms.Position = 0;
-                ISheet sheet;
-                var xsswb = new XSSFWorkbook(ms);
-                sheet = xsswb.GetSheetAt(0);
-                IRow hr = sheet.GetRow(0);
-                var rl = new List<string>();
-                int cc = hr.LastCellNum;
-                for (int j = 0; j < cc; j++)
-                {
-                    ICell cell = hr.GetCell(j);
-                    dt.Columns.Add(cell.ToString());
-                }
-                for (int j = (sheet.FirstRowNum + 1); j <= sheet.LastRowNum; j++)
-                {
-                    var r = sheet.GetRow(j);
-                    for (int i = r.FirstCellNum; i < cc; i++)
-                    {
-                        rl.Add(r.GetCell(i).ToString());
-                    }
-                    if (rl.Count > 0)
-                    {
-                        dt.Rows.Add(rl.ToArray());
-                    }
-                    rl.Clear();
-                }
+                var dt = await ExcelTable.ReadAsync(e.File);
                 foreach (DataRow row in dt.Rows)
                 {
                     var name = row.Field<string>("ProductName");

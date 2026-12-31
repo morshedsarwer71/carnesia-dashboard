@@ -32,13 +32,13 @@ namespace Carnesia.Application.Dashboard.ReturnRefund
             }
         }
 
-        public async Task<bool> IssueReturnRefund(CreateReturnRefundDTO items)
+        public async Task<string?> IssueReturnRefund(CreateReturnRefundDTO items)
         {
             try
             {
                 var result = await _httpClient.PostAsJsonAsync("Pos/posreturn", items);
 
-                return result.IsSuccessStatusCode;
+                return result.IsSuccessStatusCode ? null : await result.Content.ReadAsStringAsync();
             }
             catch (Exception)
             {

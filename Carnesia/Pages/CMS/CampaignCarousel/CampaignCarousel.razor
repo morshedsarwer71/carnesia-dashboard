@@ -30,7 +30,7 @@
 				<MudTd DataLabel="Url">@context.url</MudTd>
 				<MudTd DataLabel="Description">@context.description</MudTd>
 				<MudTd DataLabel="Image">
-					<MudImage @onclick="() => ShowImage(context.imageUrl)" Src="@($"https://api.retailsuite.store/{context.imageUrl}")" Alt="" Elevation="25" Class="rounded-lg" Style="width:100px" />
+					<MudImage @onclick="() => ShowImage(context.imageUrl)" Src="@ApiFiles.Url(context.imageUrl)" Alt="" Elevation="25" Class="rounded-lg" Style="width:100px" />
 				</MudTd>
 				<MudTd DataLabel="Publish">
 					<MudSwitch @bind-Checked="context.isPublish" Color="Color.Primary" @onclick="() => ToggleCarousel(context.id)" />
@@ -125,7 +125,6 @@
 			catch (Exception)
 			{
 				Snackbar.Add("Internal Server Error!", Severity.Error);
-				throw;
 			}
 		}
 	}

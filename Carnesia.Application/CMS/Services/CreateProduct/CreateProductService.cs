@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.CreateProduct;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.CreateProduct;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +22,7 @@ namespace Carnesia.Application.CMS.Services.CreateProduct
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("Products", ProductData);
+                await _httpClient.PostAsJsonAsync("Products", ProductData).EnsureSaved();
             }
             catch (Exception)
             {

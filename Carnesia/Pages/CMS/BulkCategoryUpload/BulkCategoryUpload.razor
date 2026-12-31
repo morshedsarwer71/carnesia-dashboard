@@ -86,8 +86,7 @@
         }
         catch (Exception)
         {
-            Console.WriteLine("Error!");
-            throw;
+            Snackbar.Add("The file could not be read!", Severity.Error);
         }
     }
 
@@ -96,13 +95,21 @@
     {
         try
         {
-            RejectedCategories = await _childProduct.CreateBulkCategories(Categories);
-            Snackbar.Add("Categories Added Successfully!", Severity.Success);
+            var rejected = await _childProduct.CreateBulkCategories(Categories);
+            if (rejected == null)
+            {
+                Snackbar.Add("Nothing was added!", Severity.Error);
+            }
+            else
+            {
+                RejectedCategories = rejected;
+                if (rejected.Count == 0) Snackbar.Add("Categories Added Successfully!", Severity.Success);
+                else Snackbar.Add($"{rejected.Count} rows were not added!", Severity.Error);
+            }
         }
         catch (Exception)
         {
             Snackbar.Add("Error", Severity.Error);
-            throw;
         }
     }
 

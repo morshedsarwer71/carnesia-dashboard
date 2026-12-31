@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.ChildProduct;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.ChildProduct;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -66,17 +67,24 @@ namespace Carnesia.Application.CMS.Services.ChildProduct
             }
         }
 
+        private class RefusedProduct
+        {
+            public string sku { get; set; }
+            public string description { get; set; }
+        }
+
         public async Task<string> CreateBulkProducts(List<ChildProductDetailsDTO> products)
         {
             try
             {
                 var result = await _httpClient.PostAsJsonAsync("Products/bulk", products);
 
-                if (result.IsSuccessStatusCode)
-                {
-                    return "Products Created Successfully;";
-                }
-                throw new NotImplementedException();
+                if (!result.IsSuccessStatusCode) return "Products were not created!";
+
+                // The API adds the good rows and returns the ones it left out.
+                var refused = JsonConvert.DeserializeObject<List<RefusedProduct>>(await result.Content.ReadAsStringAsync());
+                if (refused == null || refused.Count == 0) return "Products Created Successfully";
+                return $"{products.Count - refused.Count} created, {refused.Count} not: " + string.Join(", ", refused.Take(5).Select(x => $"{x.sku} ({x.description})"));
             }
             catch (Exception)
             {
@@ -106,7 +114,7 @@ namespace Carnesia.Application.CMS.Services.ChildProduct
         {
             try
             {
-                await _httpClient.DeleteAsync($"Products/deleteproductimage/{id}");
+                await _httpClient.DeleteAsync($"Products/deleteproductimage/{id}").EnsureSaved();
             }
             catch (Exception)
             {
@@ -156,7 +164,7 @@ namespace Carnesia.Application.CMS.Services.ChildProduct
         {
             try
             {
-                await _httpClient.PostAsJsonAsync($"Products/addimagetoproducts/{id}", Images);
+                await _httpClient.PostAsJsonAsync($"Products/addimagetoproducts/{id}", Images).EnsureSaved();
             }
             catch (Exception)
             {
@@ -170,37 +178,7 @@ namespace Carnesia.Application.CMS.Services.ChildProduct
             try
             {
                 var Products = new List<ChildProductDetailsDTO>();
-                DataTable dt = new DataTable();
-                var fileStream = e.File.OpenReadStream();
-                var ms = new MemoryStream();
-                await fileStream.CopyToAsync(ms);
-                fileStream.Close();
-                ms.Position = 0;
-                ISheet sheet;
-                var xsswb = new XSSFWorkbook(ms);
-                sheet = xsswb.GetSheetAt(0);
-                IRow hr = sheet.GetRow(0);
-                var rl = new List<string>();
-                int cc = hr.LastCellNum;
-                for (int j = 0; j < cc; j++)
-                {
-                    ICell cell = hr.GetCell(j);
-                    dt.Columns.Add(cell.ToString());
-                }
-                for (int j = (sheet.FirstRowNum + 1); j <= sheet.LastRowNum; j++)
-                {
-                    var r = sheet.GetRow(j);
-                    for (int i = r.FirstCellNum; i < cc; i++)
-                    {
-                        var item = r.GetCell(i).ToString();
-                        rl.Add(item);
-                    }
-                    if (rl.Count > 0)
-                    {
-                        dt.Rows.Add(rl.ToArray());
-                    }
-                    rl.Clear();
-                }
+                var dt = await ExcelTable.ReadAsync(e.File);
                 foreach (DataRow row in dt.Rows)
                 {
                     var productName = row.Field<string>("ProductName");
@@ -274,36 +252,7 @@ namespace Carnesia.Application.CMS.Services.ChildProduct
             try
             {
                 var Categories = new List<BulkCategoryUploadDTO>();
-                DataTable dt = new DataTable();
-                var fileStream = e.File.OpenReadStream();
-                var ms = new MemoryStream();
-                await fileStream.CopyToAsync(ms);
-                fileStream.Close();
-                ms.Position = 0;
-                ISheet sheet;
-                var xsswb = new XSSFWorkbook(ms);
-                sheet = xsswb.GetSheetAt(0);
-                IRow hr = sheet.GetRow(0);
-                var rl = new List<string>();
-                int cc = hr.LastCellNum;
-                for (int j = 0; j < cc; j++)
-                {
-                    ICell cell = hr.GetCell(j);
-                    dt.Columns.Add(cell.ToString());
-                }
-                for (int j = (sheet.FirstRowNum + 1); j <= sheet.LastRowNum; j++)
-                {
-                    var r = sheet.GetRow(j);
-                    for (int i = r.FirstCellNum; i < cc; i++)
-                    {
-                        rl.Add(r.GetCell(i).ToString());
-                    }
-                    if (rl.Count > 0)
-                    {
-                        dt.Rows.Add(rl.ToArray());
-                    }
-                    rl.Clear();
-                }
+                var dt = await ExcelTable.ReadAsync(e.File);
                 foreach (DataRow row in dt.Rows)
                 {
                     
@@ -335,36 +284,7 @@ namespace Carnesia.Application.CMS.Services.ChildProduct
             try
             {
                 var Images = new List<BulkImageUploadDTO>();
-                DataTable dt = new DataTable();
-                var fileStream = e.File.OpenReadStream();
-                var ms = new MemoryStream();
-                await fileStream.CopyToAsync(ms);
-                fileStream.Close();
-                ms.Position = 0;
-                ISheet sheet;
-                var xsswb = new XSSFWorkbook(ms);
-                sheet = xsswb.GetSheetAt(0);
-                IRow hr = sheet.GetRow(0);
-                var rl = new List<string>();
-                int cc = hr.LastCellNum;
-                for (int j = 0; j < cc; j++)
-                {
-                    ICell cell = hr.GetCell(j);
-                    dt.Columns.Add(cell.ToString());
-                }
-                for (int j = (sheet.FirstRowNum + 1); j <= sheet.LastRowNum; j++)
-                {
-                    var r = sheet.GetRow(j);
-                    for (int i = r.FirstCellNum; i < cc; i++)
-                    {
-                        rl.Add(r.GetCell(i).ToString());
-                    }
-                    if (rl.Count > 0)
-                    {
-                        dt.Rows.Add(rl.ToArray());
-                    }
-                    rl.Clear();
-                }
+                var dt = await ExcelTable.ReadAsync(e.File);
                 foreach (DataRow row in dt.Rows)
                 {
                     var url = row.Field<string>("ImageURL");

@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CRM.Vouchers.StoreVoucher.CreateStoreVoucher;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CRM.Vouchers.StoreVoucher.CreateStoreVoucher;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,7 +54,7 @@ namespace Carnesia.Application.CRM.Services.Vouchers.StoreVoucher
         {
             try
             {
-                await _httpClient.DeleteAsync($"Voucher/store/{id}");
+                await _httpClient.DeleteAsync($"Voucher/store/{id}").EnsureSaved();
             }
             catch (Exception)
             {

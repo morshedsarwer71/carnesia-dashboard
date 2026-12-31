@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.HomeCarousel;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.HomeCarousel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +22,7 @@ namespace Carnesia.Application.CMS.Services.HomeCarousel
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("HomePage/homecarousalimages", Carousel);
+                await _httpClient.PostAsJsonAsync("HomePage/homecarousalimages", Carousel).EnsureSaved();
             }
             catch (Exception)
             {
@@ -48,7 +49,7 @@ namespace Carnesia.Application.CMS.Services.HomeCarousel
         {
             try
             {
-                await _httpClient.DeleteAsync($"HomePage/deletecarousalimage/{carouselID}");
+                await _httpClient.DeleteAsync($"HomePage/deletecarousalimage/{carouselID}").EnsureSaved();
             }
             catch (Exception)
             {

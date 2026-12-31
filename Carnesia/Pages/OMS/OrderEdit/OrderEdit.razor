@@ -481,7 +481,6 @@
 		parameters.Add("FormData", new CustomerDeliveryAddressDTO { customerID = OrderDetails.customerId, shipping = shipping });
 		parameters.Add("AddressID", OrderDetails.deliveryAddressID);
 		parameters.Add("TRNCode", trnCode);
-		parameters.Add("UserPhone", OrderDetails.customerPhone);
 
 		var options = new DialogOptions { CloseOnEscapeKey = true, FullWidth = true, CloseButton = true, };
 		var dialog = await DialogService.Show<OrderEditNewCustomerAddressModal>("Update Customer Address", parameters, options).Result;

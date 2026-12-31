@@ -258,7 +258,7 @@
             Console.WriteLine("Error!");
             Console.WriteLine(er.Message);
             Loading = false;
-            throw;
+            Snackbar.Add("Something Went Wrong!", Severity.Error);
         }
     }
 
@@ -406,7 +406,6 @@
         catch (Exception)
         {
             Snackbar.Add("Something Went Wrong!", Severity.Error);
-            throw;
         }
     }
 }

@@ -165,6 +165,10 @@
     {
         await GetCampaign();
         await SetTime();
+
+        // The values are filled in already, so Submit must not wait until every field was touched.
+        StateHasChanged();
+        if (form != null) await form.Validate();
     }
 
     // Loading
@@ -288,7 +292,7 @@
             catch (Exception e)
             {
                 Console.WriteLine(e.Message);
-                throw;
+                Snackbar.Add("Something Went Wrong!", Severity.Error);
             }
         }
     }
@@ -314,7 +318,7 @@
             }
             catch (Exception)
             {
-                throw;
+                Snackbar.Add("Something Went Wrong!", Severity.Error);
             }
         }
     }

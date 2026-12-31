@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.Brand;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.Brand;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,7 @@ namespace Carnesia.Application.CMS.Services.Brand
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("Brands", NewBrand);
+                await _httpClient.PostAsJsonAsync("Brands", NewBrand).EnsureSaved();
             }
             catch (Exception)
             {
@@ -85,7 +86,7 @@ namespace Carnesia.Application.CMS.Services.Brand
                 var list = new List<string>();
                 var brands = await GetBrands();
                 list.AddRange(brands.Select(x=>x.name));
-                return list.ToArray();
+                return list.Where(x => x != null).Distinct().ToArray();
             }
             catch (Exception)
             {
@@ -129,7 +130,7 @@ namespace Carnesia.Application.CMS.Services.Brand
         {
             try
             {
-                await _httpClient.PutAsJsonAsync($"Brands/{Brand.brandId}", Brand);
+                await _httpClient.PutAsJsonAsync($"Brands/{Brand.brandId}", Brand).EnsureSaved();
             }
             catch (Exception)
             {

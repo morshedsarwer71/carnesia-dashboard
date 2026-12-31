@@ -95,13 +95,13 @@
 				{
 					Snackbar.Add("New Parent Product Created Successfully!", Severity.Success);
 					await GetParentProducts();
+					return;
 				}
 				Snackbar.Add("Something Went Wrong!", Severity.Error);
 			}
 			catch (Exception)
 			{
 				Snackbar.Add("Something Went Wrong!", Severity.Error);
-				throw;
 			}
 		}
 	}
@@ -137,7 +137,6 @@
 			catch (Exception)
 			{
 				Snackbar.Add("Something Went Wrong!", Severity.Error);
-				throw;
 			}
 		}
 	}

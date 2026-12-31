@@ -14,36 +14,31 @@
 		@for (var i = 0; i < uidLength; i = i + 2)
 		{
 			<div class="print-label-parent break-page">
-				@if(selectStyle == "Style1")
+				@for (var n = i; n < Math.Min(i + 2, uidLength); n++)
 				{
-					if(uidLength % 2 != 0){}
-					<PrintLabelStyleOne productId="@Uids.productCode" sku="@Uids.sku" expDate="@Uids.expDate" uidData="@Uids.uid[i]" />
-					<PrintLabelStyleOne productId="@Uids.productCode" sku="@Uids.sku" expDate="@Uids.expDate" uidData="@Uids.uid[i + 1]" />
-				}
-				else if(selectStyle == "Style2")
-				{
-					<PrintLabelStyleTwo expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[i]" />
-					<PrintLabelStyleTwo expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[i + 1]" />
-				}else if(selectStyle == "Style3")
-				{
-					<PrintLabelStyleThree vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[i]" />
-					<PrintLabelStyleThree vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[i + 1]" />
-				}else if(selectStyle == "Style4")
-				{
-					<PrintLabelStyleFour productId="@Uids.productCode" sku="@Uids.sku" uidData="@Uids.uid[i]" />
-					<PrintLabelStyleFour productId="@Uids.productCode" sku="@Uids.sku" uidData="@Uids.uid[i + 1]" />
-				}else if(selectStyle == "Style5")
-				{
-					<PrintLabelStyleFive expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[i]" />
-					<PrintLabelStyleFive expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[i + 1]" />
-				}else if(selectStyle == "Style6")
-				{
-					<PrintLabelStyleSix vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[i]" />
-					<PrintLabelStyleSix vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[i + 1]" />
-				}else if(selectStyle == "Style7")
-				{
-					<PrintLabelStyleSeven expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" uidData="@Uids.uid[i]" />
-					<PrintLabelStyleSeven expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" uidData="@Uids.uid[i + 1]" />
+					@if(selectStyle == "Style1")
+					{
+						<PrintLabelStyleOne productId="@Uids.productCode" sku="@Uids.sku" expDate="@Uids.expDate" uidData="@Uids.uid[n]" />
+					}
+					else if(selectStyle == "Style2")
+					{
+						<PrintLabelStyleTwo expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[n]" />
+					}else if(selectStyle == "Style3")
+					{
+						<PrintLabelStyleThree vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[n]" />
+					}else if(selectStyle == "Style4")
+					{
+						<PrintLabelStyleFour productId="@Uids.productCode" sku="@Uids.sku" uidData="@Uids.uid[n]" />
+					}else if(selectStyle == "Style5")
+					{
+						<PrintLabelStyleFive expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[n]" />
+					}else if(selectStyle == "Style6")
+					{
+						<PrintLabelStyleSix vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" mrp="@Uids.mrp" uidData="@Uids.uid[n]" />
+					}else if(selectStyle == "Style7")
+					{
+						<PrintLabelStyleSeven expDate="@Uids.expDate" vendor="@Uids.vendor" addOne="@Uids.addressOne" addTwo="@Uids.addressTwo" uidData="@Uids.uid[n]" />
+					}
 				}
 			</div>
 		}
@@ -63,27 +58,10 @@
 	protected override async Task OnInitializedAsync()
 	{
 		await GetUID();
-		await AddOne();
 		uidLength = Uids.uid.Count;
 	}
 	private async Task GetUID()
 	{
 		Uids = await httpClient.GetFromJsonAsync<UIDProfileDTO>($"PurchaseOrders/getuids/{expId}");
-	}
-
-	private async Task AddOne()
-	{
-		if (Uids.uid.Count % 2 != 0)
-		{
-			var tempUid = new UIDDataPoco()
-				{
-					id = 404,
-					isDelivered = false,
-					uidCode = "test",
-					profileCode = "test"
-				};
-
-			Uids.uid.Add(tempUid);
-		}
 	}
 }

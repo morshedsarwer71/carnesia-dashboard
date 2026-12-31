@@ -55,7 +55,7 @@
 								   <RowTemplate>
 										<MudTd DataLabel="Name">@DetailsContext.name</MudTd>
 										<MudTd DataLabel="Image">
-											<MudImage Src="@($"https://api.retailsuite.store/{DetailsContext.imageUrl}")" Alt="@DetailsContext.name" Elevation="25" Class="rounded-lg" Style="width:50px" />
+											<MudImage Src="@ApiFiles.Url(DetailsContext.imageUrl)" Alt="@DetailsContext.name" Elevation="25" Class="rounded-lg" Style="width:50px" />
 										</MudTd>
 										<MudTd DataLabel="Link">@DetailsContext.link</MudTd>
 										<MudTd DataLabel="Link">
@@ -123,7 +123,6 @@
 		catch (Exception)
 		{
 			Snackbar.Add("Something Went Wrong!", Severity.Success);
-			throw;
 		}
 	}
 	
@@ -138,7 +137,6 @@
 		catch (Exception)
 		{
 			Snackbar.Add("Something Went Wrong!", Severity.Success);
-			throw;
 		}
 	}
 }

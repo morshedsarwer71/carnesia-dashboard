@@ -106,8 +106,7 @@
         }
         catch (Exception)
         {
-            Console.WriteLine("Error!");
-            throw;
+            Snackbar.Add("The file could not be read!", Severity.Error);
         }
     }
 
@@ -116,13 +115,21 @@
     {
         try
         {
-            RejectedVendors = await _vendor.CreateBulkVendors(Vendors);
-            Snackbar.Add("Vendor Created Successfully!", Severity.Success);
+            var rejected = await _vendor.CreateBulkVendors(Vendors);
+            if (rejected == null)
+            {
+                Snackbar.Add("Nothing was added!", Severity.Error);
+            }
+            else
+            {
+                RejectedVendors = rejected;
+                if (rejected.Count == 0) Snackbar.Add("Vendor Created Successfully!", Severity.Success);
+                else Snackbar.Add($"{rejected.Count} rows were not added!", Severity.Error);
+            }
         }
         catch (Exception)
         {
             Snackbar.Add("Error", Severity.Error);
-            throw;
         }
     }
 

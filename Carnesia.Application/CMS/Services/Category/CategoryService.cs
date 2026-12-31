@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.Category;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.Category;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +24,7 @@ namespace Carnesia.Application.CMS.Services.Category
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("Category/child", childCatData);
+                await _httpClient.PostAsJsonAsync("Category/child", childCatData).EnsureSaved();
             }
             catch (Exception)
             {
@@ -36,7 +37,7 @@ namespace Carnesia.Application.CMS.Services.Category
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("Category/grandChild", GrandChildCat);
+                await _httpClient.PostAsJsonAsync("Category/grandChild", GrandChildCat).EnsureSaved();
             }
             catch (Exception)
             {
@@ -64,7 +65,7 @@ namespace Carnesia.Application.CMS.Services.Category
         {
             try
             {
-                await _httpClient.DeleteAsync($"Category/{id}");
+                await _httpClient.DeleteAsync($"Category/{id}").EnsureSaved();
             }
             catch (Exception)
             {
@@ -107,7 +108,7 @@ namespace Carnesia.Application.CMS.Services.Category
             var list = new List<string>();
             list.AddRange(ChildCategories.Select(x => x.childCat));
             
-            return list.ToArray();
+            return list.Where(x => x != null).Distinct().ToArray();
     
         }
 
@@ -119,7 +120,7 @@ namespace Carnesia.Application.CMS.Services.Category
                 var child = await _httpClient.GetFromJsonAsync<List<ChildCategoryDTO>>($"Category/childcategories/{id}");
                 list.AddRange(child.Select(x => x.childCat));
 
-                return list.ToArray();
+                return list.Where(x => x != null).Distinct().ToArray();
 
             }
             catch (Exception)
@@ -134,7 +135,7 @@ namespace Carnesia.Application.CMS.Services.Category
             var list = new List<string>();
             list.AddRange(GrandChildCategories.Select(x => x.gChildCat));
 
-            return list.ToArray();
+            return list.Where(x => x != null).Distinct().ToArray();
         }
 
         public async Task<string[]> GetGrandChildCatAsStringByChildId(int id)
@@ -145,7 +146,7 @@ namespace Carnesia.Application.CMS.Services.Category
                 var gChild = await _httpClient.GetFromJsonAsync<List<GrandChildCategoryDTO>>($"Category/gchildcategories/{id}");
                 list.AddRange(gChild.Select(x => x.gChildCat));
 
-                return list.ToArray();
+                return list.Where(x => x != null).Distinct().ToArray();
 
             }
             catch (Exception)
@@ -205,7 +206,7 @@ namespace Carnesia.Application.CMS.Services.Category
                 var list = new List<string>();
                 var categories = await GetCategories();
                 list.AddRange(categories.Select(x => x.parentCat));
-                return list.ToArray();
+                return list.Where(x => x != null).Distinct().ToArray();
             }
             catch (Exception)
             {
@@ -218,7 +219,7 @@ namespace Carnesia.Application.CMS.Services.Category
         {
             try
             {
-                await _httpClient.PutAsJsonAsync($"Category/child/{id}", childCat);
+                await _httpClient.PutAsJsonAsync($"Category/child/{id}", childCat).EnsureSaved();
             }
             catch (Exception)
             {
@@ -231,7 +232,7 @@ namespace Carnesia.Application.CMS.Services.Category
         {
             try
             {
-                await _httpClient.PutAsJsonAsync($"Category/parent/{id}", parentCat);
+                await _httpClient.PutAsJsonAsync($"Category/parent/{id}", parentCat).EnsureSaved();
             }
             catch (Exception)
             {

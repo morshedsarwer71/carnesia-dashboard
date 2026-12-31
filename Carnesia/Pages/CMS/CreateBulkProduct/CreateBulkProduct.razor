@@ -127,7 +127,7 @@
             var result = await _childProduct.CreateBulkProducts(Products);
             if (!String.IsNullOrEmpty(result))
             {
-                Snackbar.Add(result, Severity.Success);
+                Snackbar.Add(result, result == "Products Created Successfully" ? Severity.Success : Severity.Error);
             }
         }
         catch (Exception exception)

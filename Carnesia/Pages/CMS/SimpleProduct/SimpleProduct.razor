@@ -67,10 +67,10 @@
 					<MudNumericField @bind-Value="ChildProductInfoData.shelfLife" Label="Shelf Life" Required="true" RequiredError="Shelf Life is required!" />
 				</MudItem>
 				<MudItem sm="6">
-					<MudTextField @bind-Value="ChildProductInfoData.upSells" Label="Up Sell SKU. Separate with comma" Required="true" RequiredError="Up Sell SKU are required!" />
+					<MudTextField @bind-Value="ChildProductInfoData.upSells" Label="Up Sell SKU. Separate with comma" />
 				</MudItem>
 				<MudItem sm="6">
-					<MudTextField @bind-Value="ChildProductInfoData.crossSells" Label="Cross Sell SKU. Separate with comma" Required="true" RequiredError="Cross Sell SKU required!" />
+					<MudTextField @bind-Value="ChildProductInfoData.crossSells" Label="Cross Sell SKU. Separate with comma" />
 				</MudItem>
 				<MudItem sm="6">
 					<MudTextField @bind-Value="ChildProductInfoData.metaTags" Label="Meta Tags. Separate with comma" Required="true" RequiredError="Meta Tags are required!" />
@@ -241,7 +241,7 @@
 			</div>
 
 			<div class="d-flex align-center justify-end mt-6">
-				<MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!success)" OnClick="CreateSimpleProduct" Class="ml-auto">Submit</MudButton>
+				<MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!success)" OnClick="NewChildProduct" Class="ml-auto">Submit</MudButton>
 			</div>
 		</MudForm>
 	</MudContainer>
@@ -318,78 +318,58 @@
 	// Get Parent ID and Child As String
 	private async Task GetParentCatId(string s)
 	{
-		if (String.IsNullOrEmpty(s))
-		{
-			CategoryData.parentCatName = s;
-			if (GrandChildCats.Length > 0)
-			{
-				Array.Clear(GrandChildCats, 0, GrandChildCats.Length);
-				CategoryData.gChildCatName = String.Empty;
-			}
-			if (ChildCats.Length > 0)
-			{
-				Array.Clear(ChildCats, 0, ChildCats.Length);
-				CategoryData.childCatName = String.Empty;
-			}
-
-			return;
-		}
+		// A new parent makes the earlier child and grand child choice invalid.
 		CategoryData.parentCatName = s;
+		CategoryData.parentCatId = 0;
+		ClearChildCat();
+		ChildCats = new string[] { };
 
-		if (GrandChildCats.Length > 0)
-		{
-			Array.Clear(GrandChildCats, 0, GrandChildCats.Length);
-			CategoryData.gChildCatName = String.Empty;
-		}
+		if (String.IsNullOrEmpty(s)) return;
 
+		var parent = await _category.GetParentCat(s);
+		if (parent == null) return;
+
+		CategoryData.parentCatId = parent.id;
+		if (parent.child != null) ChildCats = await _category.GetChildCatAsString(parent.child);
+	}
+
+	private void ClearChildCat()
+	{
 		CategoryData.childCatName = String.Empty;
-
-		var result = await _category.GetParentCat(s);
-
-		CategoryData.parentCatId = result.id;
-
-		ChildCats = await _category.GetChildCatAsString(result.child);
+		CategoryData.childCatId = 0;
+		CategoryData.gChildCatName = String.Empty;
+		CategoryData.gChildCatId = 0;
+		GrandChildCats = new string[] { };
 	}
 
 	// Get Child Cat ID and GChild As String
 	private async Task GetChildCatId(string s)
 	{
-		if (String.IsNullOrEmpty(s))
-		{
-			CategoryData.childCatName = s;
-			if (GrandChildCats.Length > 0)
-			{
-				Array.Clear(GrandChildCats, 0, GrandChildCats.Length);
-				CategoryData.gChildCatName = String.Empty;
-			}
-			return;
-		}
-
+		ClearChildCat();
 		CategoryData.childCatName = s;
 
-		var result = await _category.GetParentCat(CategoryData.parentCatName);
+		if (String.IsNullOrEmpty(s)) return;
 
-		var Child = result.child.FirstOrDefault(x => x.childCat == s);
+		var parent = await _category.GetParentCat(CategoryData.parentCatName);
+		var child = parent?.child?.FirstOrDefault(x => x.childCat == s);
+		if (child == null) return;
 
-		CategoryData.childCatId = Child.id;
-
-		GrandChildCats = await _category.GetGrandChildCatAsString(Child.grandChild);
-
-		CategoryData.gChildCatName = String.Empty;
+		CategoryData.childCatId = child.id;
+		if (child.grandChild != null) GrandChildCats = await _category.GetGrandChildCatAsString(child.grandChild);
 	}
 
 	// Get GChild Cat ID
 	private async Task GetGrandChildId(string s)
 	{
 		CategoryData.gChildCatName = s;
+		CategoryData.gChildCatId = 0;
 
-		var result = await _category.GetParentCat(CategoryData.parentCatName);
+		if (String.IsNullOrEmpty(s)) return;
 
-		var Child = result.child.FirstOrDefault(x => x.childCat == CategoryData.childCatName);
-
-		var GrandChild = Child.grandChild.FirstOrDefault(x => x.gChildCat == s);
-
-		CategoryData.gChildCatId = GrandChild.id;
+		var parent = await _category.GetParentCat(CategoryData.parentCatName);
+		var child = parent?.child?.FirstOrDefault(x => x.childCat == CategoryData.childCatName);
+		var grandChild = child?.grandChild?.FirstOrDefault(x => x.gChildCat == s);
+		if (grandChild != null) CategoryData.gChildCatId = grandChild.id;
 	}
 
 	// Autocomplite Search Func for ParentCat
@@ -489,24 +469,20 @@
 
 
 
-	// Create Simple Parent
-	private async Task CreateParent()
+	// Create Simple Parent. Returns false when it was not saved.
+	private async Task<bool> CreateParent()
 	{
-		// Temp
-		var Temp_Des = await this.QuillNative.GetHTML();
+		// A retry after a refused product uses the parent that was already saved.
+		if (ChildProductInfoData.productParentId > 0) return true;
 
+		var Temp_Des = await this.QuillNative.GetHTML();
 		SimpleParent.description = await _encode.EncodeStringToBase64(Temp_Des);
-		try
-		{
-			var result = await _parentProduct.CreateParentProductReturnID(SimpleParent);
-			Console.WriteLine(result);
-			ChildProductInfoData.productParentId = int.Parse(result);
-			Console.WriteLine(int.Parse(result));
-		}
-		catch (Exception)
-		{
-			throw;
-		}
+
+		var result = await _parentProduct.CreateParentProductReturnID(SimpleParent);
+		if (!int.TryParse(result, out var parentId)) return false;
+
+		ChildProductInfoData.productParentId = parentId;
+		return true;
 	}
 
 	// Create Child Product
@@ -538,17 +514,21 @@
 			return;
 		}
 
-		ProductCategories.Add(CategoryData);
+		ProductCategories = new List<ProductCategoryDTO> { CategoryData };
 
 		NewProduct.productDTO = ChildProductInfoData;
 		NewProduct.freeProducts = FreeProducts;
 		NewProduct.images = ProductImages;
 		NewProduct.prodCategories = ProductCategories;
 
-
-
 		try
 		{
+			if (!await CreateParent())
+			{
+				Snackbar.Add("Something Went Wrong!", Severity.Error);
+				return;
+			}
+
 			var result = await _childProduct.CreateChildProduct(NewProduct);
 
 			if (result == "Product Created Successfully")
@@ -571,23 +551,8 @@
 		catch (Exception)
 		{
 			Snackbar.Add("Internal Server Error!", Severity.Error);
-			throw;
 		}
 
 
-	}
-
-	// Create Simple Product
-	private async Task CreateSimpleProduct()
-	{
-		try
-		{
-			await CreateParent();
-			await NewChildProduct();
-		}
-		catch (Exception)
-		{
-			throw;
-		}
 	}
 }

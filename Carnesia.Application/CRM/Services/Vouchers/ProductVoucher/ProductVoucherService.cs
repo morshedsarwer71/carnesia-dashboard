@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Carnesia.Application.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -51,7 +52,7 @@ namespace Carnesia.Application.CRM.Services.Vouchers.ProductVoucher
         {
             try
             {
-                await _httpClient.DeleteAsync($"Voucher/products/{id}");
+                await _httpClient.DeleteAsync($"Voucher/products/{id}").EnsureSaved();
             }
             catch (Exception)
             {

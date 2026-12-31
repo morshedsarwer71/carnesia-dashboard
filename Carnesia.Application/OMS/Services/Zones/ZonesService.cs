@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Carnesia.Application.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -40,7 +41,7 @@ namespace Carnesia.Application.OMS.Services.Zones
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("Oms/district/new", District);
+                await _httpClient.PostAsJsonAsync("Oms/district/new", District).EnsureSaved();
             }
             catch (Exception)
             {
@@ -53,7 +54,7 @@ namespace Carnesia.Application.OMS.Services.Zones
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("Oms/zone/new", Zone);
+                await _httpClient.PostAsJsonAsync("Oms/zone/new", Zone).EnsureSaved();
             }
             catch (Exception)
             {
@@ -122,7 +123,7 @@ namespace Carnesia.Application.OMS.Services.Zones
         {
             try
             {
-                await _httpClient.PutAsJsonAsync($"Oms/UpdateDistrict/{id}", District);
+                await _httpClient.PutAsJsonAsync($"Oms/UpdateDistrict/{id}", District).EnsureSaved();
             }
             catch (Exception)
             {
@@ -135,7 +136,7 @@ namespace Carnesia.Application.OMS.Services.Zones
         {
             try
             {
-                await _httpClient.PutAsJsonAsync($"Oms/UpdateZone/{id}", Zone);
+                await _httpClient.PutAsJsonAsync($"Oms/UpdateZone/{id}", Zone).EnsureSaved();
             }
             catch (Exception)
             {

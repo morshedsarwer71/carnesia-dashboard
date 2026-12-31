@@ -322,8 +322,7 @@
         }
         catch (Exception)
         {
-            
-            throw;
+            Snackbar.Add("Something Went Wrong!", Severity.Error);
         }
     }
 
@@ -373,7 +372,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Something Went Wrong!", Severity.Error);
-                throw;
             }
         }
     }
@@ -401,7 +399,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Something Went Wrong!", Severity.Error);
-                throw;
             }
         }
     }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Carnesia.Application.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -70,7 +71,7 @@ namespace Carnesia.Application.CMS.Services.BunchProduct
 		{
 			try
 			{
-                var result = await _httpClient.DeleteAsync($"BunchProducts?id={id}");
+                var result = await _httpClient.DeleteAsync($"BunchProducts/{id}");
 
                 if (result.IsSuccessStatusCode) return true;
                 return false;
@@ -164,36 +165,7 @@ namespace Carnesia.Application.CMS.Services.BunchProduct
             try
             {
                 var Products = new List<AddBunchProductProductsDTO>();
-                DataTable dt = new DataTable();
-                var fileStream = e.File.OpenReadStream();
-                var ms = new MemoryStream();
-                await fileStream.CopyToAsync(ms);
-                fileStream.Close();
-                ms.Position = 0;
-                ISheet sheet;
-                var xsswb = new XSSFWorkbook(ms);
-                sheet = xsswb.GetSheetAt(0);
-                IRow hr = sheet.GetRow(0);
-                var rl = new List<string>();
-                int cc = hr.LastCellNum;
-                for (int j = 0; j < cc; j++)
-                {
-                    ICell cell = hr.GetCell(j);
-                    dt.Columns.Add(cell.ToString());
-                }
-                for (int j = (sheet.FirstRowNum + 1); j <= sheet.LastRowNum; j++)
-                {
-                    var r = sheet.GetRow(j);
-                    for (int i = r.FirstCellNum; i < cc; i++)
-                    {
-                        rl.Add(r.GetCell(i).ToString());
-                    }
-                    if (rl.Count > 0)
-                    {
-                        dt.Rows.Add(rl.ToArray());
-                    }
-                    rl.Clear();
-                }
+                var dt = await ExcelTable.ReadAsync(e.File);
                 foreach (DataRow row in dt.Rows)
                 {
                     var sku = row.Field<string>("sku");

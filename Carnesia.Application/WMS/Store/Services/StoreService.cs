@@ -84,7 +84,7 @@ namespace Carnesia.Application.WMS.Store.Services
                 var list = new List<string>();
                 var stores = await GetStoresAsync();
                 list.AddRange(stores.Select(x => x.storeName));
-                return list.ToArray();
+                return list.Where(x => x != null).Distinct().ToArray();
             }
             catch (Exception)
             {

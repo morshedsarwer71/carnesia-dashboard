@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CRM.Vouchers.UserVoucher.CreateVoucher;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CRM.Vouchers.UserVoucher.CreateVoucher;
 using Carnesia.Domain.CRM.Vouchers.UserVoucher.VoucherList;
 using System;
 using System.Collections.Generic;
@@ -51,7 +52,7 @@ namespace Carnesia.Application.CRM.Services.Vouchers.UserVoucher
         {
             try
             {
-                await _httpClient.DeleteAsync($"Voucher/user/{id}");
+                await _httpClient.DeleteAsync($"Voucher/user/{id}").EnsureSaved();
             }
             catch (Exception)
             {

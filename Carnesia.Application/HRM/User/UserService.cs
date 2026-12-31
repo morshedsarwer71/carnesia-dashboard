@@ -50,7 +50,7 @@ namespace Carnesia.Application.HRM.User
             var list = new List<string>();
             var results = await GetUsers();
             list.AddRange(results.Select(x => x.concat));
-            return list.ToArray();
+            return list.Where(x => x != null).Distinct().ToArray();
         }
     }
 }
