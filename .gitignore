@@ -406,3 +406,7 @@ FodyWeavers.xsd
 # Additional files built by Visual Studio
 
 # End of https://www.toptal.com/developers/gitignore/api/dotnetcore,visualstudio
+
+# Settings of one machine
+Carnesia/wwwroot/appsettings.Development.json
+Carnesia/wwwroot/appsettings.Production.json

@@ -66,8 +66,6 @@
 
 	[Parameter] public string TRNCode { get; set; }
 
-	[Parameter] public string UserPhone { get; set; }
-
 	// Modal On Load
 	protected override async Task OnInitializedAsync()
 	{
@@ -79,8 +77,6 @@
 	private string SuccessMSG { get; set; }
 
 	private string currentPhoneNumber { get; set; }
-
-	private string otp { get; set; }
 
 	private bool writeOTP { get; set; } = true;
 
@@ -129,38 +125,24 @@
 	// Send OTP
 	private async Task SendOTP()
 	{
-		var tempOtp = new Random().Next(1000, 9000);
-
-		otp = tempOtp.ToString();
-
+		ErrorMSG = SuccessMSG = String.Empty;
 		try
 		{
-			SuccessMSG = await _placeOrder.SendOTP(UserPhone, tempOtp.ToString());
+			var error = await _placeOrder.SendAddressCode(TRNCode);
+			if (error != null)
+			{
+				ErrorMSG = error;
+				return;
+			}
+			SuccessMSG = "OTP sent";
 			writeOTP = false;
 		}
 		catch (Exception e)
 		{
 			Console.WriteLine(e.Message);
+			ErrorMSG = "OTP could not be sent";
 		}
 	}
-
-	// Validate OTP
-	private void ValidateOTP()
-	{
-		ErrorMSG = String.Empty;
-		SuccessMSG = String.Empty;
-		if (FormData.otp == otp.ToString())
-		{
-
-			SuccessMSG = "OTP matched";
-		}
-		else
-		{
-			ErrorMSG = "OTP not valid";
-		}
-	}
-
-
 
 	// Form Ref
 	bool success;
@@ -236,7 +218,7 @@
 	// Update Address
 	private async Task UpdateAddress()
 	{
-		if (!String.IsNullOrEmpty(otp) && otp != FormData.otp)
+		if (currentPhoneNumber != FormData.contactNumber && !await _placeOrder.CheckAddressCode(TRNCode, FormData.otp ?? ""))
 		{
 			ErrorMSG = "Invalid OTP!";
 			return;

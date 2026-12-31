@@ -76,15 +76,23 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http;
 
-Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("NjY3OTMzQDMxMzgyZTM0MmUzMEtBS0dyOEpaTnpmSXZvaHNsT0doNW5HZ1l5L2J5cmRtRmtkQU5GamlQejg9");
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
+
+// Settings come from wwwroot/appsettings.json and, on the server, wwwroot/appsettings.Production.json (see README.md).
+var syncfusionKey = builder.Configuration["SyncfusionLicenseKey"];
+if (!string.IsNullOrWhiteSpace(syncfusionKey))
+    Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionKey);
+
+var apiUrl = (builder.Configuration["ApiUrl"] ?? throw new InvalidOperationException("ApiUrl is not set in wwwroot/appsettings.json")).TrimEnd('/') + "/";
+ApiFiles.BaseUrl = apiUrl;
+
 builder.Services.AddMudServices();
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddHttpClient("RetailSuite", client =>
 {
-    client.BaseAddress = new Uri("https://api.retailsuite.store/api/");
+    client.BaseAddress = new Uri(apiUrl + "api/");
     client.Timeout = TimeSpan.FromMinutes(50);
 }).AddHttpMessageHandler<AuthorizationMessageHandler>();
 

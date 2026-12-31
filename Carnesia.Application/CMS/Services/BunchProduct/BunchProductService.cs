@@ -70,7 +70,7 @@ namespace Carnesia.Application.CMS.Services.BunchProduct
 		{
 			try
 			{
-                var result = await _httpClient.DeleteAsync($"BunchProducts?id={id}");
+                var result = await _httpClient.DeleteAsync($"BunchProducts/{id}");
 
                 if (result.IsSuccessStatusCode) return true;
                 return false;

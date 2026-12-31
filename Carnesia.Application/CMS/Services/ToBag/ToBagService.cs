@@ -122,7 +122,7 @@ namespace Carnesia.Application.CMS.Services.ToBag
         {
             try
             {
-                await _httpClient.PostAsync($"ToBag/toggletobag/{id}", null);
+                await _httpClient.GetAsync($"ToBag/toggletobag/{id}");
             }
             catch (Exception)
             {

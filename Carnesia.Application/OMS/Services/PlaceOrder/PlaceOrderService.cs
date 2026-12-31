@@ -180,19 +180,16 @@ namespace Carnesia.Application.OMS.Services.PlaceOrder
             }
         }
 
-        public async Task<string> SendOTP(string phone, string otp)
+        public async Task<string?> SendAddressCode(string trnCode)
         {
-            using (var client = new HttpClient())
-            {
-                string message = $"Your OTP to change contact number for your order is {otp}.";
-                using (var response = await client.GetAsync($"https://api.mobireach.com.bd/SendTextMessage?Username=carnesia&Password=Sampas$$w0rd&From=CARNESIA&To={phone}&Message={message}"))
-                {
-                    var successString = "OTP sent";
-                    var erroString = "Faild";
-                    if (response.IsSuccessStatusCode) return successString;
-                    return erroString;
-                }
-            }
+            var result = await _httpClient.PostAsync($"Oms/addresscode/{trnCode}", null);
+            return result.IsSuccessStatusCode ? null : await result.Content.ReadAsStringAsync();
+        }
+
+        public async Task<bool> CheckAddressCode(string trnCode, string code)
+        {
+            var result = await _httpClient.PostAsync($"Oms/addresscode/{trnCode}/check/{Uri.EscapeDataString(code)}", null);
+            return result.IsSuccessStatusCode;
         }
 
         public async Task<OrderEditResponseDTO> UpdateOrder(OrderEditUpdatedOrderDTO order, string trnCode)
