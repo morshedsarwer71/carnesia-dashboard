@@ -189,7 +189,7 @@
         {
             Console.WriteLine("error");
             BulkLoading = false;
-            throw;
+            snackbar.Add("Something Went Wrong!", Severity.Error);
         }
     }
 

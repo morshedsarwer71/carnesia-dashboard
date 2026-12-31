@@ -23,6 +23,13 @@
     string[] errors = { };
     MudForm form;
 
+    // The values are filled in already, so Submit must not wait until every field was touched.
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(1); // the dialog draws its fields first
+        if (form != null) await form.Validate();
+    }
+
     // Submit Close
     void Submit() => MudDialog.Close(DialogResult.Ok<ToBagListSectionDTO>(FormData));
 }

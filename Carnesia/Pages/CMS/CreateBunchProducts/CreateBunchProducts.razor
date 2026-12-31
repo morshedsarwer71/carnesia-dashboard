@@ -181,7 +181,7 @@
 		}
 		catch (Exception)
 		{
-			throw;
+			Snackbar.Add("Something Went Wrong!", Severity.Error);
 		}
 	}
 
@@ -199,7 +199,7 @@
 		{
 			Console.WriteLine(er.Message);
 			loading = false;
-			throw;
+			Snackbar.Add("Something Went Wrong!", Severity.Error);
 		}
 	}
 

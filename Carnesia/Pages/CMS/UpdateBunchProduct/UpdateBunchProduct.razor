@@ -71,6 +71,10 @@
     protected override async Task OnInitializedAsync()
     {
         await GetBunchById();
+
+        // The values are filled in already, so Submit must not wait until every field was touched.
+        StateHasChanged();
+        if (form != null) await form.Validate();
     }
 
     // Form Ref
@@ -131,7 +135,7 @@
             }
             catch (Exception)
             {
-                throw;
+                Snackbar.Add("Something Went Wrong!", Severity.Error);
             }
         }
     }
@@ -157,7 +161,7 @@
             }
             catch (Exception)
             {
-                throw;
+                Snackbar.Add("Something Went Wrong!", Severity.Error);
             }
         }
     }

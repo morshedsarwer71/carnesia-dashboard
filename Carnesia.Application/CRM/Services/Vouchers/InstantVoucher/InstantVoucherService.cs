@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CRM.Vouchers.InstantVoucher.CreateVoucher;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CRM.Vouchers.InstantVoucher.CreateVoucher;
 using Carnesia.Domain.CRM.Vouchers.InstantVoucher.VoucherList;
 using System;
 using System.Collections.Generic;
@@ -51,7 +52,7 @@ namespace Carnesia.Application.CRM.Services.Vouchers.InstantVoucher
         {
             try
             {
-                await _httpClient.DeleteAsync($"Voucher/instant/{id}");
+                await _httpClient.DeleteAsync($"Voucher/instant/{id}").EnsureSaved();
             }
             catch (Exception)
             {

@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.BlogPost;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.BlogPost;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +21,7 @@ namespace Carnesia.Application.CMS.Services.BlogPost
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("BlogPost/createblog", BlogPost);
+                await _httpClient.PostAsJsonAsync("BlogPost/createblog", BlogPost).EnsureSaved();
             }
             catch (Exception)
             {

@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.UnderCarouselBanner;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.UnderCarouselBanner;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -51,7 +52,7 @@ namespace Carnesia.Application.CMS.Services.UnderCarouselBanner
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("Homepage/banner", Banner);
+                await _httpClient.PostAsJsonAsync("Homepage/banner", Banner).EnsureSaved();
             }
             catch (Exception)
             {
@@ -64,7 +65,7 @@ namespace Carnesia.Application.CMS.Services.UnderCarouselBanner
         {
             try
             {
-                await _httpClient.DeleteAsync($"HomePage/DeleteBanner/{BannerId}");
+                await _httpClient.DeleteAsync($"HomePage/DeleteBanner/{BannerId}").EnsureSaved();
             }
             catch (Exception)
             {

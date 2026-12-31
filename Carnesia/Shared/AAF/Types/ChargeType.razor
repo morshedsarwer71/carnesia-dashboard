@@ -75,13 +75,13 @@
                 {
                     Snackbar.Add("New Type Created Successfully!", Severity.Success);
                     await GetCharge();
+                    return;
                 }
                 Snackbar.Add(result, Severity.Error);
             }
             catch (Exception)
             {
                 Snackbar.Add("Internal server error!", Severity.Error);
-                throw;
             }
         }
     }

@@ -94,10 +94,12 @@ builder.Services.AddHttpClient("RetailSuite", client =>
 {
     client.BaseAddress = new Uri(apiUrl + "api/");
     client.Timeout = TimeSpan.FromMinutes(50);
-}).AddHttpMessageHandler<AuthorizationMessageHandler>();
+}).AddHttpMessageHandler<ApiErrorHandler>().AddHttpMessageHandler<AuthorizationMessageHandler>();
 
 builder.Services.RemoveAll<IHttpMessageHandlerBuilderFilter>();
 
+builder.Services.AddSingleton<ApiErrors>();
+builder.Services.AddTransient<ApiErrorHandler>();
 builder.Services.AddTransient<AuthorizationMessageHandler>();
 builder.Services.AddScoped(sp => sp.GetService<IHttpClientFactory>().CreateClient("RetailSuite"));
 builder.Services.AddBlazoredLocalStorage();

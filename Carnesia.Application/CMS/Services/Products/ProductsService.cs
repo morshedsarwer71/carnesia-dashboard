@@ -82,7 +82,7 @@ namespace Carnesia.Application.CMS.Services.Products
                 var list = new List<string>();
                 var products = await GetProductsSKUList();
                 list.AddRange(products.Select(x=> x.sku));
-                return list.ToArray();
+                return list.Where(x => x != null).Distinct().ToArray();
             }
             catch (Exception)
             {

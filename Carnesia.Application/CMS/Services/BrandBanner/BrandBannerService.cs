@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Carnesia.Application.Common;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -41,7 +42,7 @@ namespace Carnesia.Application.CMS.Services.BrandBanner
         {
             try
             {
-                await _httpClient.DeleteAsync($"Brands/DeleteBrandBanner/{id}");
+                await _httpClient.DeleteAsync($"Brands/DeleteBrandBanner/{id}").EnsureSaved();
             }
             catch (Exception)
             {

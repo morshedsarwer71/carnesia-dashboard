@@ -27,6 +27,10 @@
 		if (FormData.id > 0)
 		{
 			await GetBank();
+
+			// The values are filled in already, so Submit must not wait until every field was touched.
+			StateHasChanged();
+			if (form != null) await form.Validate();
 		}
 	}
 

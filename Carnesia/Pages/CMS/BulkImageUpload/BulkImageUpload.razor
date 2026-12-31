@@ -102,8 +102,17 @@
         Loading = true;
         try
         {
-            RejectedImages = await _childProduct.CreateBulkImages(Images);
-            Snackbar.Add("Images Created Successfully!", Severity.Success);
+            var rejected = await _childProduct.CreateBulkImages(Images);
+            if (rejected == null)
+            {
+                Snackbar.Add("Nothing was added!", Severity.Error);
+            }
+            else
+            {
+                RejectedImages = rejected;
+                if (rejected.Count == 0) Snackbar.Add("Images Created Successfully!", Severity.Success);
+                else Snackbar.Add($"{rejected.Count} rows were not added!", Severity.Error);
+            }
             Loading = false;
         }
         catch (Exception)

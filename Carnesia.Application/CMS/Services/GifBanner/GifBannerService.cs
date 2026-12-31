@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.GifBanner;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.GifBanner;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +22,7 @@ namespace Carnesia.Application.CMS.Services.GifBanner
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("HomePage/gifbanner", Banner);
+                await _httpClient.PostAsJsonAsync("HomePage/gifbanner", Banner).EnsureSaved();
             }
             catch (Exception)
             {
@@ -48,7 +49,7 @@ namespace Carnesia.Application.CMS.Services.GifBanner
         {
             try
             {
-                await _httpClient.DeleteAsync($"HomePage/deletegifbanner/{BannerId}");
+                await _httpClient.DeleteAsync($"HomePage/deletegifbanner/{BannerId}").EnsureSaved();
             }
             catch (Exception)
             {

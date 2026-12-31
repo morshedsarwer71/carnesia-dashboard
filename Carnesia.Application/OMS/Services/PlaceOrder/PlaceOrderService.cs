@@ -153,7 +153,7 @@ namespace Carnesia.Application.OMS.Services.PlaceOrder
                 var list = new List<string>();
                 var result = await GetAllProducts();
                 list.AddRange(result.Select(x => x.sku));
-                return list.ToArray();
+                return list.Where(x => x != null).Distinct().ToArray();
             }
             catch (Exception)
             {

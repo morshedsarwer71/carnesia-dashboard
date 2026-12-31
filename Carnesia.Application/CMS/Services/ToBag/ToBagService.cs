@@ -1,4 +1,5 @@
-﻿using Carnesia.Domain.CMS.CreateToBag;
+﻿using Carnesia.Application.Common;
+using Carnesia.Domain.CMS.CreateToBag;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,7 +23,7 @@ namespace Carnesia.Application.CMS.Services.ToBag
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("ToBag/addtobagtosection", ToBag);
+                await _httpClient.PostAsJsonAsync("ToBag/addtobagtosection", ToBag).EnsureSaved();
             }
             catch (Exception)
             {
@@ -35,7 +36,7 @@ namespace Carnesia.Application.CMS.Services.ToBag
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("ToBag/createtobag", ToBag);
+                await _httpClient.PostAsJsonAsync("ToBag/createtobag", ToBag).EnsureSaved();
             }
             catch (Exception)
             {
@@ -64,7 +65,7 @@ namespace Carnesia.Application.CMS.Services.ToBag
             try
             {
                 Console.WriteLine(id);
-                await _httpClient.DeleteAsync($"ToBag/deletetobag/{id}");
+                await _httpClient.DeleteAsync($"ToBag/deletetobag/{id}").EnsureSaved();
             }
             catch (Exception)
             {
@@ -151,7 +152,7 @@ namespace Carnesia.Application.CMS.Services.ToBag
         {
             try
             {
-                await _httpClient.PutAsJsonAsync($"ToBag/updatetobagSection/{Section.id}", Section);
+                await _httpClient.PutAsJsonAsync($"ToBag/updatetobagSection/{Section.id}", Section).EnsureSaved();
             }
             catch (Exception)
             {

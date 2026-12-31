@@ -326,7 +326,7 @@
                 }
                 catch (Exception)
                 {
-                    throw;
+                    Snackbar.Add("Something Went Wrong!", Severity.Error);
                 }
             }
         }
@@ -429,7 +429,6 @@
             catch (Exception)
             {
                 Snackbar.Add("Internal Server Error!", Severity.Error);
-                throw;
             }
         }
     }
@@ -572,7 +571,7 @@
         }
         catch (Exception)
         {
-            throw;
+            Snackbar.Add("Something Went Wrong!", Severity.Error);
         }
     }
 
@@ -680,8 +679,7 @@
         }
         catch (Exception)
         {
-
-            throw;
+            Snackbar.Add("Something Went Wrong!", Severity.Error);
         }
     }
 
@@ -719,7 +717,6 @@
             disableGenerate = false;
             Console.WriteLine(e.Message);
             Snackbar.Add("Error", Severity.Error);
-            throw;
         }
     }
 

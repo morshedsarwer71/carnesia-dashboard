@@ -3,6 +3,8 @@
 @inject ILocalStorageService _storage
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
+@inject ApiErrors ApiErrors
+@implements IDisposable
 @inject IJSRuntime IJS
 @inject IProfile _iprofile
 
@@ -53,8 +55,12 @@
     private string accessKey { get; set; }
     private DateTime expiryDate { get; set; }
 
+    private void ShowRefusal(string message) => Snackbar.Add(message, Severity.Error);
+    public void Dispose() => ApiErrors.Refused -= ShowRefusal;
+
     protected async override Task OnInitializedAsync()
     {
+        ApiErrors.Refused += ShowRefusal;
 
         accessKey = await _storage.GetItemAsStringAsync("access_token");
         expiryDate = await _storage.GetItemAsync<DateTime>("expiry_date");
