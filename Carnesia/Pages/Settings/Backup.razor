@@ -1,0 +1,219 @@
+@page "/backup"
+
+@using Carnesia.Domain.Settings
+@implements IDisposable
+@inject IBackup _backup
+@inject ISnackbar Snackbar
+
+<MudPaper Class="py-8 px-3 ma-2">
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <MudText Typo="Typo.h5" Class="mb-4">Automatic Backup</MudText>
+
+        @if (loadError != null)
+        {
+            <MudAlert Severity="Severity.Error">@loadError</MudAlert>
+        }
+        else if (saved == null)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else
+        {
+            var state = saved.state;
+            @if (!state.scriptRuns)
+            {
+                <MudAlert Severity="Severity.Warning" Class="mb-3">The backup program is not running on the database server, so nothing is backed up. It has to be installed there once, see backup/README.md of carnesia-api. What you save here is used as soon as it runs.</MudAlert>
+            }
+            else if (state.waiting)
+            {
+                <MudAlert Severity="Severity.Info" Class="mb-3">The server is taking over the new settings. This takes about a minute.</MudAlert>
+            }
+            else if (state.applyError != null)
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-3" Style="white-space: pre-wrap; overflow-wrap: anywhere">The last change could not be used, and the backup goes on as it was before. @state.applyError</MudAlert>
+            }
+            else if (saved.place == "none")
+            {
+                <MudAlert Severity="Severity.Warning" Class="mb-3">The backup is off. Choose below where it is kept.</MudAlert>
+            }
+            @if (!string.IsNullOrWhiteSpace(state.warning) && saved.place != "none")
+            {
+                <MudAlert Severity="Severity.Warning" Class="mb-3">@state.warning</MudAlert>
+            }
+
+            <MudSimpleTable Dense="true" Outlined="true" Elevation="0" Class="mb-2">
+                <tbody>
+                    <tr><td>Last backup</td><td>@Shown(state.lastBackupAt)</td><td style="white-space: pre-wrap; overflow-wrap: anywhere">@Result(state.lastBackupAt, state.backupError)</td></tr>
+                    <tr><td>Last check (every 15 minutes)</td><td>@Shown(state.lastCheckAt)</td><td style="white-space: pre-wrap; overflow-wrap: anywhere">@Result(state.lastCheckAt, state.checkError)</td></tr>
+                    <tr><td>Last trial restore (monthly)</td><td>@Shown(state.lastTestAt)</td><td style="white-space: pre-wrap; overflow-wrap: anywhere">@Result(state.lastTestAt, state.testError)</td></tr>
+                </tbody>
+            </MudSimpleTable>
+            <div class="d-flex justify-end mb-6">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="Run"
+                           Disabled="@(busy || state.runWaiting || state.waiting || !state.scriptRuns || saved.place == "none")">
+                    @(state.runWaiting ? "Backup is running" : "Back up now")
+                </MudButton>
+            </div>
+
+            <MudText Typo="Typo.h6">Where</MudText>
+            <MudRadioGroup T="string" @bind-SelectedOption="form.place">
+                <MudRadio Option="@("storage")" Color="Color.Primary">Storage service (S3, R2, B2, MinIO)</MudRadio>
+                <MudRadio Option="@("server")" Color="Color.Primary">Another server (SFTP)</MudRadio>
+                <MudRadio Option="@("folder")" Color="Color.Primary">Folder on the database server</MudRadio>
+                <MudRadio Option="@("none")" Color="Color.Primary">Off</MudRadio>
+            </MudRadioGroup>
+            <MudGrid Class="mb-6">
+                @if (form.place == "storage")
+                {
+                    <MudItem xs="12" md="8"><MudTextField @bind-Value="form.serviceAddress" Label="URL of the service" HelperText="Such as https://ACCOUNT.r2.cloudflarestorage.com, without the bucket" /></MudItem>
+                    <MudItem xs="12" md="4"><MudTextField @bind-Value="form.bucket" Label="Bucket" HelperText="Private, not the one of the pictures" /></MudItem>
+                    <MudItem xs="12" md="6"><MudTextField @bind-Value="form.accessKey" Label="Access key" /></MudItem>
+                    <MudItem xs="12" md="6"><MudTextField @bind-Value="form.secretKey" Label="Secret key" InputType="InputType.Password" HelperText="@(saved.hasSecretKey ? "Saved. Leave empty to keep it" : "")" /></MudItem>
+                    <MudItem xs="12" md="6"><MudTextField @bind-Value="form.region" Label="Region" HelperText="Only if the service asks for it" /></MudItem>
+                    <MudItem xs="12" md="6"><MudCheckBox T="bool" Checked="@(!form.bucketInPath)" CheckedChanged="x => form.bucketInPath = !x" Color="Color.Primary" Label="The service wants the bucket in the host name" /></MudItem>
+                }
+                else if (form.place == "server")
+                {
+                    <MudItem xs="12" md="5"><MudTextField @bind-Value="form.serverHost" Label="Address of the server" HelperText="Name or number, such as 203.0.113.5" /></MudItem>
+                    <MudItem xs="12" md="2"><MudNumericField @bind-Value="form.serverPort" Label="Port" Min="1" Max="65535" /></MudItem>
+                    <MudItem xs="12" md="5"><MudTextField @bind-Value="form.serverUser" Label="User there" /></MudItem>
+                    <MudItem xs="12"><MudTextField @bind-Value="form.folder" Label="Folder there" HelperText="Full path, such as /home/backup/shop" /></MudItem>
+                    <MudItem xs="12">
+                        @if (state.publicKey != null)
+                        {
+                            <MudTextField Value="@state.publicKey" ReadOnly="true" Lines="2" Label="Add this line on the other server to .ssh/authorized_keys of that user" Variant="Variant.Outlined" />
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2">No password is needed. Save first. After about a minute a key appears here, which has to be added on the other server. Then save again.</MudText>
+                        }
+                    </MudItem>
+                }
+                else if (form.place == "folder")
+                {
+                    <MudItem xs="12"><MudTextField @bind-Value="form.folder" Label="Folder" HelperText="Full path inside /var/backups, /mnt, /media or /srv, best on another disk. If the whole server is lost, this backup is lost too" /></MudItem>
+                }
+            </MudGrid>
+
+            <MudText Typo="Typo.h6">When (Bangladesh time)</MudText>
+            <div class="d-flex flex-wrap align-center mb-2">
+                @foreach (var time in form.times.OrderBy(x => x))
+                {
+                    <MudChip Color="Color.Primary" OnClose="@(() => form.times.Remove(time))">@time</MudChip>
+                }
+                <div style="width: 130px" class="mx-3">
+                    <MudTextField T="string" @bind-Value="newTime" InputType="InputType.Time" Label="Add a time" Immediate="true" />
+                </div>
+                <div><MudButton OnClick="AddTime" Disabled="@string.IsNullOrEmpty(newTime)">Add</MudButton></div>
+            </div>
+            <MudText Typo="Typo.body2" Class="mb-3">@form.times.Count backup(s) a day. Changes in between are saved within about a minute anyway.</MudText>
+            <MudNumericField @bind-Value="form.keepDays" Label="Keep for how many days" Min="7" Max="365" Class="mb-6" Style="max-width: 220px" />
+
+            <MudText Typo="Typo.h6">Who is told when it fails</MudText>
+            <MudGrid Class="mb-4">
+                <MudItem xs="12" md="6"><MudTextField @bind-Value="form.telegramToken" Label="Telegram bot token" InputType="InputType.Password" HelperText="@(saved.hasTelegramToken ? "Saved. Leave empty to keep it" : "From @BotFather")" /></MudItem>
+                <MudItem xs="12" md="6"><MudTextField @bind-Value="form.telegramChatId" Label="Telegram chat id" HelperText="Empty turns Telegram off" /></MudItem>
+                <MudItem xs="12"><MudTextField @bind-Value="form.heartbeatUrl" Label="Heartbeat address" HelperText="Such as an address of healthchecks.io. It also notices when the whole server is down" /></MudItem>
+            </MudGrid>
+
+            <MudAlert Severity="Severity.Info" Class="mb-4">The backup can only be opened with the BACKUP_PASSPHRASE of the server. Keep it, and these settings, in a password manager too: this page is gone when the server is lost.</MudAlert>
+            <div class="d-flex justify-end">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save" Disabled="busy">Save</MudButton>
+            </div>
+        }
+    </MudContainer>
+</MudPaper>
+
+@code {
+    private BackupDTO? saved;
+    private BackupDTO form = new();
+    private string? newTime;
+    private bool busy;
+    private string? loadError;
+    private readonly CancellationTokenSource closed = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            form = await _backup.Get();
+            saved = await _backup.Get();
+        }
+        catch (HttpRequestException e)
+        {
+            loadError = e.StatusCode == System.Net.HttpStatusCode.Forbidden
+                ? "Only the Admin of the main merchant may see this page."
+                : "The settings could not be loaded.";
+            return;
+        }
+        _ = Refresh();
+    }
+
+    // Shows how the server is getting on, without touching what is being typed
+    private async Task Refresh()
+    {
+        try
+        {
+            while (true)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(15), closed.Token);
+                saved = await _backup.Get();
+                StateHasChanged();
+            }
+        }
+        catch (Exception)
+        {
+            // The page was left, or the connection is gone
+        }
+    }
+
+    public void Dispose() => closed.Cancel();
+
+    private static string Shown(DateTime? time) => time?.ToString("dd MMM yyyy, HH:mm") ?? "Never";
+    private static string Result(DateTime? time, string? error) => error != null ? "Failed: " + error : time == null ? "" : "OK";
+
+    private void AddTime()
+    {
+        // The field gives "14:30:00"
+        var time = newTime?.Length >= 5 ? newTime.Substring(0, 5) : null;
+        if (time != null && !form.times.Contains(time)) form.times.Add(time);
+        newTime = null;
+    }
+
+    private async Task Save()
+    {
+        AddTime(); // a time that was chosen, but not added yet
+        // An empty key field keeps the saved one. Telegram is turned off by emptying the chat id.
+        if (string.IsNullOrWhiteSpace(form.secretKey)) form.secretKey = null;
+        if (string.IsNullOrWhiteSpace(form.telegramToken)) form.telegramToken = null;
+        if (string.IsNullOrWhiteSpace(form.telegramChatId)) form.telegramToken = "";
+        await Do(() => _backup.Save(form), "Saved. The server takes it over within a minute.");
+    }
+
+    private Task Run() => Do(_backup.Run, "The backup begins within a minute.");
+
+    private async Task Do(Func<Task<string?>> action, string done)
+    {
+        busy = true;
+        try
+        {
+            var problem = await action();
+            if (problem != null)
+            {
+                Snackbar.Add(problem, Severity.Error);
+                return;
+            }
+            form.secretKey = form.telegramToken = null;
+            saved = await _backup.Get();
+            Snackbar.Add(done, Severity.Success);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add("Something Went Wrong!", Severity.Error);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

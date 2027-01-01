@@ -64,6 +64,7 @@ using Carnesia.Application.MIS.Analytics;
 using Carnesia.Application.AAF.Bank;
 using Carnesia.Application.Report;
 using Carnesia.Application.Profile;
+using Carnesia.Application.Settings;
 
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -169,6 +170,7 @@ builder.Services.AddScoped<IReport, ReportService>();
 builder.Services.AddScoped<IAnalytics, AnalyticsService>();
 builder.Services.AddScoped<IProjects, ProjectsService>();
 builder.Services.AddScoped<IProfile, ProfileService>();
+builder.Services.AddScoped<IBackup, BackupService>();
 builder.Services.AddScoped<IBank, BankService>();
 builder.Services.AddScoped<IWarehouseStock, WarehouseStockService>();
 builder.Services.AddScoped<IPOReport, POReportService>();
