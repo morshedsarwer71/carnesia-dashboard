@@ -1,0 +1,29 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 170px), 1fr));
+  gap: 10px;
+  margin-bottom: var(--gap);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(45%, 160px), 1fr));
+  gap: var(--gap);
+  margin: 0 0 var(--gap);
+}
+
+dt {
+  font-size: 13.5px;
+  color: var(--mut);
+}
+
+dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+section.card {
+  margin-bottom: var(--gap);
+}

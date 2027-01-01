@@ -9,8 +9,6 @@ export interface MenuItem {
   icon: IconName;
   /** Shown to those who hold one of these. Empty: to everyone. */
   permissions: string[];
-  /** The module is not built yet in this panel. */
-  soon?: true;
   /** One of the four places at the bottom of a phone. */
   onPhoneBar?: true;
 }
@@ -74,8 +72,7 @@ const MENU: MenuItem[] = [
     route: '/reports',
     name: 'reports',
     icon: 'bar_chart',
-    permissions: ['reports.revenue', 'reports.profit', 'reports.stock', 'reports.pos'],
-    soon: true,
+    permissions: ['reports.revenue', 'reports.stock'],
   },
   {
     route: '/staff',
@@ -84,8 +81,6 @@ const MENU: MenuItem[] = [
     permissions: ['users.manage'],
   },
 ];
-
-export const COMING_SOON = MENU.filter(x => x.soon);
 
 /** The modules that the user who is logged in may open. */
 @Service()
