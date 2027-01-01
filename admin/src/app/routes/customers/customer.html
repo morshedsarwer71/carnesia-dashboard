@@ -1,0 +1,185 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (details(); as all) {
+  @let who = all.customer;
+  <div class="top">
+    <a matButton routerLink="/customers">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'menu.customers' | translate }}
+    </a>
+  </div>
+
+  <section class="card">
+    <div class="head">
+      <h2>{{ who.name || who.phone }}</h2>
+      @if (mayEdit) {
+        <button matButton="outlined" type="button" (click)="edit()">
+          <mat-icon svgIcon="edit" />
+          {{ 'customer.edit' | translate }}
+        </button>
+      }
+    </div>
+    <dl>
+      <div>
+        <dt>{{ 'pos.phone' | translate }}</dt>
+        <dd>
+          <a [href]="'tel:' + who.phone">{{ who.phone }}</a>
+        </dd>
+      </div>
+      @if (who.email) {
+        <div>
+          <dt>{{ 'customer.email' | translate }}</dt>
+          <dd>{{ who.email }}</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'customer.spent' | translate }}</dt>
+        <dd>{{ who.spent | taka }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'menu.orders' | translate }}</dt>
+        <dd>
+          {{ who.orders }}
+          @if (all.failedOrders) {
+            <span class="muted">
+              ({{ 'customer.failed' | translate: { count: all.failedOrders } }})
+            </span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'customer.bills' | translate }}</dt>
+        <dd>{{ who.bills }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'due.owes' | translate }}</dt>
+        <dd>
+          @if (who.owes && maySeeDues) {
+            <a [routerLink]="['/pos/dues', who.customerId]">{{ who.owes | taka }}</a>
+          } @else {
+            {{ who.owes | taka }}
+          }
+        </dd>
+      </div>
+      @if (who.joinedAt) {
+        <div>
+          <dt>{{ 'customer.joined' | translate }}</dt>
+          <dd>{{ who.joinedAt | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+      }
+      @if (all.address) {
+        <div>
+          <dt>{{ 'customer.address' | translate }}</dt>
+          <dd>{{ all.address }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  @if (maySeeOrders && all.orders.length) {
+    <section class="card">
+      <div class="head">
+        <h2>{{ 'customer.last_orders' | translate }}</h2>
+        @if (all.orders.length >= 10) {
+          <a matButton routerLink="/orders" [queryParams]="{ step: 'all', text: who.phone }">
+            {{ 'customer.all' | translate }}
+          </a>
+        }
+      </div>
+      <table class="table">
+        <tbody>
+          @for (order of all.orders; track order.code) {
+            <tr>
+              <td>
+                <a class="code" [routerLink]="['/orders', order.code]">
+                  <strong>{{ order.code }}</strong>
+                  <br />
+                  <span class="muted">{{ order.orderedAt | date: 'dd/MM/yyyy' }}</span>
+                </a>
+              </td>
+              <td><app-order-status [status]="order.statusId" [onHold]="order.onHold" /></td>
+              <td class="number">{{ order.total | taka }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  @if (maySeeBills && all.bills.length) {
+    <section class="card">
+      <h2>{{ 'customer.last_bills' | translate }}</h2>
+      <table class="table">
+        <tbody>
+          @for (bill of all.bills; track bill.code) {
+            <tr>
+              <td>
+                <a class="code" [routerLink]="['/pos/bills', bill.code]">
+                  <strong>{{ bill.code }}</strong>
+                  <br />
+                  <span class="muted">{{ bill.soldAt | date: 'dd/MM/yyyy' }}</span>
+                </a>
+              </td>
+              <td>{{ bill.storeName }}</td>
+              <td class="number">
+                {{ bill.total | taka }}
+                @if (bill.due) {
+                  <br />
+                  <span class="muted">{{ 'due.owes' | translate }} {{ bill.due | taka }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  @if (all.addresses.length) {
+    <section class="card">
+      <h2>{{ 'customer.addresses' | translate }}</h2>
+      <div>
+        @for (address of all.addresses; track address.id) {
+          <div class="row">
+            <p>{{ address.name }}, {{ address.phoneNumber }}</p>
+            <p class="muted">{{ address.street }}, {{ address.zone }}, {{ address.district }}</p>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (all.feedback.length || (mayEdit && all.awaitingFeedback.length)) {
+    <section class="card">
+      <div class="head">
+        <h2>{{ 'customer.feedback' | translate }}</h2>
+        @if (mayEdit && all.awaitingFeedback.length) {
+          <button matButton="outlined" type="button" (click)="noteFeedback()">
+            <mat-icon svgIcon="add" />
+            {{ 'customer.feedback_add' | translate }}
+          </button>
+        }
+      </div>
+      <div>
+        @for (note of all.feedback; track note.id) {
+          <div class="row">
+            <p>
+              <strong>{{ note.orderCode }}</strong>
+              <span class="muted">· {{ note.notedAt | date: 'dd/MM/yyyy' }}</span>
+            </p>
+            <p class="muted">
+              @for (mark of marks; track mark) {
+                {{ 'customer.' + mark | translate }} {{ note[mark] }}/5{{ $last ? '' : ' · ' }}
+              }
+            </p>
+            @if (note.text) {
+              <p>{{ note.text }}</p>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}
