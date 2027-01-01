@@ -1,7 +1,7 @@
 import { Service, computed, effect, inject, signal } from '@angular/core';
 import { AuthService } from '@core/auth.service';
 import { readJson, writeJson } from '@core/storage';
-import { CartGoods } from '../pos.models';
+import { Approval, CartGoods, Off } from '../pos.models';
 
 /** A bill that is not paid yet. */
 export interface Draft {
@@ -9,9 +9,21 @@ export interface Draft {
   phone: string;
   name: string;
   coupon: string;
+  /** What the seller takes off each piece, by product code. */
+  itemOff: Record<string, Off>;
+  billOff: Off | null;
+  approval: Approval | null;
 }
 
-export const EMPTY: Draft = { goods: [], phone: '', name: '', coupon: '' };
+export const EMPTY: Draft = {
+  goods: [],
+  phone: '',
+  name: '',
+  coupon: '',
+  itemOff: {},
+  billOff: null,
+  approval: null,
+};
 
 interface Kept {
   now: Draft;
@@ -28,7 +40,7 @@ export class Drafts {
   private readonly key = `pos-drafts-${this.username}`;
   private readonly kept = signal<Kept>(readJson<Kept>(this.key) ?? { now: EMPTY, held: [] });
 
-  readonly now = computed(() => this.kept().now);
+  readonly now = computed<Draft>(() => ({ ...EMPTY, ...this.kept().now }));
   readonly held = computed(() => this.kept().held);
 
   constructor() {

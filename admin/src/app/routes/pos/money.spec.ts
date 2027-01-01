@@ -1,4 +1,5 @@
-import { linesOf, settle, spread, sumsOf } from './money';
+import { givenPercent, linesOf, reduced, settle, spread, sumsOf } from './money';
+import { CartGoods } from './pos.models';
 
 const shirt = { productCode: '1', price: 90 };
 const book = { productCode: '2', price: 33.33 };
@@ -22,6 +23,23 @@ describe('money at the till', () => {
       [1, 20],
     ]);
     expect(sumsOf(cart, 0, 0, 5)).toMatchObject({ subtotal: 80, total: 84 });
+  });
+
+  it('counts what the seller gives as the API does', () => {
+    const goods = [
+      { ...shirt, code: '1', quantity: 2 },
+      { ...shirt, productCode: '2', code: '2', quantity: 1 },
+    ] as CartGoods[];
+    const off = { 1: { value: 10, isPercent: false } };
+    expect(reduced(goods, off).map(x => [x.price, x.before])).toEqual([
+      [80, 90],
+      [90, null],
+    ]);
+    // 10 of 90 on one product, 20 of 270 on all
+    expect(givenPercent(goods, off, null)).toBe(11.11);
+    // and 25 of the 250 that are left
+    expect(givenPercent(goods, off, { value: 10, isPercent: true })).toBe(16.67);
+    expect(givenPercent([], off, null)).toBe(0);
   });
 
   it('takes coupon and credit off before the VAT', () => {

@@ -42,6 +42,16 @@ export class PosApi {
       })
     );
 
+  /** For a discount above the seller's limit. Gives the number to send with the bill. */
+  approveDiscount = (username: string, password: string, percent: number) =>
+    firstValueFrom(
+      this.http.post<number>(
+        `${API}/discount-approvals`,
+        { username, password, percent },
+        { context: ownError() }
+      )
+    );
+
   /** Gives the number of the bill. */
   sell = (bill: NewBill) =>
     firstValueFrom(this.http.post(`${API}/bills`, bill, { responseType: 'text' }));

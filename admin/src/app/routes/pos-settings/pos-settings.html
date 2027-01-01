@@ -1,0 +1,126 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (rules(); as now) {
+  <section class="card">
+    <h2>{{ 'till.discounts' | translate }}</h2>
+    <mat-slide-toggle
+      [checked]="now.itemDiscount"
+      (change)="change({ itemDiscount: $event.checked })"
+    >
+      {{ 'till.item' | translate }}
+    </mat-slide-toggle>
+    <mat-slide-toggle
+      [checked]="now.billDiscount"
+      (change)="change({ billDiscount: $event.checked })"
+    >
+      {{ 'till.bill' | translate }}
+    </mat-slide-toggle>
+
+    @if (now.itemDiscount || now.billDiscount) {
+      <div class="pair">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'till.limit' | translate }}</mat-label>
+          <input
+            #limit
+            matInput
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="100"
+            step="any"
+            [value]="now.discountLimit"
+            (input)="change({ discountLimit: numberIn(limit) })"
+          />
+          <span matTextSuffix>%</span>
+          <mat-hint>{{ 'till.limit_hint' | translate }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'till.ceiling' | translate }}</mat-label>
+          <input
+            #ceiling
+            matInput
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="100"
+            step="any"
+            [value]="now.discountCeiling"
+            (input)="change({ discountCeiling: numberIn(ceiling) })"
+          />
+          <span matTextSuffix>%</span>
+          <mat-hint>{{ 'till.ceiling_hint' | translate }}</mat-hint>
+        </mat-form-field>
+      </div>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'till.nobody' | translate }}</mat-label>
+        <mat-select
+          multiple
+          [value]="now.noDiscount"
+          (valueChange)="change({ noDiscount: $event })"
+        >
+          @for (person of staff(); track person.id) {
+            <mat-option [value]="person.id">{{ person.name || person.username }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ 'till.nobody_hint' | translate }}</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'till.approvers' | translate }}</mat-label>
+        <mat-select multiple [value]="now.approvers" (valueChange)="change({ approvers: $event })">
+          @for (person of helpers(); track person.id) {
+            <mat-option [value]="person.id">{{ person.name || person.username }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ 'till.approvers_hint' | translate }}</mat-hint>
+      </mat-form-field>
+    }
+  </section>
+
+  <section class="card">
+    <h2>{{ 'till.goods' | translate }}</h2>
+    <mat-slide-toggle
+      [checked]="now.blocksExpired"
+      (change)="change({ blocksExpired: $event.checked })"
+    >
+      {{ 'till.expired' | translate }}
+    </mat-slide-toggle>
+    <mat-slide-toggle
+      [checked]="now.returnDays !== null"
+      (change)="change({ returnDays: $event.checked ? 7 : null })"
+    >
+      {{ 'till.returns' | translate }}
+    </mat-slide-toggle>
+    @if (now.returnDays !== null) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="days">
+        <mat-label>{{ 'till.days' | translate }}</mat-label>
+        <input
+          #days
+          matInput
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="3650"
+          [value]="now.returnDays"
+          (change)="change({ returnDays: daysIn(days) })"
+        />
+        <mat-hint>{{ 'till.days_hint' | translate }}</mat-hint>
+      </mat-form-field>
+    }
+  </section>
+
+  @if (wrong()) {
+    <p class="wrong" role="alert">{{ wrong() | translate }}</p>
+  }
+  <div>
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="busy() || !!wrong() || !hasChanges()"
+      (click)="save()"
+    >
+      {{ (busy() ? 'form.saving' : 'form.save') | translate }}
+    </button>
+  </div>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

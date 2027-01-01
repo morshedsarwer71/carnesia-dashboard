@@ -750,7 +750,22 @@
     "print": "Print",
     "next": "Next customer",
     "one_by_one": "each piece has a number of its own, scan them one by one",
-    "only_left": "only {{count}} can be sold here"
+    "only_left": "only {{count}} can be sold here",
+    "discount": "Discount",
+    "discount_kind": "Taka or percent",
+    "discount_on": "Discount on {{name}}",
+    "discount_bill": "Discount on the bill",
+    "discount_give": "Give",
+    "discount_none": "Remove",
+    "discount_alone": "You can give {{percent}}% yourself.",
+    "discount_most": "The highest discount is {{percent}}%.",
+    "discount_over": "More than {{percent}}% needs an approval.",
+    "get_approval": "Get approval",
+    "approval": "Approve a {{percent}}% discount",
+    "approval_about": "Somebody who may approve types their own username and password.",
+    "approve": "Approve",
+    "approved": "The discount is approved",
+    "saved": "You save {{amount}} on the prices"
   },
   "bill": {
     "title": "Bills",
@@ -769,7 +784,8 @@
     "differs": "These must add up to {{amount}}.",
     "ask_back": "Take back {{count}} and pay back {{amount}}? This cannot be undone.",
     "take_back": "Take back",
-    "done_back": "Taken back. {{amount}} paid back."
+    "done_back": "Taken back. {{amount}} paid back.",
+    "item_discount": "The prices are {{amount}} lower by discounts on products"
   },
   "labels": {
     "title": "Labels and scanning",
@@ -830,5 +846,28 @@
     "none_found": "No one found",
     "one_store": "Choose at least one store",
     "saved": "The stores of {{name}} are saved"
+  },
+  "till": {
+    "title": "POS settings",
+    "discounts": "Discounts by the seller",
+    "item": "Discount on a single product",
+    "bill": "Discount on the whole bill",
+    "limit": "A seller gives alone",
+    "limit_hint": "Above this, an approval is needed.",
+    "ceiling": "Highest discount",
+    "ceiling_hint": "Nobody can give more, not even with an approval.",
+    "nobody": "May not give discounts",
+    "nobody_hint": "They need an approval for any discount.",
+    "approvers": "May approve",
+    "approvers_hint": "With their own password. Super admins always can.",
+    "goods": "Goods",
+    "expired": "Do not sell expired goods",
+    "returns": "Goods come back only for some days",
+    "days": "Days",
+    "days_hint": "0 is only on the day of the sale.",
+    "wrong_percent": "A percentage is between 0 and 100.",
+    "wrong_limit": "What a seller gives alone cannot be more than the highest discount.",
+    "wrong_people": "The same person cannot be in both lists.",
+    "saved": "The POS settings are saved"
   }
 }
