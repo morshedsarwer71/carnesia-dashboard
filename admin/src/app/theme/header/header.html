@@ -113,6 +113,10 @@
         <mat-icon svgIcon="fact_check" />
         <span>{{ 'approval.title' | translate }}</span>
       </a>
+      <a mat-menu-item routerLink="/backup">
+        <mat-icon svgIcon="backup" />
+        <span>{{ 'backup.title' | translate }}</span>
+      </a>
     }
     <button mat-menu-item (click)="logout()">
       <mat-icon svgIcon="logout" />

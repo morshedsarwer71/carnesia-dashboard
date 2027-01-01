@@ -9,6 +9,8 @@ export interface Tab {
   name: string;
   /** Shown to those who hold one of these. */
   permissions: string[];
+  /** Shown to the super admin alone. */
+  adminOnly?: true;
 }
 
 /** The pages of a module, side by side. The route gives the tabs and their label as its data. */
@@ -18,7 +20,7 @@ export interface Tab {
   template: `
     <nav class="tabs" [attr.aria-label]="label() | translate">
       @for (tab of tabs(); track tab.path) {
-        @if (auth.can(...tab.permissions)) {
+        @if (auth.can(...tab.permissions) && (!tab.adminOnly || auth.isAdmin())) {
           <a
             #link
             [routerLink]="tab.path"

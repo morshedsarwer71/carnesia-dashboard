@@ -1,0 +1,98 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="load()" />
+} @else if (settings(); as now) {
+  @if (notice()) {
+    <section class="card notice" role="status">
+      <p>{{ notice() | translate }}</p>
+      @if (notice() === 'backup.not_used') {
+        <p class="words">{{ now.state.applyError }}</p>
+      }
+    </section>
+  }
+  @if (now.state.warning && now.place !== 'none') {
+    <p class="card words">{{ now.state.warning }}</p>
+  }
+
+  <section class="card">
+    <h2>{{ 'backup.how' | translate }}</h2>
+    <dl>
+      @for (one of results(); track one.name) {
+        <div>
+          <dt>{{ one.name | translate }}</dt>
+          <dd>
+            {{ one.at ? (one.at | date: 'dd/MM/yyyy, HH:mm') : ('backup.never' | translate) }}
+          </dd>
+          @if (one.error) {
+            <dd class="wrong words">{{ 'backup.failed' | translate }} {{ one.error }}</dd>
+          }
+        </div>
+      }
+    </dl>
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="
+        busy() ||
+        now.state.runWaiting ||
+        now.state.waiting ||
+        !now.state.scriptRuns ||
+        now.place === 'none'
+      "
+      (click)="run()"
+    >
+      {{ (now.state.runWaiting ? 'backup.runs' : 'backup.run') | translate }}
+    </button>
+  </section>
+
+  <section class="card">
+    <h2>{{ 'backup.settings' | translate }}</h2>
+    <dl>
+      <div>
+        <dt>{{ 'backup.where' | translate }}</dt>
+        <dd>{{ 'backup.at_' + now.place | translate }}</dd>
+        @if (where()) {
+          <dd class="muted words">{{ where() }}</dd>
+        }
+      </div>
+      <div>
+        <dt>{{ 'backup.times' | translate }}</dt>
+        <dd>{{ now.times.join(', ') }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'backup.keep_days' | translate }}</dt>
+        <dd>{{ now.keepDays }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'backup.told_by' | translate }}</dt>
+        <dd>
+          {{
+            (now.hasTelegramToken
+              ? 'backup.telegram'
+              : now.heartbeatUrl
+                ? 'backup.heartbeat'
+                : 'backup.nobody'
+            ) | translate
+          }}
+        </dd>
+      </div>
+    </dl>
+    <button matButton="filled" type="button" (click)="change()">
+      {{ 'backup.change' | translate }}
+    </button>
+  </section>
+
+  @if (now.place === 'server') {
+    <section class="card">
+      <h2>{{ 'backup.key' | translate }}</h2>
+      <p class="muted">
+        {{ (now.state.publicKey ? 'backup.key_about' : 'backup.key_later') | translate }}
+      </p>
+      @if (now.state.publicKey) {
+        <code class="words">{{ now.state.publicKey }}</code>
+      }
+    </section>
+  }
+  <p class="muted">{{ 'backup.passphrase' | translate }}</p>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

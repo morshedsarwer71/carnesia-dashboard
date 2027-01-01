@@ -32,6 +32,7 @@ export interface Field<T> {
   kind?:
     | 'text'
     | 'long'
+    | 'password'
     | 'number'
     | 'switch'
     | 'choice'
@@ -46,6 +47,8 @@ export interface Field<T> {
   max?: number;
   maxLength?: number;
   choices?: { value: unknown; name?: string; label?: string }[];
+  /** For a password: the one of now. */
+  isOld?: true;
   /** For products: what is asked for each. The value is a list of `ProductLine`. */
   columns?: Column[];
   /** For a picture: where the one of now is. */
@@ -174,6 +177,15 @@ export interface RecordForm<T> {
                         }
                       </mat-select>
                     }
+                    @case ('password') {
+                      <input
+                        matInput
+                        type="password"
+                        [autocomplete]="field.isOld ? 'current-password' : 'new-password'"
+                        maxlength="100"
+                        [formControlName]="field.key"
+                      />
+                    }
                     @default {
                       <input
                         matInput
@@ -259,8 +271,9 @@ class RecordDialog {
     shown.forEach(x => this.form.controls[x.key].markAsTouched());
     this.problem.set('');
     if (this.saving() || shown.some(x => this.form.controls[x.key].invalid)) return;
+    const kinds = new Map(this.record.fields.map(x => [x.key, x.kind]));
     for (const [key, value] of Object.entries(values))
-      if (typeof value === 'string') values[key] = value.trim();
+      if (typeof value === 'string' && kinds.get(key) !== 'password') values[key] = value.trim();
     const wrong = this.record.check?.(values);
     if (wrong) return this.problem.set(wrong);
     this.saving.set(true);
