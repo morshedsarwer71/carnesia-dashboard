@@ -65,6 +65,8 @@ export interface Doubt {
 
 interface Basics {
   id: number;
+  /** The order number of this panel. */
+  number: string;
   storeId: number;
   status: ParcelStep;
   source: 'photo' | 'text' | 'typed';
@@ -140,6 +142,7 @@ export interface Booked {
 
 export interface Label {
   id: number;
+  number: string;
   courier: string;
   consignmentId: string;
   storeName: string | null;
@@ -183,6 +186,21 @@ export interface Invoice {
   receivedAt: string | null;
   paymentReference: string | null;
   gap: number | null;
+}
+
+/** One order on a bill. One without a parcel was ordered elsewhere, or is on another bill. */
+export interface InvoiceLine {
+  parcelId: number | null;
+  number: string | null;
+  orderNumber: string | null;
+  consignmentId: string;
+  name: string | null;
+  phoneNumber: string | null;
+  status: ParcelStep | null;
+  onOther: boolean;
+  collected: number;
+  charges: number;
+  net: number;
 }
 
 export interface BillLine {

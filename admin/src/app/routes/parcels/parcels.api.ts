@@ -8,6 +8,7 @@ import {
   CourierState,
   CourierStore,
   Invoice,
+  InvoiceLine,
   Label,
   MoneySummary,
   ParcelDetails,
@@ -19,6 +20,8 @@ import {
 const PARCELS = '/api/v1/admin/parcels';
 const MONEY = '/api/v1/admin/parcel-money';
 const COURIERS = '/api/v1/admin/courier-accounts';
+/** The largest page that the API gives. */
+const MOST_AT_ONCE = 200;
 const ownError = () => new HttpContext().set(SHOWS_OWN_ERROR, true);
 type Params = Record<string, string | number | boolean>;
 
@@ -80,6 +83,26 @@ export class ParcelsApi {
       params: params(),
       context: ownError(),
     }));
+  invoice = (id: Signal<string>) =>
+    httpResource<Invoice>(() => ({ url: `${MONEY}/invoices/${id()}`, context: ownError() }));
+  invoiceLines = (id: Signal<string>, params: Signal<Params>) =>
+    httpResource<InvoiceLine[]>(() => ({
+      url: `${MONEY}/invoices/${id()}/lines`,
+      params: params(),
+      context: ownError(),
+    }));
+  allInvoiceLines = async (id: number) => {
+    const all: InvoiceLine[] = [];
+    for (let page = 1; ; page++) {
+      const some = await firstValueFrom(
+        this.http.get<InvoiceLine[]>(`${MONEY}/invoices/${id}/lines`, {
+          params: { page, pageSize: MOST_AT_ONCE },
+        })
+      );
+      all.push(...some);
+      if (some.length < MOST_AT_ONCE) return all;
+    }
+  };
   saveInvoice = (body: {
     courier: string;
     number: string;

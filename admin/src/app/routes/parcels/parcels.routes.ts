@@ -16,6 +16,12 @@ export const routes: Routes = [
     loadComponent: () => import('./parcel').then(m => m.ParcelPage),
   },
   {
+    path: 'money/:id',
+    title: 'parcel.invoice',
+    canActivate: [needs('parcels.money')],
+    loadComponent: () => import('./bill').then(m => m.BillPage),
+  },
+  {
     path: '',
     component: Tabs,
     data: { tabs: TABS, label: 'menu.parcels' },

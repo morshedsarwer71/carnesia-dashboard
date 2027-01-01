@@ -191,6 +191,10 @@
               <dt>{{ 'parcel.consignment' | translate }}</dt>
               <dd>{{ parcel.consignmentId ?? '—' }}</dd>
             </div>
+            <div>
+              <dt>{{ 'parcel.number' | translate }}</dt>
+              <dd>{{ parcel.number }}</dd>
+            </div>
             @if (parcel.orderNumber) {
               <div>
                 <dt>{{ 'parcel.order_number' | translate }}</dt>
@@ -258,6 +262,11 @@
                 <button matButton type="button" [disabled]="busy()" (click)="changeMoney()">
                   {{ 'parcel.change_money' | translate }}
                 </button>
+                @if (parcel.invoiceId) {
+                  <a matButton [routerLink]="['/parcels/money', parcel.invoiceId]">
+                    {{ 'parcel.invoice' | translate }}
+                  </a>
+                }
               }
             }
             <button matButton type="button" [disabled]="busy()" (click)="next()">
