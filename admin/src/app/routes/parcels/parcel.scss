@@ -1,0 +1,73 @@
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  align-items: start;
+}
+
+.alone {
+  grid-template-columns: minmax(0, 640px);
+}
+
+@media (width < 860px) {
+  .sides {
+    grid-template-columns: 1fr;
+  }
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+form {
+  display: grid;
+  gap: 6px;
+}
+
+.wrong {
+  color: var(--c3);
+}
+
+.doubt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: color-mix(in srgb, var(--c3) 12%, transparent);
+  border-radius: min(var(--radius), 8px);
+
+  button {
+    height: auto;
+    min-height: 36px;
+    white-space: normal;
+  }
+}
+
+.said {
+  white-space: pre-wrap;
+}
+
+ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+// The button stays within reach of the thumb while the photo scrolls.
+@media (width < 860px) {
+  .last {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 8px 0;
+    background: var(--pan);
+
+    button[type='submit'] {
+      flex: 1 0 100%;
+    }
+  }
+}

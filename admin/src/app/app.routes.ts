@@ -34,6 +34,12 @@ export const routes: Routes = [
     loadComponent: () => import('./routes/orders/invoices/invoices').then(m => m.Invoices),
   },
   {
+    path: 'print/parcels',
+    title: 'parcel.labels',
+    canActivate: [loggedIn, needs('parcels.view')],
+    loadComponent: () => import('./routes/parcels/parcel-labels').then(m => m.ParcelLabels),
+  },
+  {
     path: 'print/receipt/:code',
     title: 'pos.receipt',
     canActivate: [loggedIn, needs('pos.view')],
@@ -111,6 +117,11 @@ export const routes: Routes = [
         path: 'deliveries',
         canActivate: [needs('orders.dispatch', 'deliveries.own')],
         loadChildren: () => import('./routes/deliveries/deliveries.routes').then(m => m.routes),
+      },
+      {
+        path: 'parcels',
+        canActivate: [needs('parcels.view', 'parcels.money')],
+        loadChildren: () => import('./routes/parcels/parcels.routes').then(m => m.routes),
       },
       {
         path: 'marketing',
