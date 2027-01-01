@@ -5,9 +5,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
+import { barcode } from '@shared/code128';
 import { LoadProblem } from '@shared/load-problem';
 import { WarehouseApi } from '../warehouse.api';
-import { code128 } from './code128';
 
 /** The labels of a purchase, two side by side on a roll that is 3.5 inches wide. */
 @Component({
@@ -45,7 +45,7 @@ export class Labels {
   });
   protected readonly labels = computed(() =>
     (this.data.hasValue() ? this.data.value() : []).flatMap(set =>
-      set.uid.map(({ uidCode }) => ({ ...set, number: uidCode, ...draw(uidCode) }))
+      set.uid.map(({ uidCode }) => ({ ...set, number: uidCode, ...barcode(uidCode) }))
     )
   );
   protected readonly withImporter = signal(false);
@@ -53,10 +53,4 @@ export class Labels {
   protected print() {
     window.print();
   }
-}
-
-/** One path for all bars, one unit high. */
-function draw(text: string) {
-  const { bars, width } = code128(text);
-  return { width, path: bars.map(([x, w]) => `M${x} 0h${w}v1h-${w}z`).join('') };
 }

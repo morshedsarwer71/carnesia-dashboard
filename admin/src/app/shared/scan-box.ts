@@ -5,6 +5,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 
+/** A scan that is wrong for a reason the page itself knows. Its message is shown as it is. */
+export class ScanProblem extends Error {}
+
 /**
  * Takes the number of one piece after another. A barcode scanner types it and presses Enter; it can
  * also be typed by hand. The cursor stays in the box, and what came of the last scan stands below.
@@ -88,7 +91,10 @@ export class ScanBox {
     try {
       this.last.set({ text: await this.work()(uid), bad: false });
     } catch (err) {
-      this.last.set({ text: `${uid}: ${this.messages.textOf(err)}`, bad: true });
+      this.last.set({
+        text: `${uid}: ${err instanceof ScanProblem ? err.message : this.messages.textOf(err)}`,
+        bad: true,
+      });
       // Felt on a phone when nobody looks at the screen.
       navigator.vibrate?.(200);
     }

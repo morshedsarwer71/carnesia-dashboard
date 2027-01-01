@@ -1,0 +1,107 @@
+<header>
+  <a matButton [routerLink]="backTo()">
+    <mat-icon svgIcon="arrow_back" />
+    {{ code() }}
+  </a>
+  @if (invoices().length) {
+    <button matButton="filled" type="button" (click)="print()">
+      <mat-icon svgIcon="print" />
+      {{ 'invoice.print' | translate: { count: invoices().length } }}
+    </button>
+  }
+</header>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (data.isLoading()) {
+  <p class="muted note" role="status">{{ 'loading' | translate }}</p>
+} @else {
+  @for (invoice of invoices(); track invoice.trnCode) {
+    <article>
+      <div class="sides">
+        <div>
+          <h1>{{ invoice.sellerName }}</h1>
+          <p>{{ 'invoice.title' | translate }}</p>
+        </div>
+        <div class="end">
+          <svg [attr.viewBox]="'0 0 ' + invoice.bars.width + ' 1'" preserveAspectRatio="none">
+            <path [attr.d]="invoice.bars.path" />
+          </svg>
+          <p>
+            <strong>{{ invoice.trnCode }}</strong>
+          </p>
+          <p>{{ invoice.orderedAt | date: 'dd/MM/yyyy' }}</p>
+        </div>
+      </div>
+
+      <div>
+        <p>
+          <strong>{{ invoice.customerName }}</strong>
+        </p>
+        <p>{{ invoice.customerPhone }}</p>
+        <p>{{ invoice.address }}</p>
+        <p>{{ invoice.shippingZone }}, {{ invoice.district }}</p>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'product.product' | translate }}</th>
+            <th class="number">{{ 'product.price' | translate }}</th>
+            <th class="number">{{ 'purchase.quantity' | translate }}</th>
+            <th class="number">{{ 'purchase.total' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of invoice.orderProducts; track $index) {
+            <tr>
+              <td>{{ item.productName }}</td>
+              <td class="number">{{ item.price | taka }}</td>
+              <td class="number">{{ item.quantity }}</td>
+              <td class="number">{{ item.total | taka }}</td>
+            </tr>
+          }
+          @for (combo of invoice.comboItems; track $index) {
+            <tr>
+              <td>
+                {{ combo.name }}
+                @for (part of combo.products; track $index) {
+                  <small>{{ part.quantity }} × {{ part.productName }}</small>
+                }
+              </td>
+              <td class="number">{{ combo.price | taka }}</td>
+              <td class="number">{{ combo.quantity }}</td>
+              <td class="number">{{ combo.totalPrice | taka }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">{{ 'order.subtotal' | translate }}</td>
+            <td>{{ invoice.subtotal | taka }}</td>
+          </tr>
+          @if (invoice.discount) {
+            <tr>
+              <td colspan="3">{{ 'order.discount' | translate }}</td>
+              <td>−{{ invoice.discount | taka }}</td>
+            </tr>
+          }
+          <tr>
+            <td colspan="3">{{ 'order.delivery' | translate }}</td>
+            <td>{{ invoice.shippingPrice | taka }}</td>
+          </tr>
+          <tr>
+            <td colspan="3">{{ 'purchase.total' | translate }}</td>
+            <td>{{ invoice.grandTotal | taka }}</td>
+          </tr>
+          <tr class="due">
+            <td colspan="3">{{ 'order.to_collect' | translate }}</td>
+            <td>{{ invoice.duePayment | taka }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </article>
+  } @empty {
+    <p class="muted note">{{ 'invoice.none' | translate }}</p>
+  }
+}

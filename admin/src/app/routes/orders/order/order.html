@@ -7,6 +7,12 @@
       <mat-icon svgIcon="arrow_back" />
       {{ 'order.all' | translate }}
     </a>
+    @if (!isCancelled()) {
+      <a matButton="outlined" [routerLink]="['/print/invoices/order', order.code]">
+        <mat-icon svgIcon="print" />
+        {{ 'invoice.title' | translate }}
+      </a>
+    }
   </div>
 
   <section class="card">
@@ -48,8 +54,38 @@
         {{ order.instructions }}
       </p>
     }
-    @if (may.verify || may.hold || may.release || may.change || may.reopen || may.cancel) {
+    @if (hasButtons()) {
       <div class="buttons">
+        @if (may.pack) {
+          <a matButton="filled" [routerLink]="['/orders', order.code, 'pack']">
+            {{ 'pack.title' | translate }}
+          </a>
+        }
+        @if (may.give) {
+          <button matButton="filled" type="button" [disabled]="busy()" (click)="give()">
+            {{ 'courier.give' | translate }}
+          </button>
+        }
+        @if (may.deliver) {
+          <button matButton="filled" type="button" [disabled]="busy()" (click)="deliver()">
+            {{ 'order.deliver' | translate }}
+          </button>
+        }
+        @if (may.again) {
+          <button matButton="outlined" type="button" [disabled]="busy()" (click)="again()">
+            {{ 'order.again' | translate }}
+          </button>
+        }
+        @if (may.takeBack) {
+          <a matButton="outlined" [routerLink]="['/orders', order.code, 'return']">
+            {{ 'back.title' | translate }}
+          </a>
+        }
+        @if (may.unpack) {
+          <a matButton [routerLink]="['/orders', order.code, 'pack']">
+            {{ 'pack.unpack' | translate }}
+          </a>
+        }
         @if (may.verify) {
           <button matButton="filled" type="button" [disabled]="busy()" (click)="verify()">
             {{ 'order.verify' | translate }}
@@ -122,6 +158,34 @@
       </div>
     </dl>
   </section>
+
+  @if (order.trip; as trip) {
+    <section class="card">
+      <h2>{{ 'courier.one' | translate }}</h2>
+      <dl>
+        <div>
+          <dt>{{ 'courier.name' | translate }}</dt>
+          <dd>{{ trip.courier }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'courier.tracking' | translate }}</dt>
+          <dd>{{ trip.trackingCode || '–' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'courier.carrier' | translate }}</dt>
+          <dd>
+            {{ trip.carrierName }}
+            <br />
+            <a [href]="'tel:' + trip.phoneNumber">{{ trip.phoneNumber }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'courier.sent_at' | translate }}</dt>
+          <dd>{{ trip.sentAt | date: 'dd/MM/yyyy, h:mm a' }}</dd>
+        </div>
+      </dl>
+    </section>
+  }
 
   <div class="table-box">
     <table class="table">
@@ -197,11 +261,35 @@
       @if (order.returnedAmount) {
         <div>
           <span>{{ 'order.returned' | translate }}</span>
-          <span>{{ order.returnedAmount | taka }}</span>
+          <span>−{{ order.returnedAmount | taka }}</span>
         </div>
       }
     </div>
   </section>
+
+  @if (order.labels.length) {
+    <section class="card">
+      <details>
+        <summary>{{ 'pack.in_parcel' | translate: { count: order.labels.length } }}</summary>
+        @for (piece of order.labels; track piece.uid) {
+          <div class="piece">
+            <span>
+              {{ piece.productName }}
+              <span class="muted sku">{{ piece.uid }}</span>
+            </span>
+            @if (stateOf(piece); as state) {
+              <span [class.risk]="piece.isDamaged || piece.needsShelf">
+                {{ state | translate }}
+              </span>
+            }
+          </div>
+        }
+      </details>
+      @if (waiting()) {
+        <p class="muted">{{ 'back.shelf_hint' | translate }}</p>
+      }
+    </section>
+  }
 
   <div class="parts">
     <section class="card">
@@ -243,7 +331,10 @@
       <ol>
         @for (event of order.history; track $index) {
           <li>
-            {{ eventText(event.statusId) | translate }}
+            {{ eventText(event) | translate }}
+            @if (reasonOf(event); as reason) {
+              ({{ reason }})
+            }
             <small>{{ event.by }} · {{ event.at | date: 'dd/MM/yyyy, h:mm a' }}</small>
           </li>
         } @empty {

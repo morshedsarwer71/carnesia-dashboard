@@ -22,6 +22,30 @@ export const routes: Routes = [
     loadComponent: () => import('./order-form/order-form').then(m => m.OrderForm),
   },
   {
+    path: 'pick-lists',
+    title: 'pick.title',
+    canActivate: [needs('orders.pack')],
+    loadComponent: () => import('./pick-lists/pick-lists').then(m => m.PickLists),
+  },
+  {
+    path: 'pick-lists/:code',
+    title: 'pick.one',
+    canActivate: [needs('orders.pack')],
+    loadComponent: () => import('./pick-lists/pick-list').then(m => m.PickListPage),
+  },
+  {
+    path: ':code/pack',
+    title: 'pack.title',
+    canActivate: [needs('orders.pack')],
+    loadComponent: () => import('./packing/packing').then(m => m.Packing),
+  },
+  {
+    path: ':code/return',
+    title: 'back.title',
+    canActivate: [needs('returns.manage')],
+    loadComponent: () => import('./returns/return-form').then(m => m.ReturnForm),
+  },
+  {
     path: ':code/change',
     title: 'order.change',
     canActivate: [needs('orders.edit')],

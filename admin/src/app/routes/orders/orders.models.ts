@@ -45,6 +45,8 @@ export interface OrderLine {
   pieces: number;
   total: number;
   toCollect: number;
+  isPaid: boolean;
+  pickListCode: string | null;
 }
 
 export interface OrderCount {
@@ -91,17 +93,107 @@ export interface OrderDetails extends OrderLine {
   address: Address;
   instructions: string | null;
   paysOnline: boolean;
-  isPaid: boolean;
   isExpress: boolean;
   coupon: string | null;
   subtotal: number;
   discount: number;
   delivery: number;
   returnedAmount: number;
+  trip: Trip | null;
+  labels: OrderPiece[];
   items: OrderItem[];
   combos: OrderCombo[];
   history: { at: string; statusId: number; by: string | null; details: string | null }[];
   notes: { id: number; at: string; by: string | null; text: string }[];
+}
+
+/** One labelled piece that is packed for an order or was sent with it. */
+export interface OrderPiece {
+  uid: string;
+  productCode: string;
+  productName: string;
+  isReturned: boolean;
+  isDamaged: boolean;
+  /** It came back whole, but is no stock until it lies on a shelf. */
+  needsShelf: boolean;
+}
+
+export interface Trip {
+  code: string;
+  courier: string;
+  carrierName: string;
+  phoneNumber: string;
+  trackingCode: string | null;
+  sentAt: string;
+}
+
+/** A product that has to be taken from the shelves. */
+export interface PackLine {
+  productId: number;
+  productCode: string;
+  productName: string;
+  sku: string;
+  imageUrl: string | null;
+  quantity: number;
+  packed: number;
+  bins: { binName: string; stock: number }[];
+}
+
+export interface PickListLine {
+  code: string;
+  createdAt: string;
+  createdBy: string | null;
+  orders: number;
+  packedOrders: number;
+}
+
+export interface PickList extends PickListLine {
+  lines: OrderLine[];
+  products: PackLine[];
+}
+
+export interface Courier {
+  id: number;
+  name: string;
+  contactName: string;
+  phoneNumber: string;
+}
+export type CourierFields = Omit<Courier, 'id'>;
+
+export interface Dispatch {
+  courierId: number;
+  carrierName: string;
+  phoneNumber: string;
+  orders: { code: string; trackingCode: string | null }[];
+}
+
+export interface ReturnedPiece {
+  uid: string;
+  isDamaged: boolean;
+}
+
+export interface Invoice {
+  trnCode: string;
+  sellerName: string;
+  orderedAt: string;
+  customerName: string;
+  customerPhone: string;
+  address: string;
+  shippingZone: string;
+  district: string;
+  subtotal: number;
+  discount: number;
+  shippingPrice: number;
+  grandTotal: number;
+  duePayment: number;
+  orderProducts: { productName: string; price: number; quantity: number; total: number }[];
+  comboItems: {
+    name: string;
+    price: number;
+    quantity: number;
+    totalPrice: number;
+    products: { productName: string; quantity: number }[];
+  }[];
 }
 
 export interface Customer {

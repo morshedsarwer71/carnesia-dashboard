@@ -16,6 +16,12 @@ export const routes: Routes = [
     loadComponent: () => import('./routes/warehouse/labels/labels').then(m => m.Labels),
   },
   {
+    path: 'print/invoices/:kind/:code',
+    title: 'invoice.title',
+    canActivate: [loggedIn, needs('orders.view')],
+    loadComponent: () => import('./routes/orders/invoices/invoices').then(m => m.Invoices),
+  },
+  {
     path: '',
     canActivate: [loggedIn],
     loadComponent: () => import('@theme/admin-layout/admin-layout').then(m => m.AdminLayout),

@@ -8,12 +8,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { TakaPipe } from '@shared/taka.pipe';
 import { BinSelect } from '../bin-select';
-import { ScanBox } from '../scan-box';
+import { ScanBox } from '@shared/scan-box';
 import { WarehouseApi } from '../warehouse.api';
 import { Piece } from '../warehouse.models';
 
 /** The steps in the life of a piece that have a name here. The API can add others. */
-const NAMED = [6, 11, 16, 17, 18, 23, 25, 27, 28, 31];
+const NAMED = [6, 11, 16, 17, 18, 23, 25, 27, 28, 31, 33];
 
 /** Scan a label: what is it, where does it lie, where has it been? From here it can change shelves. */
 @Component({

@@ -41,3 +41,9 @@ function letters(text: string) {
   if (/[^ -~]/.test(text)) throw new Error('Only plain letters, digits and signs fit a barcode');
   return [...text].map(x => x.charCodeAt(0) - 32);
 }
+
+/** One path for all bars, one unit high. */
+export function barcode(text: string) {
+  const { bars, width } = code128(text);
+  return { width, path: bars.map(([x, w]) => `M${x} 0h${w}v1h-${w}z`).join('') };
+}

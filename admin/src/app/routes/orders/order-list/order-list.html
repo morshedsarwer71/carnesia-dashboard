@@ -66,6 +66,9 @@
 
   <span class="fill"></span>
 
+  @if (canPack) {
+    <a matButton="outlined" routerLink="/orders/pick-lists">{{ 'pick.title' | translate }}</a>
+  }
   <a matButton="outlined" routerLink="/orders/areas">{{ 'area.title' | translate }}</a>
   @if (canAdd) {
     <a matButton="filled" routerLink="/orders/new">
@@ -83,10 +86,36 @@
     <p>{{ (filtered() ? 'order.none_found' : 'order.none_here') | translate }}</p>
   </div>
 } @else {
+  @if (bulk(); as action) {
+    <div class="bulk">
+      <mat-checkbox
+        [checked]="chosen().size > 0 && chosen().size === freeRows().length"
+        [indeterminate]="chosen().size > 0 && chosen().size < freeRows().length"
+        [disabled]="freeRows().length === 0"
+        (change)="chooseAll($event.checked)"
+      >
+        {{ 'order.choose_all' | translate }}
+      </mat-checkbox>
+      <button
+        matButton="filled"
+        type="button"
+        [disabled]="busy() || chosen().size === 0"
+        (click)="runBulk()"
+      >
+        {{ action.text | translate }}
+        @if (chosen().size) {
+          ({{ chosen().size }})
+        }
+      </button>
+    </div>
+  }
   <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
     <table class="table">
       <thead>
         <tr>
+          @if (bulk()) {
+            <th class="tick"></th>
+          }
           <th>{{ 'order.customer' | translate }}</th>
           <th class="wide-only">{{ 'order.one' | translate }}</th>
           <th class="desktop-only">{{ 'area.one' | translate }}</th>
@@ -101,12 +130,25 @@
       <tbody>
         @for (row of list.rows(); track row.code) {
           <tr>
+            @if (bulk()) {
+              <td class="tick">
+                <mat-checkbox
+                  [aria-label]="row.code"
+                  [checked]="chosen().has(row.code)"
+                  [disabled]="!free(row)"
+                  (change)="choose(row.code, $event.checked)"
+                />
+              </td>
+            }
             <td>
               <a class="code" [routerLink]="['/orders', row.code]">
                 <strong>{{ row.customerName }}</strong>
                 <br />
                 <span class="muted">{{ row.phoneNumber }}</span>
               </a>
+              @if (shown() === 'verified' && canPack && row.pickListCode; as pickList) {
+                <a class="list" [routerLink]="['/orders/pick-lists', pickList]">{{ pickList }}</a>
+              }
             </td>
             <td class="wide-only">
               {{ row.code }}
@@ -118,7 +160,7 @@
             <td class="wide-only number">{{ row.pieces }}</td>
             <td class="number">
               {{ row.total | taka }}
-              @if (row.toCollect === 0 && row.total > 0) {
+              @if (row.isPaid) {
                 <br />
                 <span class="muted">{{ 'order.paid' | translate }}</span>
               }

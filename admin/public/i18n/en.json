@@ -395,7 +395,8 @@
     "status_27": "Packed for an order",
     "status_28": "With the courier",
     "status_31": "Missing",
-    "status_other": "Other"
+    "status_other": "Other",
+    "status_33": "Came back damaged"
   },
   "count": {
     "title": "Stock counts",
@@ -531,7 +532,19 @@
     "change_hint": "Discount and delivery are worked out again when you save.",
     "take": "Place the order",
     "taken": "Order {{code}} is placed",
-    "changed": "{{code}} is changed"
+    "changed": "{{code}} is changed",
+    "choose_all": "Choose all",
+    "deliver": "Delivered",
+    "ask_deliver": "Has the customer got {{code}}?",
+    "done_deliver": "{{code}} is delivered",
+    "ask_deliver_many": "Mark as delivered? Chosen orders: {{count}}",
+    "done_deliver_many": "Orders delivered: {{count}}",
+    "again": "Send again later",
+    "again_hint": "The parcel came back unopened and waits here to be sent once more.",
+    "again_not_home": "Not at home",
+    "done_again": "{{code}} waits to be sent again",
+    "event_unpacked": "Unpacked",
+    "event_again": "Not delivered, will be sent again"
   },
   "area": {
     "title": "Delivery areas",
@@ -563,5 +576,73 @@
     "too_large": "This is too large to send.",
     "too_many": "Too many tries. Wait a little and try again.",
     "server": "The server had a problem. Please try again."
+  },
+  "pick": {
+    "title": "Pick lists",
+    "one": "Pick list",
+    "make": "Make a pick list",
+    "open": "To pack",
+    "none_open": "Everything on the pick lists is packed.",
+    "none_yet": "There is no pick list yet. Choose verified orders and make one.",
+    "packed_of": "Packed orders",
+    "fetch": "Take from the shelves",
+    "orders": "Orders on this list",
+    "pieces": "Pieces: {{count}}",
+    "leave": "Take off",
+    "ask_leave": "Take {{code}} off this pick list? It stays verified.",
+    "done_leave": "{{code}} is off the pick list"
+  },
+  "pack": {
+    "title": "Pack",
+    "packed_of": "Packed",
+    "no_shelf": "Not on any shelf",
+    "scanned": "{{product}} is in the parcel",
+    "left": "Pieces left: {{count}}",
+    "finish": "Parcel is complete",
+    "done_finish": "{{code}} is packed",
+    "ready": "This parcel is packed and can go to the courier.",
+    "not_now": "This order cannot be packed now.",
+    "in_parcel": "Pieces in the parcel: {{count}}",
+    "done_back": "{{uid}} goes back on its shelf",
+    "unpack": "Unpack",
+    "ask_unpack": "Unpack {{code}}? Put every piece back on the shelf it came from.",
+    "done_unpack": "{{code}} is unpacked"
+  },
+  "courier": {
+    "one": "Courier",
+    "give": "Give to the courier",
+    "give_count": "Give ({{count}})",
+    "done_give": "Orders given to the courier: {{count}}",
+    "add": "New courier",
+    "edit": "Change the courier",
+    "name": "Name of the courier",
+    "contact": "Contact person",
+    "carrier": "Who takes the parcels",
+    "tracking": "Tracking number",
+    "tracking_hint": "Tracking numbers, if the courier gave any:",
+    "sent_at": "Sent on"
+  },
+  "back": {
+    "title": "Take back",
+    "hint_courier": "Choose what the courier brought back. The rest counts as delivered.",
+    "hint_customer": "Choose what the customer gave back.",
+    "all": "Everything came back",
+    "damaged": "Damaged",
+    "needs_shelf": "Put it on a shelf",
+    "is_back": "Came back",
+    "shelf_hint": "What came back is stock again once you scan it onto a shelf: Warehouse, Scan.",
+    "not_here": "not in this order, or already back",
+    "scanned": "{{product}} came back",
+    "take": "Take back ({{count}})",
+    "ask": "Take back the chosen pieces of {{code}} ({{count}})? This cannot be undone.",
+    "yes": "Take back",
+    "done": "{{code}}: pieces taken back: {{count}}",
+    "none": "Nothing of this order can come back now."
+  },
+  "invoice": {
+    "title": "Invoice",
+    "many": "Print invoices",
+    "print": "Print ({{count}})",
+    "none": "There is nothing to print."
   }
 }
