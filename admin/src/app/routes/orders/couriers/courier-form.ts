@@ -64,6 +64,7 @@ export class CourierForm {
     name: [this.courier?.name ?? '', [Validators.required, Validators.pattern(/\S/)]],
     contactName: this.courier?.contactName ?? '',
     phoneNumber: this.courier?.phoneNumber ?? '',
+    isClosed: false,
   });
 
   protected async save() {

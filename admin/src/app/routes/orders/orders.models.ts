@@ -159,8 +159,17 @@ export interface Courier {
   name: string;
   contactName: string;
   phoneNumber: string;
+  /** The login of an own delivery man. Null for a courier company. */
+  staffId: string | null;
+  /** Gets no new orders. */
+  isClosed: boolean;
 }
-export type CourierFields = Omit<Courier, 'id'>;
+export type CourierFields = Omit<Courier, 'id' | 'staffId'> & { staffId?: string };
+export interface StaffChoice {
+  id: string;
+  name: string;
+  phoneNumber: string | null;
+}
 
 export interface Dispatch {
   courierId: number;

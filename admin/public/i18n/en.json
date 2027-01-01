@@ -19,7 +19,8 @@
     "reports": "Reports",
     "staff": "Staff",
     "change_store": "Store: {{store}}. Change",
-    "marketing": "Offers"
+    "marketing": "Offers",
+    "deliveries": "Deliveries"
   },
   "login": {
     "title": "Log in",
@@ -641,7 +642,24 @@
     "carrier": "Who takes the parcels",
     "tracking": "Tracking number",
     "tracking_hint": "Tracking numbers, if the courier gave any:",
-    "sent_at": "Sent on"
+    "sent_at": "Sent on",
+    "title": "Delivery men and couriers",
+    "about": "Who brings your orders to the customers.",
+    "add_own": "New delivery man",
+    "edit_own": "Change the delivery man",
+    "own_name": "Name",
+    "own": "Our own delivery men",
+    "companies": "Courier companies",
+    "none_own": "No delivery man yet.",
+    "none": "No courier yet.",
+    "closed": "gets no new orders",
+    "close": "Give no new orders",
+    "change": "Change",
+    "login": "Staff login",
+    "login_hint": "With the role “Delivery Man” they see only their own deliveries.",
+    "saved": "Saved",
+    "our_own": "our own",
+    "own_hint": "The orders appear on their phone under “Deliveries”."
   },
   "back": {
     "title": "Take back",
@@ -1095,5 +1113,37 @@
     "mark_3": "3, fair",
     "mark_2": "2, poor",
     "mark_1": "1, very poor"
+  },
+  "run": {
+    "title": "Delivery runs",
+    "one": "Delivery run",
+    "about": "A run begins when you give packed orders to your own delivery man.",
+    "out": "On the way",
+    "back": "Closed",
+    "none_out": "Nobody is on the way.",
+    "none_back": "No run is closed yet.",
+    "visited": "Visits done",
+    "delivered_of": "{{done}} of {{all}} delivered",
+    "failed_count": "{{count}} not taken",
+    "collected": "Collected",
+    "received": "Money handed over",
+    "close": "Take the money and close",
+    "closed_at": "Closed on",
+    "close_hint": "You can close it once the other {{count}} orders are done.",
+    "paid": "Paid already",
+    "failed": "Not taken",
+    "call": "Call",
+    "map": "Map",
+    "deliver": "Delivered",
+    "fail": "Not taken",
+    "ask_deliver": "Delivered to {{name}}",
+    "got": "Money received",
+    "why_less": "Why is it less?",
+    "ask_fail": "{{name}} did not take the order",
+    "reason": "What happened?",
+    "done_fail": "{{code}} is noted",
+    "ask_close_failed": "Take the money and the parcels that came back: {{count}}",
+    "why_other": "Why is it not the same as collected?",
+    "done_close": "{{code}} is closed"
   }
 }
