@@ -57,6 +57,12 @@ const MENU: MenuItem[] = [
     permissions: ['orders.dispatch', 'deliveries.own'],
   },
   {
+    route: '/parcels',
+    name: 'parcels',
+    icon: 'send',
+    permissions: ['parcels.view', 'parcels.money'],
+  },
+  {
     route: '/marketing',
     name: 'marketing',
     icon: 'campaign',

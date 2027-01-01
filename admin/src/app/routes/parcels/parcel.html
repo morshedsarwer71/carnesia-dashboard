@@ -1,0 +1,302 @@
+<div class="top">
+  <a matButton routerLink="/parcels/list">
+    <mat-icon svgIcon="arrow_back" />
+    {{ 'parcel.title' | translate }}
+  </a>
+  @if (parcel(); as parcel) {
+    <span class="pill" [style.--k]="colour(parcel.status)">
+      {{ 'parcel.step_' + parcel.status | translate }}
+    </span>
+  }
+</div>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (!isNew() && !details()) {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+} @else {
+  @if (parcel()?.problem; as text) {
+    <p class="card wrong" role="alert">{{ text }}</p>
+  }
+
+  <div class="sides" [class.alone]="!details()?.readings?.length">
+    @if (details(); as details) {
+      @if (details.readings.length) {
+        <section class="card">
+          @for (reading of details.readings; track reading.id) {
+            @if (reading.photo) {
+              <app-parcel-photo [parcel]="details.parcel.id" [reading]="reading.id" />
+            } @else if (reading.text) {
+              <p class="said">{{ reading.text }}</p>
+            }
+          }
+          @if (isOpen()) {
+            <div class="buttons">
+              @if (details.parcel.source === 'photo') {
+                <button matButton type="button" [disabled]="busy()" (click)="file.click()">
+                  <mat-icon svgIcon="add_photo_alternate" />
+                  {{ 'parcel.add_photo' | translate }}
+                </button>
+                <input #file type="file" accept="image/*" hidden (change)="addPhoto(file)" />
+              }
+              @if (details.parcel.problem) {
+                <button matButton type="button" [disabled]="busy()" (click)="readAgain()">
+                  {{ 'parcel.read_again' | translate }}
+                </button>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+
+    @if (parcel()?.status === 'reading') {
+      <section class="card">
+        <p class="muted" role="status">{{ 'parcel.being_read' | translate }}</p>
+      </section>
+    } @else if (isOpen()) {
+      <form class="card" [formGroup]="form" (ngSubmit)="send()">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'parcel.phone' | translate }}</mat-label>
+          <input
+            matInput
+            type="tel"
+            maxlength="30"
+            autocomplete="off"
+            formControlName="phoneNumber"
+          />
+          <mat-error>{{ 'parcel.wrong_phone' | translate }}</mat-error>
+        </mat-form-field>
+        <ng-container [ngTemplateOutlet]="doubt" [ngTemplateOutletContext]="{ field: 'phone' }" />
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'parcel.to_collect' | translate }}</mat-label>
+          <span matTextPrefix>৳&nbsp;</span>
+          <input
+            matInput
+            inputmode="numeric"
+            maxlength="12"
+            autocomplete="off"
+            formControlName="toCollect"
+          />
+          @if (parcel()?.amountSource; as words) {
+            <mat-hint>{{ 'parcel.amount_from' | translate }} {{ words }}</mat-hint>
+          }
+          <mat-error>{{ 'parcel.wrong_amount' | translate }}</mat-error>
+        </mat-form-field>
+        <ng-container [ngTemplateOutlet]="doubt" [ngTemplateOutletContext]="{ field: 'cod' }" />
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'parcel.address' | translate }}</mat-label>
+          <textarea matInput rows="3" maxlength="220" formControlName="address"></textarea>
+          <mat-error>{{ 'parcel.wrong_address' | translate }}</mat-error>
+        </mat-form-field>
+        <ng-container [ngTemplateOutlet]="doubt" [ngTemplateOutletContext]="{ field: 'address' }" />
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'parcel.name' | translate }}</mat-label>
+          <input matInput maxlength="64" autocomplete="off" formControlName="name" />
+          <mat-hint>{{ 'parcel.name_hint' | translate }}</mat-hint>
+        </mat-form-field>
+
+        <details>
+          <summary>{{ 'parcel.more' | translate }}</summary>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'parcel.second_phone' | translate }}</mat-label>
+            <input
+              matInput
+              type="tel"
+              maxlength="30"
+              autocomplete="off"
+              formControlName="secondPhone"
+            />
+            <mat-error>{{ 'parcel.wrong_phone' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'parcel.product' | translate }}</mat-label>
+            <input matInput maxlength="500" formControlName="product" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'parcel.note' | translate }}</mat-label>
+            <input matInput maxlength="500" formControlName="note" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'parcel.order_number' | translate }}</mat-label>
+            <input matInput maxlength="50" formControlName="orderNumber" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'parcel.weight' | translate }}</mat-label>
+            <input matInput type="number" min="0.5" max="10" step="0.1" formControlName="weight" />
+          </mat-form-field>
+        </details>
+
+        <div class="buttons last">
+          <button matButton="filled" type="submit" [disabled]="busy()">
+            <mat-icon svgIcon="send" />
+            {{ (busy() ? 'parcel.working' : 'parcel.send') | translate }}
+          </button>
+          <button matButton type="button" [disabled]="busy()" (click)="saveOnly()">
+            {{ 'parcel.keep' | translate }}
+          </button>
+          @if (!isNew()) {
+            <button matButton type="button" [disabled]="busy()" (click)="next()">
+              {{ 'parcel.next' | translate }}
+            </button>
+            <button matButton type="button" [disabled]="busy()" (click)="remove()">
+              {{ 'delete' | translate }}
+            </button>
+          }
+        </div>
+      </form>
+    } @else {
+      @if (parcel(); as parcel) {
+        <section class="card">
+          @if (parcel.status === 'unknown') {
+            <p>{{ 'parcel.about_unknown' | translate }}</p>
+            @if (canSet) {
+              <div class="buttons">
+                <button matButton="filled" type="button" [disabled]="busy()" (click)="settle(true)">
+                  {{ 'parcel.is_there' | translate }}
+                </button>
+                <button
+                  matButton="outlined"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="settle(false)"
+                >
+                  {{ 'parcel.not_there' | translate }}
+                </button>
+              </div>
+            }
+          }
+          <dl>
+            <div>
+              <dt>{{ 'parcel.name' | translate }}</dt>
+              <dd>{{ parcel.name }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'parcel.phone' | translate }}</dt>
+              <dd>
+                <a [href]="'tel:' + parcel.phoneNumber">{{ parcel.phoneNumber }}</a>
+                @if (parcel.secondPhone) {
+                  , {{ parcel.secondPhone }}
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'parcel.to_collect' | translate }}</dt>
+              <dd>{{ parcel.toCollect | taka }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'parcel.consignment' | translate }}</dt>
+              <dd>{{ parcel.consignmentId ?? '—' }}</dd>
+            </div>
+            @if (parcel.orderNumber) {
+              <div>
+                <dt>{{ 'parcel.order_number' | translate }}</dt>
+                <dd>{{ parcel.orderNumber }}</dd>
+              </div>
+            }
+            @if (parcel.courierStatus) {
+              <div>
+                <dt>{{ 'parcel.courier_says' | translate }}</dt>
+                <dd>{{ parcel.courierStatus }}</dd>
+              </div>
+            }
+          </dl>
+          <p>{{ parcel.address }}</p>
+          @if (parcel.collected !== null || parcel.deliveryCharge) {
+            <div class="sums">
+              @if (parcel.collected !== null) {
+                <div>
+                  <span>
+                    {{ 'parcel.collected' | translate }}
+                    @if (parcel.collectedAssumed) {
+                      <span class="muted">{{ 'parcel.assumed' | translate }}</span>
+                    }
+                  </span>
+                  <span>{{ parcel.collected | taka }}</span>
+                </div>
+              }
+              <div>
+                <span>{{ 'parcel.charges' | translate }}</span>
+                <span>
+                  −{{
+                    parcel.deliveryCharge +
+                      parcel.codCharge +
+                      parcel.returnCharge +
+                      parcel.otherCharge | taka
+                  }}
+                </span>
+              </div>
+            </div>
+          }
+          <div class="buttons">
+            @if (parcel.consignmentId) {
+              <a matButton="filled" routerLink="/print/parcels" [queryParams]="{ ids: parcel.id }">
+                <mat-icon svgIcon="print" />
+                {{ 'parcel.label' | translate }}
+              </a>
+              @if (canSet) {
+                @if (
+                  ['returned', 'partly-delivered'].includes(parcel.status) && !parcel.receivedBackAt
+                ) {
+                  <button
+                    matButton="outlined"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="receiveBack()"
+                  >
+                    {{ 'parcel.receive_back' | translate }}
+                  </button>
+                }
+                <button matButton type="button" [disabled]="busy()" (click)="setStep()">
+                  {{ 'parcel.set_status' | translate }}
+                </button>
+              }
+              @if (canMoney) {
+                <button matButton type="button" [disabled]="busy()" (click)="changeMoney()">
+                  {{ 'parcel.change_money' | translate }}
+                </button>
+              }
+            }
+            <button matButton type="button" [disabled]="busy()" (click)="next()">
+              {{ 'parcel.next' | translate }}
+            </button>
+          </div>
+        </section>
+      }
+    }
+  </div>
+
+  @if (details()?.events?.length) {
+    <section class="card">
+      <h2>{{ 'parcel.history' | translate }}</h2>
+      <ul>
+        @for (event of details()!.events; track event.id) {
+          <li>
+            <strong>{{ 'parcel.step_' + event.status | translate }}</strong>
+            @if (event.text) {
+              · {{ event.text }}
+            }
+            <br />
+            <span class="muted">{{ event.at | date: 'dd/MM/yyyy, h:mm a' }} · {{ event.by }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}
+
+<ng-template #doubt let-field="field">
+  @for (one of doubtsOf(field); track one) {
+    <div class="doubt" role="alert">
+      <span>{{ 'parcel.doubt_' + one.reason | translate }}</span>
+      @for (seen of one.seen; track $index) {
+        @if (seen) {
+          <button matButton="outlined" type="button" (click)="take(field, seen)">{{ seen }}</button>
+        }
+      }
+    </div>
+  }
+</ng-template>
