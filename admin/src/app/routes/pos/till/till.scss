@@ -1,0 +1,123 @@
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+p {
+  margin: 0;
+}
+
+.till {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.held,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+
+  img {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: min(var(--radius), 8px);
+  }
+
+  .what {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    white-space: nowrap;
+  }
+}
+
+small {
+  display: block;
+  font-size: 13.5px;
+}
+
+.fields {
+  display: grid;
+  gap: 14px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+dd {
+  margin: 0;
+  text-align: end;
+}
+
+.sum {
+  padding-top: 8px;
+  font-size: 1.3em;
+  font-weight: 700;
+  border-top: 1px solid var(--line);
+}
+
+mat-button-toggle-group {
+  flex-wrap: wrap;
+  justify-self: start;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 13.5px;
+  }
+
+  input {
+    width: 100%;
+    height: var(--control);
+    padding: 0 10px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--pan);
+    border: 1px solid var(--line);
+    border-radius: min(var(--radius), 8px);
+  }
+}
+
+.wrong {
+  color: var(--c3);
+}
+
+.change {
+  font-size: 1.15em;
+  font-weight: 700;
+  color: var(--c4);
+}
+
+.pay {
+  min-height: 52px;
+  font-size: 1.1em;
+}

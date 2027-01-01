@@ -22,6 +22,12 @@ export const routes: Routes = [
     loadComponent: () => import('./routes/orders/invoices/invoices').then(m => m.Invoices),
   },
   {
+    path: 'print/receipt/:code',
+    title: 'pos.receipt',
+    canActivate: [loggedIn, needs('pos.view')],
+    loadComponent: () => import('./routes/pos/receipt/receipt').then(m => m.Receipt),
+  },
+  {
     path: '',
     canActivate: [loggedIn],
     loadComponent: () => import('@theme/admin-layout/admin-layout').then(m => m.AdminLayout),
@@ -36,6 +42,11 @@ export const routes: Routes = [
         path: 'profile',
         title: 'profile.title',
         loadComponent: () => import('./routes/profile/profile').then(m => m.Profile),
+      },
+      {
+        path: 'pos',
+        canActivate: [needs('pos.sell', 'pos.orders.view')],
+        loadChildren: () => import('./routes/pos/pos.routes').then(m => m.routes),
       },
       {
         path: 'print-settings',

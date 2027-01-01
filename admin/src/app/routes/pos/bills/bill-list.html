@@ -1,0 +1,107 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'bill.search' | translate"
+      [placeholder]="'bill.search' | translate"
+      [value]="text()"
+      (input)="list.search(box.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-select
+      canSelectNullableOptions
+      [attr.aria-label]="'purchase.status' | translate"
+      [value]="status()"
+      (valueChange)="list.filter({ status: $event })"
+    >
+      <mat-option [value]="null">{{ 'purchase.any_status' | translate }}</mat-option>
+      @for (option of statuses; track option) {
+        <mat-option [value]="option">{{ 'bill.status_' + option | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'order.from' | translate }}</mat-label>
+    <input
+      #fromDay
+      matInput
+      type="date"
+      [value]="from()"
+      (change)="list.filter({ from: fromDay.value || null })"
+    />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'order.to' | translate }}</mat-label>
+    <input
+      #toDay
+      matInput
+      type="date"
+      [value]="to()"
+      (change)="list.filter({ to: toDay.value || null })"
+    />
+  </mat-form-field>
+</div>
+
+@if (list.problem()) {
+  <app-load-problem [text]="list.problem()" (again)="list.reload()" />
+} @else if (list.empty()) {
+  <div class="empty">
+    <mat-icon svgIcon="receipt_long" />
+    <p>{{ (filtered() ? 'bill.none_found' : 'bill.none_yet') | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'bill.one' | translate }}</th>
+          <th class="wide-only">{{ 'order.customer' | translate }}</th>
+          <th class="wide-only number">{{ 'order.pieces' | translate }}</th>
+          <th class="number">{{ 'purchase.total' | translate }}</th>
+          <th>{{ 'purchase.status' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of list.rows(); track row.code) {
+          <tr>
+            <td>
+              <a class="code" [routerLink]="['/pos/bills', row.code]">
+                <strong>{{ row.code }}</strong>
+                <br />
+                <span class="muted">{{ row.soldAt | date: 'dd/MM/yyyy, h:mm a' }}</span>
+              </a>
+            </td>
+            <td class="wide-only">
+              {{ row.customerPhone ? row.customerName : ('pos.unnamed' | translate) }}
+              <br />
+              <span class="muted">{{ row.customerPhone }}</span>
+            </td>
+            <td class="wide-only number">{{ row.pieces }}</td>
+            <td class="number">
+              {{ row.total | taka }}
+              @if (row.refunded) {
+                <br />
+                <span class="muted">−{{ row.refunded | taka }}</span>
+              }
+            </td>
+            <td><app-bill-status [status]="row.statusId" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="list.total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="size()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="list.turn($event)"
+  />
+}

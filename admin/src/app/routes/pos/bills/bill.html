@@ -1,0 +1,199 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (bill(); as bill) {
+  <div class="top">
+    <a matButton [routerLink]="backTo">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'bill.title' | translate }}
+    </a>
+    <a matButton="outlined" [routerLink]="['/print/receipt', bill.code]">
+      <mat-icon svgIcon="print" />
+      {{ 'pos.receipt' | translate }}
+    </a>
+  </div>
+
+  <section class="card">
+    <div class="head">
+      <h2>{{ bill.code }}</h2>
+      <app-bill-status [status]="bill.statusId" />
+    </div>
+    <dl>
+      <div>
+        <dt>{{ 'transfer.date' | translate }}</dt>
+        <dd>{{ bill.soldAt | date: 'dd/MM/yyyy, h:mm a' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'order.customer' | translate }}</dt>
+        <dd>
+          {{ bill.customerPhone ? bill.customerName : ('pos.unnamed' | translate) }}
+          {{ bill.customerPhone }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'stock.store' | translate }}</dt>
+        <dd>{{ bill.storeName }}</dd>
+      </div>
+      @if (bill.soldBy) {
+        <div>
+          <dt>{{ 'bill.sold_by' | translate }}</dt>
+          <dd>{{ bill.soldBy }}</dd>
+        </div>
+      }
+      @for (payment of bill.payments; track payment.id) {
+        <div>
+          <dt>{{ 'pos.pay_' + payment.type | translate }}</dt>
+          <dd>
+            {{ payment.amount | taka }}
+            {{ payment.reference }}
+          </dd>
+        </div>
+      }
+      @if (bill.change) {
+        <div>
+          <dt>{{ 'pos.change' | translate }}</dt>
+          <dd>{{ bill.change | taka }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'product.product' | translate }}</th>
+          <th class="number">{{ 'product.price' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of bill.items; track item.uid) {
+          <tr>
+            <td>
+              {{ item.name }}
+              <span class="muted sku">{{ item.uid }}</span>
+              @if (item.isReturned) {
+                <span class="pill" style="--k: var(--c3)">
+                  {{ 'bill.status_16' | translate }}
+                </span>
+              }
+            </td>
+            <td class="number">{{ item.price | taka }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        @if (bill.discount) {
+          <tr>
+            <td>{{ 'order.discount' | translate }}</td>
+            <td class="number">−{{ bill.discount | taka }}</td>
+          </tr>
+        }
+        @if (bill.creditUsed) {
+          <tr>
+            <td>{{ 'pos.credit' | translate }}</td>
+            <td class="number">−{{ bill.creditUsed | taka }}</td>
+          </tr>
+        }
+        @if (bill.vatAmount) {
+          <tr>
+            <td>{{ 'pos.vat' | translate }}</td>
+            <td class="number">{{ bill.vatAmount | taka }}</td>
+          </tr>
+        }
+        <tr>
+          <td>
+            <strong>{{ 'purchase.total' | translate }}</strong>
+          </td>
+          <td class="number">
+            <strong>{{ bill.total | taka }}</strong>
+          </td>
+        </tr>
+        @if (bill.refunded) {
+          <tr>
+            <td>{{ 'bill.refunded' | translate }}</td>
+            <td class="number">−{{ bill.refunded | taka }}</td>
+          </tr>
+        }
+      </tfoot>
+    </table>
+  </div>
+
+  @if (open().length) {
+    @if (!taking()) {
+      <div class="buttons">
+        <button matButton="outlined" type="button" (click)="taking.set(true)">
+          {{ 'back.title' | translate }}
+        </button>
+      </div>
+    } @else {
+      <section class="card">
+        <h2>{{ 'back.title' | translate }}</h2>
+        <app-scan-box [work]="scan" />
+        <div>
+          @for (piece of open(); track piece.uid) {
+            <div class="piece">
+              <mat-checkbox
+                [checked]="back().has(piece.uid)"
+                (change)="tick(piece.uid, $event.checked)"
+              >
+                {{ piece.name }}
+                <span class="muted sku">{{ piece.uid }}</span>
+              </mat-checkbox>
+              <span>{{ piece.refundValue | taka }}</span>
+            </div>
+          }
+        </div>
+        @if (back().size) {
+          <p>
+            <strong>{{ 'bill.pay_back' | translate }} {{ refund() | taka }}</strong>
+          </p>
+          <div class="parts">
+            @for (payment of payments(); track payment.id) {
+              <label>
+                {{ 'pos.pay_' + payment.type | translate }}
+                <input
+                  #part
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  [max]="payment.canRefund"
+                  [value]="parts().get(payment.id) || ''"
+                  (change)="setPart(payment.id, part)"
+                />
+              </label>
+            }
+          </div>
+          @if (differs()) {
+            <p class="wrong">{{ 'bill.differs' | translate: { amount: (refund() | taka) } }}</p>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'order.reason' | translate }}</mat-label>
+            <input
+              #why
+              matInput
+              maxlength="500"
+              [value]="comment()"
+              (input)="comment.set(why.value)"
+            />
+          </mat-form-field>
+        }
+        <div class="buttons">
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="busy() || back().size === 0 || differs()"
+            (click)="takeBack()"
+          >
+            {{ 'back.take' | translate: { count: back().size } }}
+          </button>
+          <button matButton type="button" [disabled]="busy()" (click)="taking.set(false)">
+            {{ 'cancel' | translate }}
+          </button>
+        </div>
+      </section>
+    }
+  }
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}
