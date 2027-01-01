@@ -1,0 +1,47 @@
+.name {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  img,
+  .no-picture {
+    flex: none;
+    width: var(--picture);
+    height: var(--picture);
+    object-fit: cover;
+    background: var(--tile);
+    border-radius: min(var(--radius), 10px);
+  }
+}
+
+.places {
+  background: var(--tile);
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin: 6px 0;
+  }
+}
+
+.bin {
+  padding: 2px 10px;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: min(var(--radius), 99px);
+}

@@ -1,0 +1,117 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="reload()" />
+} @else if (order(); as order) {
+  @let may = can()!;
+  <div class="top">
+    <a matButton routerLink="/warehouse/purchases">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'purchase.all' | translate }}
+    </a>
+    @if (may.print) {
+      <a matButton="outlined" [routerLink]="['/print/labels', order.poCode]">
+        <mat-icon svgIcon="print" />
+        {{ 'label.print_all' | translate }}
+      </a>
+    }
+  </div>
+
+  <section class="card">
+    <div class="head">
+      <h2>{{ order.vendorName }}</h2>
+      <app-purchase-status [status]="order.statusId" />
+    </div>
+    <dl>
+      <div>
+        <dt>{{ 'purchase.code' | translate }}</dt>
+        <dd>{{ order.poCode }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'purchase.ordered_on' | translate }}</dt>
+        <dd>{{ order.orderDate | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'purchase.expected' | translate }}</dt>
+        <dd>{{ order.expectedDate | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'purchase.to_store' | translate }}</dt>
+        <dd>{{ order.storeName }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'purchase.amount' | translate }}</dt>
+        <dd>{{ order.amount | taka }}</dd>
+      </div>
+      @if (order.createdBy) {
+        <div>
+          <dt>{{ 'purchase.created_by' | translate }}</dt>
+          <dd>{{ order.createdBy }}</dd>
+        </div>
+      }
+      @if (order.approvedBy) {
+        <div>
+          <dt>{{ 'purchase.approved_by' | translate }}</dt>
+          <dd>{{ order.approvedBy }}</dd>
+        </div>
+      }
+    </dl>
+    @if (order.note) {
+      <p>{{ order.note }}</p>
+    }
+    @if (may.approve || may.cancel) {
+      <div class="buttons">
+        @if (may.approve) {
+          <button matButton="filled" type="button" [disabled]="busy()" (click)="approve()">
+            {{ 'purchase.approve' | translate }}
+          </button>
+        }
+        <button matButton type="button" [disabled]="busy()" (click)="cancel()">
+          {{ 'purchase.cancel' | translate }}
+        </button>
+      </div>
+    }
+  </section>
+
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'product.product' | translate }}</th>
+          <th class="wide-only number">{{ 'purchase.price' | translate }}</th>
+          <th class="number">{{ 'purchase.ordered' | translate }}</th>
+          <th class="number">{{ 'purchase.good' | translate }}</th>
+          <th class="wide-only number">{{ 'purchase.damaged' | translate }}</th>
+          <th class="wide-only number">{{ 'purchase.labelled' | translate }}</th>
+          <th class="number">{{ 'purchase.shelved' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of order.items; track item.productCode) {
+          <tr>
+            <td>
+              {{ item.productName }}
+              <span class="muted sku">{{ item.sku }}</span>
+            </td>
+            <td class="wide-only number muted">{{ item.price | taka }}</td>
+            <td class="number">{{ item.ordered }}</td>
+            <td class="number">{{ item.good }}</td>
+            <td class="wide-only number">{{ item.damaged }}</td>
+            <td class="wide-only number">{{ item.labelled }}</td>
+            <td class="number">{{ item.putAway }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (may.receive) {
+    <app-receive-step class="card" [order]="order" (changed)="reload()" />
+  }
+  @if (may.label) {
+    <app-label-step class="card" [order]="order" />
+  }
+  @if (may.shelve) {
+    <app-shelf-step class="card" [order]="order" (changed)="reload()" />
+  }
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

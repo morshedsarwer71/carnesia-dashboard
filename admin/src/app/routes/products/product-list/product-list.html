@@ -8,7 +8,7 @@
       [attr.aria-label]="'product.search' | translate"
       [placeholder]="'product.search' | translate"
       [value]="text()"
-      (input)="search(box.value)"
+      (input)="list.search(box.value)"
     />
   </mat-form-field>
 
@@ -17,7 +17,7 @@
       canSelectNullableOptions
       [attr.aria-label]="'product.brand' | translate"
       [value]="brand()"
-      (valueChange)="filter({ brand: $event })"
+      (valueChange)="list.filter({ brand: $event })"
     >
       <mat-option [value]="null">{{ 'product.all_brands' | translate }}</mat-option>
       @if (brands.hasValue()) {
@@ -33,7 +33,7 @@
       canSelectNullableOptions
       [attr.aria-label]="'product.shown_on_website' | translate"
       [value]="published() ?? null"
-      (valueChange)="filter({ published: $event })"
+      (valueChange)="list.filter({ published: $event })"
     >
       <mat-option [value]="null">{{ 'product.shown_or_hidden' | translate }}</mat-option>
       <mat-option value="yes">{{ 'product.shown' | translate }}</mat-option>
@@ -49,21 +49,21 @@
   </a>
 </div>
 
-@if (problem()) {
+@if (list.problem()) {
   <div class="empty" role="alert">
     <mat-icon svgIcon="cloud_off" />
-    <p>{{ problem() }}</p>
+    <p>{{ list.problem() }}</p>
     <button matButton="filled" type="button" (click)="list.reload()">
       {{ 'try_again' | translate }}
     </button>
   </div>
-} @else if (rows().length === 0 && !list.isLoading()) {
+} @else if (list.empty()) {
   <div class="empty">
     <mat-icon svgIcon="inventory_2" />
     <p>{{ (filtered() ? 'product.none_found' : 'product.none_yet') | translate }}</p>
   </div>
 } @else {
-  <div class="table-box" [class.loading]="list.isLoading()" [attr.aria-busy]="list.isLoading()">
+  <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
     <table class="table">
       <thead>
         <tr>
@@ -79,7 +79,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (product of rows(); track product.productId) {
+        @for (product of list.rows(); track product.productId) {
           <tr>
             <td>
               <a class="name" [routerLink]="['/products', product.productId]">
@@ -108,10 +108,7 @@
             <td class="wide-only number muted">{{ product.mrp | taka }}</td>
             <td class="number">{{ product.salesPrice | taka }}</td>
             <td>
-              @let level = stockLevel(product.stock);
-              <span class="pill" [class]="level">
-                {{ 'product.stock_' + level | translate: { count: product.stock } }}
-              </span>
+              <app-stock-pill [stock]="product.stock" />
             </td>
             <td class="actions">
               <button
@@ -131,11 +128,11 @@
   </div>
 
   <mat-paginator
-    [length]="total()"
+    [length]="list.total()"
     [pageIndex]="page() - 1"
     [pageSize]="size()"
     [pageSizeOptions]="[25, 50, 100]"
-    (page)="turn($event)"
+    (page)="list.turn($event)"
   />
 }
 

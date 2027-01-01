@@ -20,17 +20,3 @@
     border-radius: min(var(--radius), 10px);
   }
 }
-
-.pill {
-  &.in {
-    --k: var(--c4);
-  }
-
-  &.low {
-    --k: var(--c2);
-  }
-
-  &.out {
-    --k: var(--c3);
-  }
-}

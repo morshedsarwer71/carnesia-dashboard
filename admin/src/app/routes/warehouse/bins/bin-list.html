@@ -1,0 +1,116 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'bin.search' | translate"
+      [placeholder]="'bin.search' | translate"
+      [value]="text()"
+      (input)="list.search(box.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-select
+      canSelectNullableOptions
+      [attr.aria-label]="'stock.store' | translate"
+      [value]="store()"
+      (valueChange)="list.filter({ store: $event })"
+    >
+      <mat-option [value]="null">{{ 'stock.all_stores' | translate }}</mat-option>
+      @if (stores.hasValue()) {
+        @for (option of stores.value(); track option.storeId) {
+          <mat-option [value]="option.storeId">{{ option.storeName }}</mat-option>
+        }
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <span class="fill"></span>
+
+  @if (canManage) {
+    <button matButton="filled" type="button" (click)="edit(null)">
+      <mat-icon svgIcon="add" />
+      {{ 'bin.add' | translate }}
+    </button>
+  }
+</div>
+
+@if (list.problem()) {
+  <app-load-problem [text]="list.problem()" (again)="list.reload()" />
+} @else if (list.empty()) {
+  <div class="empty">
+    <mat-icon svgIcon="warehouse" />
+    <p>{{ (text() || store() ? 'bin.none_found' : 'bin.none_yet') | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'bin.name' | translate }}</th>
+          <th class="wide-only">{{ 'stock.store' | translate }}</th>
+          <th>{{ 'bin.filled' | translate }}</th>
+          @if (canManage) {
+            <th>
+              <span class="cdk-visually-hidden">{{ 'product.actions' | translate }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (bin of list.rows(); track bin.id) {
+          <tr>
+            <td>
+              {{ bin.binName }}
+              @if (!bin.isActive) {
+                <span class="hidden-mark">{{ 'bin.off' | translate }}</span>
+              }
+            </td>
+            <td class="wide-only muted">{{ bin.storeName }}</td>
+            <td>
+              <span class="bar" aria-hidden="true"><i [style.width.%]="percent(bin)"></i></span>
+              {{ bin.currentStock }} / {{ bin.capacity }}
+            </td>
+            @if (canManage) {
+              <td class="actions">
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'product.actions_for' | translate: { name: bin.binName }"
+                  [matMenuTriggerFor]="actions"
+                  [matMenuTriggerData]="{ bin }"
+                >
+                  <mat-icon svgIcon="more_vert" />
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="list.total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="size()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="list.turn($event)"
+  />
+}
+
+<mat-menu #actions="matMenu" xPosition="before">
+  <ng-template matMenuContent let-bin="bin">
+    <button mat-menu-item (click)="edit(bin)">
+      <mat-icon svgIcon="edit" />
+      <span>{{ 'bin.edit' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="toggle(bin)">
+      <mat-icon [svgIcon]="bin.isActive ? 'visibility_off' : 'visibility'" />
+      <span>{{ (bin.isActive ? 'bin.turn_off' : 'bin.turn_on') | translate }}</span>
+    </button>
+  </ng-template>
+</mat-menu>

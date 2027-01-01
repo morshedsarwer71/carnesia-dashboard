@@ -1,0 +1,88 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'purchase.search' | translate"
+      [placeholder]="'purchase.search' | translate"
+      [value]="text()"
+      (input)="list.search(box.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-select
+      canSelectNullableOptions
+      [attr.aria-label]="'purchase.status' | translate"
+      [value]="status()"
+      (valueChange)="list.filter({ status: $event })"
+    >
+      <mat-option [value]="null">{{ 'purchase.any_status' | translate }}</mat-option>
+      @for (option of statuses; track option) {
+        <mat-option [value]="option">{{ 'purchase.status_' + option | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <span class="fill"></span>
+
+  @if (canAdd) {
+    <a matButton="filled" routerLink="/warehouse/purchases/new">
+      <mat-icon svgIcon="add" />
+      {{ 'purchase.add' | translate }}
+    </a>
+  }
+</div>
+
+@if (list.problem()) {
+  <app-load-problem [text]="list.problem()" (again)="list.reload()" />
+} @else if (list.empty()) {
+  <div class="empty">
+    <mat-icon svgIcon="receipt_long" />
+    <p>{{ (text() || status() ? 'purchase.none_found' : 'purchase.none_yet') | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'purchase.one' | translate }}</th>
+          <th class="desktop-only">{{ 'stock.store' | translate }}</th>
+          <th class="number">{{ 'purchase.arrived' | translate }}</th>
+          <th class="wide-only number">{{ 'purchase.amount' | translate }}</th>
+          <th>{{ 'purchase.status' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of list.rows(); track order.poCode) {
+          <tr>
+            <td>
+              <a class="code" [routerLink]="['/warehouse/purchases', order.poCode]">
+                <strong>{{ order.vendorName }}</strong>
+                <br />
+                <span class="muted">
+                  {{ order.orderDate | date: 'dd/MM/yyyy' }}
+                  <span class="wide-only">· {{ order.poCode }}</span>
+                </span>
+              </a>
+            </td>
+            <td class="desktop-only muted">{{ order.storeName }}</td>
+            <td class="number">{{ order.receivedQty }} / {{ order.orderedQty }}</td>
+            <td class="wide-only number">{{ order.amount | taka }}</td>
+            <td><app-purchase-status [status]="order.statusId" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="list.total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="size()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="list.turn($event)"
+  />
+}

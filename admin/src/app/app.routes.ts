@@ -10,6 +10,12 @@ export const routes: Routes = [
     loadComponent: () => import('./routes/login/login').then(m => m.Login),
   },
   {
+    path: 'print/labels/:code',
+    title: 'label.title',
+    canActivate: [loggedIn, needs('purchase-orders.view')],
+    loadComponent: () => import('./routes/warehouse/labels/labels').then(m => m.Labels),
+  },
+  {
     path: '',
     canActivate: [loggedIn],
     loadComponent: () => import('@theme/admin-layout/admin-layout').then(m => m.AdminLayout),
@@ -29,6 +35,11 @@ export const routes: Routes = [
         path: 'products',
         canActivate: [needs('products.manage')],
         loadChildren: () => import('./routes/products/products.routes').then(m => m.routes),
+      },
+      {
+        path: 'warehouse',
+        canActivate: [needs('bins.lookup', 'purchase-orders.view', 'vendors.list')],
+        loadChildren: () => import('./routes/warehouse/warehouse.routes').then(m => m.routes),
       },
       ...COMING_SOON.map(item => ({
         path: item.route.slice(1),

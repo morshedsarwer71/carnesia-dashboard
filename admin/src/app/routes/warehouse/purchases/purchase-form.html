@@ -1,0 +1,158 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="choices.reload()" />
+} @else if (choices.hasValue()) {
+  @let lists = choices.value();
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <section class="card">
+      <h2>{{ 'purchase.about' | translate }}</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'vendor.one' | translate }}</mat-label>
+          <mat-select formControlName="vendorId">
+            @for (vendor of lists.vendors; track vendor.id) {
+              <mat-option [value]="vendor.id">{{ vendor.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'purchase.to_store' | translate }}</mat-label>
+          <mat-select formControlName="storeId">
+            @for (store of lists.stores; track store.id) {
+              <mat-option [value]="store.id">{{ store.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'purchase.type' | translate }}</mat-label>
+          <mat-select formControlName="type">
+            @for (type of types; track type) {
+              <mat-option [value]="type">{{ 'purchase.type_' + type | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'purchase.expected' | translate }}</mat-label>
+          <input matInput type="date" formControlName="date" />
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="whole">
+          <mat-label>{{ 'purchase.note' | translate }}</mat-label>
+          <input matInput formControlName="note" />
+        </mat-form-field>
+      </div>
+      @if (lists.vendors.length === 0) {
+        <p class="muted">
+          {{ 'purchase.no_vendor' | translate }}
+          @if (canAddVendor) {
+            <a routerLink="/warehouse/vendors">{{ 'vendor.add' | translate }}</a>
+          }
+        </p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>{{ 'purchase.products' | translate }}</h2>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix svgIcon="search" />
+        <mat-label>{{ 'purchase.find' | translate }}</mat-label>
+        <input
+          #box
+          matInput
+          type="search"
+          [placeholder]="'product.search' | translate"
+          (input)="search(box.value)"
+          (keydown.enter)="$event.preventDefault()"
+        />
+      </mat-form-field>
+      @if (word()) {
+        @if (found.hasValue()) {
+          <ul class="found">
+            @for (product of found.value(); track product.productId) {
+              <li>
+                <button
+                  type="button"
+                  [disabled]="has(product)"
+                  (click)="add(product); box.value = ''"
+                >
+                  <mat-icon svgIcon="add" />
+                  <span>
+                    {{ product.productName }}
+                    <small class="muted">
+                      {{ product.sku }} ·
+                      {{ 'variant.stock' | translate: { count: product.stock } }}
+                    </small>
+                  </span>
+                </button>
+              </li>
+            } @empty {
+              <li class="muted">{{ 'product.none_found' | translate }}</li>
+            }
+          </ul>
+        } @else if (found.isLoading()) {
+          <p class="muted" role="status">{{ 'loading' | translate }}</p>
+        }
+      }
+
+      @for (line of lines(); track line.productCode) {
+        <div class="line">
+          <div class="what">
+            {{ line.name }}
+            <small class="muted">{{ line.sku }}</small>
+          </div>
+          <label>
+            {{ 'purchase.quantity' | translate }}
+            <input
+              #quantity
+              type="number"
+              inputmode="numeric"
+              min="1"
+              [class.wrong]="tried() && quantityWrong(line)"
+              [value]="line.quantity"
+              (input)="change(line.productCode, { quantity: amountOf(quantity.value) })"
+            />
+          </label>
+          <label>
+            {{ 'purchase.price' | translate }}
+            <input
+              #price
+              type="number"
+              inputmode="decimal"
+              step="any"
+              min="0"
+              [class.wrong]="tried() && priceWrong(line)"
+              [value]="line.price"
+              (input)="change(line.productCode, { price: amountOf(price.value) })"
+            />
+          </label>
+          <button
+            matIconButton
+            type="button"
+            [attr.aria-label]="'purchase.leave_out' | translate: { name: line.name }"
+            (click)="remove(line.productCode)"
+          >
+            <mat-icon svgIcon="close" />
+          </button>
+        </div>
+      } @empty {
+        <p [class]="tried() ? 'wrong-text' : 'muted'">{{ 'purchase.choose' | translate }}</p>
+      }
+      @if (lines().length) {
+        <p class="total">
+          {{ 'purchase.total' | translate }}
+          <strong>{{ total() | taka }}</strong>
+        </p>
+      }
+    </section>
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        {{ (saving() ? 'form.saving' : 'purchase.send') | translate }}
+      </button>
+      <a matButton routerLink="/warehouse/purchases">{{ 'cancel' | translate }}</a>
+    </div>
+  </form>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

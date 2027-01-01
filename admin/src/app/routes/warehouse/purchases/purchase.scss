@@ -1,0 +1,38 @@
+.top,
+.head,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.top {
+  justify-content: space-between;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 170px), 1fr));
+  gap: 14px 16px;
+  margin: 0;
+}
+
+dt {
+  font-size: 13.5px;
+  color: var(--mut);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0;
+}
+
+.sku {
+  display: block;
+  font-size: 13.5px;
+}

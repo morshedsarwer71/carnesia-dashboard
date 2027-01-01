@@ -206,7 +206,8 @@ app-login {
   padding: var(--pad);
 
   // The page's own element lays out its parts one under the other.
-  > :not(router-outlet) {
+  > :not(router-outlet),
+  .tabs ~ :not(router-outlet) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--gap);
@@ -276,5 +277,13 @@ app-login {
 
   .page {
     padding: 14px;
+  }
+}
+
+// Paper has no window height to fit into.
+@media print {
+  app-root {
+    display: block;
+    height: auto;
   }
 }

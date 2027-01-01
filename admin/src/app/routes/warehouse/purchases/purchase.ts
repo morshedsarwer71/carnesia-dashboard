@@ -1,0 +1,98 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth.service';
+import { MessageService } from '@core/message.service';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Confirm } from '@shared/confirm';
+import { LoadProblem } from '@shared/load-problem';
+import { TakaPipe } from '@shared/taka.pipe';
+import { firstValueFrom } from 'rxjs';
+import { WarehouseApi } from '../warehouse.api';
+import { PurchaseStatus } from '../warehouse.models';
+import { PurchaseStatusPill } from './purchase-status';
+import { LabelStep } from './label-step';
+import { ReceiveStep } from './receive-step';
+import { ShelfStep } from './shelf-step';
+import { sumOf } from './quantities';
+
+/** One purchase from the approval to the shelf. Shows each step while something waits for it. */
+@Component({
+  selector: 'app-purchase',
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    TranslatePipe,
+    LabelStep,
+    LoadProblem,
+    PurchaseStatusPill,
+    ReceiveStep,
+    ShelfStep,
+    TakaPipe,
+  ],
+  templateUrl: './purchase.html',
+  styleUrl: './purchase.scss',
+})
+export class Purchase {
+  private readonly api = inject(WarehouseApi);
+  private readonly auth = inject(AuthService);
+  private readonly confirm = inject(Confirm);
+  private readonly messages = inject(MessageService);
+
+  /** From the address. */
+  readonly code = input.required<string>();
+
+  protected readonly data = resource({
+    params: () => this.code(),
+    loader: ({ params }) => this.api.purchase(params),
+  });
+  protected readonly problem = computed(() => {
+    const error = this.data.error();
+    return error ? this.messages.textOf(error.cause ?? error) : '';
+  });
+  protected readonly order = computed(() => (this.data.hasValue() ? this.data.value() : undefined));
+  protected readonly busy = signal(false);
+
+  /** What this user can do now. */
+  protected readonly can = computed(() => {
+    const order = this.order();
+    if (!order) return null;
+    const { Waiting, Approved, PartlyReceived } = PurchaseStatus;
+    const is = (...any: PurchaseStatus[]) => any.includes(order.statusId);
+    const approver = this.auth.can('purchase-orders.approve');
+    const labels = sumOf(order.items, 'labels') > 0;
+    const shelf = sumOf(order.items, 'shelf') > 0;
+    return {
+      approve: approver && is(Waiting),
+      cancel: approver && is(Waiting, Approved),
+      receive: this.auth.can('purchase-orders.receive') && is(Approved, PartlyReceived),
+      label: this.auth.can('labels.manage') && labels,
+      shelve: this.auth.can('stock.scan') && shelf,
+      print: order.items.some(x => x.labelled > 0),
+    };
+  });
+
+  protected reload = () => this.data.reload();
+
+  protected approve = () => this.decide('approve');
+  protected cancel = () => this.decide('cancel');
+
+  private async decide(what: 'approve' | 'cancel') {
+    const params = { vendor: this.order()!.vendorName };
+    const question = { text: `purchase.ask_${what}`, params, yes: `purchase.${what}` };
+    if (this.busy() || !(await firstValueFrom(this.confirm.ask(question)))) return;
+    this.busy.set(true);
+    try {
+      await this.api[what](this.code());
+      this.messages.done(`purchase.done_${what}`);
+    } catch {
+      // The interceptor has shown and logged the error.
+    }
+    this.busy.set(false);
+    this.reload();
+  }
+}
