@@ -1,0 +1,231 @@
+@if (problem()) {
+  <div class="empty" role="alert">
+    <mat-icon svgIcon="cloud_off" />
+    <p>{{ problem() }}</p>
+    <button matButton="filled" type="button" (click)="data.reload()">
+      {{ 'try_again' | translate }}
+    </button>
+    <a matButton routerLink="/products">{{ 'product.back' | translate }}</a>
+  </div>
+} @else if (data.hasValue()) {
+  @let lists = data.value();
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <section class="card">
+      <h2>{{ 'product.about' | translate }}</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline" class="whole">
+          <mat-label>{{ 'product.name' | translate }}</mat-label>
+          <input matInput formControlName="name" />
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.sku' | translate }}</mat-label>
+          <input matInput formControlName="sku" autocapitalize="characters" />
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.brand' | translate }}</mat-label>
+          <mat-select formControlName="brandId">
+            @for (brand of lists.brands; track brand.brandId) {
+              <mat-option [value]="brand.brandId">{{ brand.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.category' | translate }}</mat-label>
+          <mat-select formControlName="categories" multiple>
+            @for (category of lists.categories; track category.key) {
+              <mat-option [value]="category.key">{{ category.label }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.origin' | translate }}</mat-label>
+          <input matInput formControlName="origin" list="countries" />
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <datalist id="countries">
+          @for (country of countries; track country) {
+            <option [value]="country"></option>
+          }
+        </datalist>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'product.price' | translate }}</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.mrp' | translate }}</mat-label>
+          <input matInput type="number" inputmode="decimal" step="any" formControlName="mrp" />
+          <mat-error>{{ 'form.above_zero' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.discount' | translate }}</mat-label>
+          <input matInput type="number" inputmode="decimal" step="any" formControlName="discount" />
+          <mat-error>{{ 'product.discount_too_much' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.discount_in' | translate }}</mat-label>
+          <mat-select formControlName="isPercent">
+            <mat-option [value]="false">{{ 'product.in_taka' | translate }}</mat-option>
+            <mat-option [value]="true">{{ 'product.in_percent' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.vat' | translate }}</mat-label>
+          <input matInput type="number" inputmode="decimal" step="any" formControlName="vat" />
+          <mat-error>{{ 'form.not_negative' | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+      <p class="result">
+        {{ 'product.customer_pays' | translate }}
+        <strong>{{ price() | taka }}</strong>
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'product.pictures' | translate }}</h2>
+      <div class="pictures">
+        @for (picture of kept(); track picture.id) {
+          <figure>
+            <img [src]="picture.imageUrl | pictureUrl" [alt]="picture.altImageName" />
+            <button
+              matIconButton
+              type="button"
+              [attr.aria-label]="'product.remove_picture' | translate"
+              (click)="dropOldPicture(picture.id)"
+            >
+              <mat-icon svgIcon="close" />
+            </button>
+          </figure>
+        }
+        @for (picture of added(); track $index) {
+          <figure>
+            <img
+              [src]="'data:image/webp;base64,' + picture"
+              [alt]="'product.new_picture' | translate"
+            />
+            <button
+              matIconButton
+              type="button"
+              [attr.aria-label]="'product.remove_picture' | translate"
+              (click)="dropNewPicture($index)"
+            >
+              <mat-icon svgIcon="close" />
+            </button>
+          </figure>
+        }
+        <label class="add" [class.wrong]="pictureMissing()">
+          <mat-icon svgIcon="add_photo_alternate" />
+          {{ (readingPictures() ? 'product.reading_picture' : 'product.add_picture') | translate }}
+          <input
+            #files
+            type="file"
+            class="cdk-visually-hidden"
+            accept="image/*"
+            multiple
+            (change)="addPictures(files)"
+          />
+        </label>
+      </div>
+      @if (pictureMissing()) {
+        <p class="wrong" role="alert">{{ 'product.picture_needed' | translate }}</p>
+      }
+      <p class="muted">{{ 'product.picture_hint' | translate }}</p>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'product.size_and_weight' | translate }}</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.size' | translate }}</mat-label>
+          <input matInput formControlName="size" placeholder="50 ml" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.weight' | translate }}</mat-label>
+          <input matInput type="number" inputmode="decimal" step="any" formControlName="weight" />
+          <mat-error>{{ 'form.required' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.unit' | translate }}</mat-label>
+          <mat-select formControlName="uom">
+            @for (unit of units; track unit) {
+              <mat-option [value]="unit">{{ unit }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.dimension' | translate }}</mat-label>
+          <input matInput formControlName="dimension" placeholder="5 x 5 x 12" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.shelf_life' | translate }}</mat-label>
+          <input matInput type="number" inputmode="numeric" formControlName="shelfLife" />
+          <mat-error>{{ 'form.whole_number' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.points' | translate }}</mat-label>
+          <input matInput type="number" inputmode="numeric" formControlName="points" />
+          <mat-error>{{ 'form.whole_number' | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'product.on_website' | translate }}</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline" class="whole">
+          <mat-label>{{ 'product.short_text' | translate }}</mat-label>
+          <textarea matInput rows="2" formControlName="description"></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="whole">
+          <mat-label>{{ 'product.full_text' | translate }}</mat-label>
+          <textarea matInput rows="6" formControlName="details"></textarea>
+          @if (formatted()) {
+            <mat-hint>{{ 'product.formatting_lost' | translate }}</mat-hint>
+          }
+          <mat-error>{{ 'product.text_too_long' | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+      <mat-checkbox formControlName="isNewArrival">
+        {{ 'product.new_arrival' | translate }}
+      </mat-checkbox>
+      <details>
+        <summary>{{ 'product.for_search' | translate }}</summary>
+        <div class="fields">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'product.search_tags' | translate }}</mat-label>
+            <input matInput formControlName="searchTags" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'product.meta_title' | translate }}</mat-label>
+            <input matInput formControlName="metaTitle" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'product.meta_tags' | translate }}</mat-label>
+            <input matInput formControlName="metaTags" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'product.meta_description' | translate }}</mat-label>
+            <input matInput formControlName="metaDescription" />
+          </mat-form-field>
+        </div>
+      </details>
+    </section>
+
+    @if (!product()) {
+      <p class="muted">{{ 'product.starts_hidden' | translate }}</p>
+    }
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="saving() || readingPictures()">
+        {{ (saving() ? 'form.saving' : 'form.save') | translate }}
+      </button>
+      <a matButton routerLink="/products">{{ 'cancel' | translate }}</a>
+    </div>
+  </form>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

@@ -2,6 +2,8 @@
 
 Blazor WebAssembly (.NET 6) dashboard for the retail suite. The API is in `carnesia-api`.
 
+The new panel that replaces it module by module is in [`admin`](admin/README.md) (Angular).
+
 ## Settings
 
 `Carnesia/wwwroot/appsettings.json` holds:

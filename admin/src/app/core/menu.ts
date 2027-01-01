@@ -1,0 +1,83 @@
+import { Service, computed, inject } from '@angular/core';
+import { AuthService } from './auth.service';
+import { IconName } from './icons';
+
+export interface MenuItem {
+  route: string;
+  /** Key under `menu` in the language files. */
+  name: string;
+  icon: IconName;
+  /** Shown to those who hold one of these. Empty: to everyone. */
+  permissions: string[];
+  /** The module is not built yet in this panel. */
+  soon?: true;
+  /** One of the four places at the bottom of a phone. */
+  onPhoneBar?: true;
+}
+
+const MENU: MenuItem[] = [
+  { route: '/home', name: 'dashboard', icon: 'dashboard', permissions: [] },
+  {
+    route: '/pos',
+    name: 'pos',
+    icon: 'point_of_sale',
+    permissions: ['pos.view', 'pos.sell'],
+    soon: true,
+    onPhoneBar: true,
+  },
+  {
+    route: '/orders',
+    name: 'orders',
+    icon: 'receipt_long',
+    permissions: ['orders.view'],
+    soon: true,
+    onPhoneBar: true,
+  },
+  {
+    route: '/products',
+    name: 'products',
+    icon: 'inventory_2',
+    permissions: ['products.manage'],
+    onPhoneBar: true,
+  },
+  {
+    route: '/warehouse',
+    name: 'warehouse',
+    icon: 'warehouse',
+    permissions: ['bins.manage', 'stock.scan', 'transfers.view'],
+    soon: true,
+    onPhoneBar: true,
+  },
+  {
+    route: '/customers',
+    name: 'customers',
+    icon: 'people',
+    permissions: ['customers.view'],
+    soon: true,
+  },
+  {
+    route: '/reports',
+    name: 'reports',
+    icon: 'bar_chart',
+    permissions: ['reports.revenue', 'reports.profit', 'reports.stock', 'reports.pos'],
+    soon: true,
+  },
+  {
+    route: '/staff',
+    name: 'staff',
+    icon: 'badge',
+    permissions: ['users.manage', 'employees.view'],
+    soon: true,
+  },
+];
+
+export const COMING_SOON = MENU.filter(x => x.soon);
+
+/** The modules that the user who is logged in may open. */
+@Service()
+export class MenuService {
+  private readonly auth = inject(AuthService);
+
+  readonly items = computed(() => MENU.filter(x => this.auth.can(...x.permissions)));
+  readonly phoneBar = computed(() => this.items().filter(x => x.onPhoneBar));
+}

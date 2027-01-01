@@ -1,0 +1,85 @@
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+dt {
+  color: var(--mut);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.style {
+  display: grid;
+  gap: 8px;
+  cursor: pointer;
+
+  &:has(:checked) .sample {
+    outline-color: var(--pri);
+  }
+
+  &:has(:focus-visible) .sample {
+    outline-style: dashed;
+  }
+}
+
+mat-button-toggle-group {
+  justify-self: start;
+}
+
+/* A small drawing of each style, in that style's own colours. */
+.sample {
+  display: grid;
+  grid-template: 14px 12px 12px 14px / 34px 1fr;
+  gap: 6px 8px;
+  width: 150px;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+
+  i {
+    border-radius: min(var(--radius), 6px);
+  }
+
+  .nav {
+    grid-row: 1 / -1;
+    background: var(--nav);
+    border: 1px solid var(--line);
+  }
+
+  .bar,
+  .row {
+    background: var(--tile);
+  }
+
+  .button {
+    width: 44px;
+    background: var(--pri);
+  }
+
+  &[data-style='ledger'] {
+    grid-template-columns: 1fr;
+
+    .nav {
+      grid-row: auto;
+    }
+
+    .bar {
+      display: none;
+    }
+  }
+}

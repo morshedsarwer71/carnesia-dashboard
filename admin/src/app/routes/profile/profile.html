@@ -1,0 +1,71 @@
+@let person = user();
+<section class="card">
+  <h2>{{ 'profile.you' | translate }}</h2>
+  <dl>
+    <dt>{{ 'profile.name' | translate }}</dt>
+    <dd>{{ person?.name }}</dd>
+    <dt>{{ 'login.username' | translate }}</dt>
+    <dd>{{ person?.username }}</dd>
+    <dt>{{ 'profile.role' | translate }}</dt>
+    <dd>{{ person?.role }}</dd>
+    @if (person?.storeName) {
+      <dt>{{ 'profile.store' | translate }}</dt>
+      <dd>{{ person?.storeName }}</dd>
+    }
+  </dl>
+</section>
+
+<section class="card">
+  <h2>{{ 'settings.style' | translate }}</h2>
+  <div class="styles" role="radiogroup" [attr.aria-label]="'settings.style' | translate">
+    @for (style of styles; track style) {
+      <label class="style">
+        <input
+          type="radio"
+          name="style"
+          class="cdk-visually-hidden"
+          [checked]="style === settings.style()"
+          (change)="settings.set({ style })"
+        />
+        <span class="sample" [attr.data-style]="style" aria-hidden="true">
+          <i class="nav"></i>
+          <i class="bar"></i>
+          <i class="row"></i>
+          <i class="row"></i>
+          <i class="button"></i>
+        </span>
+        <span>{{ 'settings.style_' + style | translate }}</span>
+      </label>
+    }
+  </div>
+
+  <h2>{{ 'settings.mode' | translate }}</h2>
+  <mat-button-toggle-group
+    hideSingleSelectionIndicator
+    [attr.aria-label]="'settings.mode' | translate"
+    [value]="settings.mode()"
+    (change)="settings.set({ mode: $event.value })"
+  >
+    @for (mode of modes; track mode) {
+      <mat-button-toggle [value]="mode">
+        {{ 'settings.mode_' + mode | translate }}
+      </mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+
+  <h2>{{ 'settings.language' | translate }}</h2>
+  <mat-button-toggle-group
+    hideSingleSelectionIndicator
+    [attr.aria-label]="'settings.language' | translate"
+    [value]="settings.language()"
+    (change)="settings.set({ language: $event.value })"
+  >
+    @for (language of languages; track language) {
+      <mat-button-toggle [value]="language">
+        {{ language === 'en' ? 'English' : 'বাংলা' }}
+      </mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+
+  <p class="muted">{{ 'settings.saved_here' | translate }}</p>
+</section>

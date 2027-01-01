@@ -1,0 +1,94 @@
+/** One line of `GET products/list`. */
+export interface ProductListItem {
+  productId: number;
+  parentId: number;
+  productName: string;
+  sku: string;
+  productCode: string;
+  productType: string;
+  brand: string;
+  imageUrl: string | null;
+  mrp: number;
+  discount: number;
+  isPercent: boolean;
+  salesPrice: number;
+  stock: number;
+  isPublish: boolean;
+  isNewArrival: boolean;
+}
+
+export interface Brand {
+  brandId: number;
+  name: string;
+}
+
+/** `GET categories/tree`: three levels. */
+export interface CategoryBranch {
+  id: number;
+  parentCat: string;
+  child: { id: number; childCat: string; grandChild: { id: number; gChildCat: string }[] }[];
+}
+
+export interface CategoryPick {
+  parentCatId: number;
+  childCatId: number;
+  gChildCatId: number;
+}
+
+export interface Picture {
+  base64Attch: string;
+  altImageName: string;
+}
+
+/** The fields that the API takes for a new product and for a changed one. */
+export interface ProductFields {
+  productName: string;
+  productsku: string;
+  productParentId: number;
+  weight: number;
+  uom: string;
+  productDimension: string;
+  isPublish: boolean;
+  isHasFreeProd: boolean;
+  isNewArrival: boolean;
+  productPoints: number;
+  shelfLife: number;
+  description: string;
+  isSize: boolean;
+  sizeOrQty: string | null;
+  colorCode: string | null;
+  colorName: string | null;
+  metaTitle: string;
+  metaTags: string;
+  /** Spelled so in the API. */
+  seachTags: string;
+  metaDescription: string;
+  vatAmount: number;
+  mrp: number;
+  isPercent: boolean;
+  discount: number;
+  upSells: string | null;
+  crossSells: string | null;
+}
+
+/** `GET products/{id}`. */
+export interface Product extends ProductFields {
+  id: number;
+  brandId: number;
+  productParentName: string | null;
+  productType: string;
+  originId: string;
+  /** HTML in base64. */
+  richDescription: string | null;
+  prodCategories: CategoryPick[];
+  images: { id: number; imageUrl: string; altImageName: string }[];
+}
+
+export interface ProductParent {
+  name: string | null;
+  brandId: number;
+  originId: string;
+  productType: string;
+  /** HTML in base64. */
+  description: string;
+}

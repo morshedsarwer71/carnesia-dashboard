@@ -1,0 +1,74 @@
+<header class="header">
+  <button
+    matIconButton
+    type="button"
+    class="phone-only"
+    [attr.aria-label]="'menu.open' | translate"
+    (click)="openMenu.emit()"
+  >
+    <mat-icon svgIcon="menu" />
+  </button>
+
+  @if (title()) {
+    <h1>{{ title() | translate }}</h1>
+  }
+
+  <span class="fill"></span>
+
+  <button
+    matButton
+    type="button"
+    class="language"
+    [attr.aria-label]="'settings.change_language' | translate"
+    (click)="toggleLanguage()"
+  >
+    {{ settings.language() === 'en' ? 'বাংলা' : 'English' }}
+  </button>
+
+  <button
+    matIconButton
+    type="button"
+    [attr.aria-label]="(dark() ? 'settings.to_light' : 'settings.to_dark') | translate"
+    (click)="toggleDark()"
+  >
+    <mat-icon [svgIcon]="dark() ? 'light_mode' : 'dark_mode'" />
+  </button>
+
+  <button
+    matIconButton
+    type="button"
+    [attr.aria-label]="'menu.account' | translate"
+    [matMenuTriggerFor]="account"
+  >
+    <mat-icon svgIcon="account_circle" />
+  </button>
+
+  <mat-menu #account="matMenu" xPosition="before">
+    <div class="account-name">
+      <strong>{{ user()?.name }}</strong>
+      <span>{{ user()?.role }}</span>
+    </div>
+    @for (style of styles; track style) {
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        [attr.aria-checked]="style === settings.style()"
+        (click)="settings.set({ style })"
+      >
+        <mat-icon
+          [svgIcon]="style === settings.style() ? 'radio_button_checked' : 'radio_button_unchecked'"
+        />
+        <span>{{ 'settings.style_' + style | translate }}</span>
+      </button>
+    }
+    <hr />
+    <a mat-menu-item routerLink="/profile">
+      <mat-icon svgIcon="settings" />
+      <span>{{ 'profile.title' | translate }}</span>
+    </a>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon svgIcon="logout" />
+      <span>{{ 'logout' | translate }}</span>
+    </button>
+  </mat-menu>
+</header>

@@ -1,0 +1,65 @@
+@use '@angular/material' as mat;
+
+// Angular Material takes its colours, letters and corners from the tokens.
+html {
+  color-scheme: light dark;
+
+  &[data-mode='light'] {
+    color-scheme: light;
+  }
+
+  &[data-mode='dark'] {
+    color-scheme: dark;
+  }
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+      ),
+      typography: var(--font),
+      density: 0,
+    )
+  );
+
+  --mat-sys-primary: var(--pri);
+  --mat-sys-on-primary: var(--on);
+  --mat-sys-primary-container: var(--tile);
+  --mat-sys-on-primary-container: var(--ink);
+  --mat-sys-secondary-container: var(--tile);
+  --mat-sys-on-secondary-container: var(--ink);
+  --mat-sys-background: var(--bg);
+  --mat-sys-on-background: var(--ink);
+  --mat-sys-surface: var(--pan);
+  --mat-sys-on-surface: var(--ink);
+  --mat-sys-on-surface-variant: var(--mut);
+  --mat-sys-surface-variant: var(--tile);
+  --mat-sys-surface-container-low: var(--pan);
+  --mat-sys-surface-container: var(--pan);
+  --mat-sys-surface-container-high: var(--pan);
+  --mat-sys-surface-container-highest: var(--tile);
+  --mat-sys-outline: color-mix(in srgb, var(--mut) 65%, var(--pan));
+  --mat-sys-outline-variant: var(--line);
+  --mat-sys-error: var(--c3);
+  --mat-sys-corner-extra-small: min(var(--radius), 14px);
+  --mat-sys-corner-small: min(var(--radius), 14px);
+  --mat-sys-corner-medium: min(var(--radius), 16px);
+  --mat-sys-corner-large: var(--radius);
+  --mat-sys-corner-extra-large: var(--radius);
+  --mat-sys-corner-full: var(--button-radius);
+  --mat-sys-body-large-tracking: 0;
+  --mat-sys-body-medium-tracking: 0;
+  --mat-sys-body-small-tracking: 0;
+  --mat-sys-label-large-tracking: 0;
+  --mat-sidenav-container-width: 216px;
+  --mat-sidenav-container-background-color: var(--nav);
+  --mat-sidenav-content-background-color: var(--bg);
+  --mat-sidenav-content-text-color: var(--ink);
+  --mat-sidenav-container-shape: 0;
+  --mat-button-filled-container-height: var(--control);
+  --mat-button-text-container-height: var(--control);
+  --mat-form-field-container-height: var(--control);
+  --mat-form-field-container-vertical-padding: calc((var(--control) - 24px) / 2);
+  --mat-paginator-container-background-color: transparent;
+  --ng-progress-color: var(--pri);
+}

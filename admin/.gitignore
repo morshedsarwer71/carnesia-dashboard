@@ -1,0 +1,7 @@
+/dist
+/out-tsc
+/coverage
+/node_modules
+/.angular
+/.vitest
+.DS_Store

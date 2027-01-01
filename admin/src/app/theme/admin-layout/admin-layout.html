@@ -1,0 +1,32 @@
+<ng-progress ngProgressRouter />
+
+@if (onTop() && !phone()) {
+  <div class="topbar">
+    <app-branding />
+    <app-menu place="top" [items]="menu.items()" />
+  </div>
+}
+
+<mat-sidenav-container class="layout" [class.with-topbar]="onTop() && !phone()">
+  <mat-sidenav
+    #side
+    class="side"
+    [mode]="phone() ? 'over' : 'side'"
+    [opened]="!phone() && !onTop()"
+    [disableClose]="!phone()"
+  >
+    <app-branding />
+    <app-menu place="side" [items]="menu.items()" (chosen)="phone() && side.close()" />
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <app-header (openMenu)="side.open()" />
+    <main class="page">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+@if (phone() && menu.phoneBar().length > 1) {
+  <app-menu place="bottom" [items]="menu.phoneBar()" />
+}
