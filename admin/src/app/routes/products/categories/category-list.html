@@ -1,0 +1,86 @@
+<div class="toolbar">
+  <p class="muted">{{ 'category.about' | translate }}</p>
+  <span class="fill"></span>
+  <button matButton="filled" type="button" (click)="add(null)">
+    <mat-icon svgIcon="add" />
+    {{ 'category.add' | translate }}
+  </button>
+</div>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="tree.reload()" />
+} @else if (!tree.hasValue()) {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+} @else if (rows().length === 0) {
+  <div class="empty">
+    <mat-icon svgIcon="inventory_2" />
+    <p>{{ 'category.none_yet' | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'category.name' | translate }}</th>
+          <th class="number">{{ 'menu.products' | translate }}</th>
+          <th>
+            <span class="cdk-visually-hidden">{{ 'product.actions' | translate }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.category.id) {
+          <tr>
+            <td>
+              <span class="name" [style.padding-inline-start.px]="(row.level - 1) * 24">
+                @if (row.category.imageUrl; as picture) {
+                  <img [src]="picture | pictureUrl" alt="" width="38" height="38" loading="lazy" />
+                }
+                @if (row.level === 1) {
+                  <strong>{{ row.category.name }}</strong>
+                } @else {
+                  {{ row.category.name }}
+                }
+              </span>
+            </td>
+            <td class="number">{{ row.category.products }}</td>
+            <td class="actions">
+              <span class="name">
+                @if (row.level < lastLevel) {
+                  <button
+                    matIconButton
+                    type="button"
+                    [attr.aria-label]="
+                      'category.add_under' | translate: { name: row.category.name }
+                    "
+                    (click)="add(row.category)"
+                  >
+                    <mat-icon svgIcon="add" />
+                  </button>
+                }
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'edit_one' | translate: { name: row.category.name }"
+                  (click)="edit(row.category, row.level)"
+                >
+                  <mat-icon svgIcon="edit" />
+                </button>
+                @if (!row.category.products && !row.category.children.length) {
+                  <button
+                    matIconButton
+                    type="button"
+                    [attr.aria-label]="'delete_one' | translate: { name: row.category.name }"
+                    (click)="remove(row.category)"
+                  >
+                    <mat-icon svgIcon="delete" />
+                  </button>
+                }
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

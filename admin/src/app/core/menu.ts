@@ -35,7 +35,7 @@ const MENU: MenuItem[] = [
     route: '/products',
     name: 'products',
     icon: 'inventory_2',
-    permissions: ['products.manage'],
+    permissions: ['products.manage', 'categories.manage', 'brands.edit', 'products.price.approve'],
     onPhoneBar: true,
   },
   {

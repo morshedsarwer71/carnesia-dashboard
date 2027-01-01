@@ -1,0 +1,64 @@
+<section class="card">
+  <ol>
+    <li>{{ 'import.step_sample' | translate }}</li>
+    <li>{{ 'import.step_fill' | translate }}</li>
+    <li>{{ 'import.step_choose' | translate: { most } }}</li>
+  </ol>
+  <div class="buttons">
+    <button matButton="outlined" type="button" (click)="sample()">
+      <mat-icon svgIcon="download" />
+      {{ 'import.sample' | translate }}
+    </button>
+    <button matButton="filled" type="button" [disabled]="busy()" (click)="file.click()">
+      <mat-icon svgIcon="upload_file" />
+      {{ 'import.choose' | translate }}
+    </button>
+    <input #file hidden type="file" accept=".xlsx,.csv" (change)="choose(file)" />
+  </div>
+  @if (name()) {
+    <p class="muted">{{ name() }}</p>
+  }
+  @if (wrong()) {
+    <p class="wrong" role="alert">{{ wrong() | translate: { most } }}</p>
+  }
+  @if (busy()) {
+    <p class="muted" role="status">{{ 'loading' | translate }}</p>
+  }
+</section>
+
+@if (checked(); as result) {
+  @if (result.problems.length) {
+    <p class="wrong" role="alert">
+      {{ 'import.problems' | translate: { count: result.problems.length } }}
+    </p>
+    <div class="table-box">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{{ 'import.line' | translate }}</th>
+            <th>{{ 'import.problem' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (problem of result.problems; track $index) {
+            <tr>
+              <td>{{ problem.line }}</td>
+              <td>{{ problem.text }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!result.saved) {
+    <section class="card">
+      <p>
+        {{ 'import.ready' | translate: { products: result.products, variants: result.variants } }}
+      </p>
+      <div>
+        <button matButton="filled" type="button" [disabled]="busy()" (click)="send(false)">
+          {{ (busy() ? 'form.saving' : 'import.add') | translate: { count: result.products } }}
+        </button>
+      </div>
+    </section>
+  }
+}

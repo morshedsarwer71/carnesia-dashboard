@@ -64,7 +64,8 @@
     "save": "Save",
     "saving": "Saving…",
     "ask_leave": "Your changes are not saved. Leave this page?",
-    "leave": "Leave"
+    "leave": "Leave",
+    "wrong_number": "Give a number from {{min}} to {{max}}"
   },
   "product": {
     "product": "Product",
@@ -905,5 +906,66 @@
     "own_limit": "A limit for this customer",
     "own_limit_hint": "Empty: the limit in the POS settings.",
     "limit_saved": "The limit is saved"
+  },
+  "edit_one": "Change {{name}}",
+  "delete_one": "Delete {{name}}",
+  "category": {
+    "title": "Categories",
+    "about": "Up to three levels, such as Men, Shirts, Polo.",
+    "add": "Add a category",
+    "add_under": "Add a category under {{name}}",
+    "edit": "Change the category",
+    "name": "Category",
+    "picture": "Picture",
+    "none_yet": "There are no categories yet.",
+    "saved": "The category is saved",
+    "deleted": "The category is deleted",
+    "ask_delete": "Delete the category {{name}}?"
+  },
+  "brand": {
+    "title": "Brands",
+    "add": "Add a brand",
+    "edit": "Change the brand",
+    "name": "Brand",
+    "description": "Description",
+    "logo": "Logo",
+    "picture": "Picture",
+    "published": "Show on the website",
+    "top": "Show among the top brands",
+    "top_mark": "Top",
+    "search": "Search a brand",
+    "none_found": "No brand with this name.",
+    "none_yet": "There are no brands yet.",
+    "saved": "The brand is saved",
+    "deleted": "The brand is deleted",
+    "ask_delete": "Delete the brand {{name}}?"
+  },
+  "price": {
+    "title": "New prices",
+    "none": "No price waits for approval.",
+    "now": "Price now",
+    "new": "New price",
+    "approve": "Approve",
+    "refuse": "Turn down",
+    "approved": "The new price of {{name}} is in force",
+    "refused": "{{name}} keeps its price"
+  },
+  "import": {
+    "title": "From Excel",
+    "step_sample": "Download the sample file and open it in Excel.",
+    "step_fill": "Write one line for each colour and size. Lines with the same name become one product. The brands and categories must be there already.",
+    "step_choose": "Choose the file, at most {{most}} lines. Nothing is added while a line is wrong.",
+    "sample": "Sample file",
+    "choose": "Choose a file",
+    "no_columns": "The file needs the columns Name, SKU and MRP in its first line.",
+    "no_rows": "The file has no products.",
+    "too_many": "The file has more than {{most}} lines. Split it.",
+    "unreadable": "The file cannot be read. Save it as .xlsx or .csv.",
+    "line": "Line",
+    "problem": "What is wrong",
+    "problems": "{{count}} mistakes. Correct them in the file and choose it again.",
+    "ready": "The file is right: {{products}} products in {{variants}} lines. They start hidden on the website, unless new products are approved automatically.",
+    "add": "Add {{count}} products",
+    "saved": "{{count}} products are added"
   }
 }
