@@ -258,3 +258,39 @@ export interface MissingPiece {
   binName: string;
   mrp: number;
 }
+
+export enum VendorReturnStatus {
+  Open = 10,
+  Cancelled = 21,
+  HandedOver = 22,
+}
+
+export interface VendorReturnLine {
+  code: string;
+  createdAt: string;
+  statusId: VendorReturnStatus;
+  vendorId: number;
+  vendorName: string;
+  pieces: number;
+  amount: number;
+}
+
+export interface VendorReturnDetails extends VendorReturnLine {
+  vendorPhone: string;
+  storeName: string;
+  reason: string | null;
+  createdBy: string | null;
+  closedBy: string | null;
+  closedAt: string | null;
+  /** It is open and its pieces lie in the store of this user. */
+  canChange: boolean;
+  items: {
+    uid: string;
+    productCode: string;
+    productName: string;
+    sku: string;
+    poCode: string;
+    price: number;
+    isDamaged: boolean;
+  }[];
+}

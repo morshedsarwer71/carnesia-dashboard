@@ -396,7 +396,9 @@
     "status_28": "With the courier",
     "status_31": "Missing",
     "status_other": "Other",
-    "status_33": "Came back damaged"
+    "status_33": "Came back damaged",
+    "status_19": "Going back to the vendor",
+    "status_22": "Back with the vendor"
   },
   "count": {
     "title": "Stock counts",
@@ -644,5 +646,38 @@
     "many": "Print invoices",
     "print": "Print ({{count}})",
     "none": "There is nothing to print."
+  },
+  "vendor_return": {
+    "title": "Vendor returns",
+    "one": "Vendor return",
+    "all": "All vendor returns",
+    "add": "New return",
+    "search": "Code or vendor",
+    "pieces": "Pieces",
+    "amount": "Bought for",
+    "reason": "Why does it go back?",
+    "start": "Start",
+    "from_store": "From store",
+    "closed_by": "Closed by",
+    "status_10": "Open",
+    "status_22": "Handed over",
+    "status_21": "Cancelled",
+    "status_other": "Other",
+    "none_found": "No return matches.",
+    "none_yet": "Nothing has gone back to a vendor yet.",
+    "scan_title": "Scan what goes back",
+    "scan_hint": "Only pieces that were bought from this vendor. Each scan takes the piece out of the stock.",
+    "other_store": "Only the staff of {{store}} can change this return.",
+    "added": "{{uid}}: {{name}}",
+    "empty": "Nothing scanned yet.",
+    "damaged": "Damaged",
+    "back": "Take out",
+    "taken_out": "{{uid}} is back where it was",
+    "handover": "The vendor has taken them",
+    "cancel": "Cancel the return",
+    "ask_handover": "Has {{vendor}} taken the pieces ({{count}})? This cannot be undone.",
+    "ask_cancel": "Cancel this return? Its pieces ({{count}}) go back to where they were.",
+    "done_handover": "The pieces are handed over",
+    "done_cancel": "The return is cancelled"
   }
 }

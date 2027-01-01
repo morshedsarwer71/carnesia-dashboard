@@ -40,6 +40,12 @@ export const routes: Routes = [
     loadComponent: () => import('./transfers/transfer').then(m => m.Transfer),
   },
   {
+    path: 'vendor-returns/:code',
+    title: 'vendor_return.one',
+    canActivate: [needs('purchase-orders.view')],
+    loadComponent: () => import('./vendor-returns/vendor-return').then(m => m.VendorReturn),
+  },
+  {
     path: 'counts/:code',
     title: 'count.one',
     canActivate: [needs('cycle-counts.scan')],
@@ -98,6 +104,13 @@ export const routes: Routes = [
         title: 'count.title',
         canActivate: [needs('cycle-counts.scan')],
         loadComponent: () => import('./counts/count-list').then(m => m.CountList),
+      },
+      {
+        path: 'vendor-returns',
+        title: 'vendor_return.title',
+        canActivate: [needs('purchase-orders.view')],
+        loadComponent: () =>
+          import('./vendor-returns/vendor-return-list').then(m => m.VendorReturnList),
       },
       {
         path: 'vendors',
