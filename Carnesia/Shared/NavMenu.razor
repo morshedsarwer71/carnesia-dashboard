@@ -323,6 +323,11 @@
             }
         </MudNavGroup>
     }
+
+    @if (role == "Admin")
+    {
+        <MudNavLink Href="/backup" Match="NavLinkMatch.Prefix">Automatic Backup</MudNavLink>
+    }
 </MudNavMenu>
 
 @code {
