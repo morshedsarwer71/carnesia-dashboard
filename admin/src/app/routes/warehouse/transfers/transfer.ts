@@ -40,7 +40,7 @@ type Action = keyof typeof ACTIONS;
     TransferStatusPill,
   ],
   templateUrl: './transfer.html',
-  styleUrl: '../details.scss',
+  styleUrl: '../../../shared/details.scss',
 })
 export class Transfer {
   private readonly api = inject(WarehouseApi);

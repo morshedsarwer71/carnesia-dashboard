@@ -68,7 +68,7 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
       </button>
     </div>
   `,
-  styleUrl: '../lines.scss',
+  styleUrl: '../../../shared/lines.scss',
 })
 export class ReceiveStep {
   private readonly api = inject(WarehouseApi);

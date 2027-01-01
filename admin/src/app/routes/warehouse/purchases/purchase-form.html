@@ -54,7 +54,7 @@
 
     <section class="card">
       <h2>{{ 'purchase.products' | translate }}</h2>
-      <app-product-picker [taken]="taken()" (chosen)="add($event)" />
+      <app-product-picker [find]="find" [taken]="taken()" (chosen)="add($event)" />
 
       @for (line of lines(); track line.productCode) {
         <div class="line">

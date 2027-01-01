@@ -11,8 +11,8 @@ import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasChanges } from '@shared/ask-before-leaving';
 import { LoadProblem } from '@shared/load-problem';
+import { ProductPicker } from '@shared/product-picker';
 import { TakaPipe } from '@shared/taka.pipe';
-import { ProductPicker } from '../product-picker';
 import { WarehouseApi } from '../warehouse.api';
 import { StockLine } from '../warehouse.models';
 import { amountOf, isWhole, localDay } from './quantities';
@@ -42,7 +42,7 @@ interface Line {
     TakaPipe,
   ],
   templateUrl: './purchase-form.html',
-  styleUrl: '../lines.scss',
+  styleUrl: '../../../shared/lines.scss',
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },
 })
 export class PurchaseForm implements HasChanges {
@@ -87,6 +87,8 @@ export class PurchaseForm implements HasChanges {
   protected warnBeforeClosing(event: BeforeUnloadEvent) {
     if (this.hasChanges()) event.preventDefault();
   }
+
+  protected readonly find = (text: string) => this.api.findProducts(text);
 
   protected add({ productCode, productName, sku }: StockLine) {
     this.lines.update(all => [

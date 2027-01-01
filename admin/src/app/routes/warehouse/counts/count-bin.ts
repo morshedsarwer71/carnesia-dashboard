@@ -75,7 +75,7 @@ import { WarehouseApi } from '../warehouse.api';
       <p class="muted" role="status">{{ 'loading' | translate }}</p>
     }
   `,
-  styleUrl: '../details.scss',
+  styleUrl: '../../../shared/details.scss',
 })
 export class CountBin {
   private readonly api = inject(WarehouseApi);

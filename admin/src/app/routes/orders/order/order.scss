@@ -1,0 +1,61 @@
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+.held {
+  padding: 10px 14px;
+  background: var(--tile);
+  border-radius: min(var(--radius), 8px);
+}
+
+.risk {
+  color: var(--c3);
+}
+
+.product {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.product img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: min(var(--radius), 8px);
+}
+
+ol,
+ul {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+li small {
+  display: block;
+  font-size: 13.5px;
+  color: var(--mut);
+}
+
+.note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.note-text {
+  overflow-wrap: anywhere;
+}

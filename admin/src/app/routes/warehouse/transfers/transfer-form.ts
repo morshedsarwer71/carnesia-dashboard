@@ -10,7 +10,7 @@ import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasChanges } from '@shared/ask-before-leaving';
 import { LoadProblem } from '@shared/load-problem';
-import { ProductPicker } from '../product-picker';
+import { ProductPicker } from '@shared/product-picker';
 import { amountOf, isWhole } from '../purchases/quantities';
 import { WarehouseApi } from '../warehouse.api';
 import { StockLine } from '../warehouse.models';
@@ -39,7 +39,7 @@ interface Line {
     ProductPicker,
   ],
   templateUrl: './transfer-form.html',
-  styleUrl: '../lines.scss',
+  styleUrl: '../../../shared/lines.scss',
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },
 })
 export class TransferForm implements HasChanges {
@@ -95,6 +95,10 @@ export class TransferForm implements HasChanges {
   protected readonly saving = signal(false);
   private changed = false;
 
+  protected readonly find = computed(() => {
+    const store = this.from();
+    return (text: string) => this.api.findProducts(text, store);
+  });
   protected readonly amountOf = amountOf;
   protected readonly wrong = (x: Line) =>
     !isWhole(x.quantity) || !x.quantity || (x.stock !== null && x.quantity > x.stock);

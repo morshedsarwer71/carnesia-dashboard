@@ -29,7 +29,7 @@ const NAMED = [6, 11, 16, 17, 18, 23, 25, 27, 28, 31];
     TakaPipe,
   ],
   templateUrl: './piece-desk.html',
-  styleUrls: ['../details.scss', './piece-desk.scss'],
+  styleUrls: ['../../../shared/details.scss', './piece-desk.scss'],
 })
 export class PieceDesk {
   private readonly api = inject(WarehouseApi);

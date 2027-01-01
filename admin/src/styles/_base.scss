@@ -82,6 +82,28 @@ h2 {
   }
 }
 
+// Links to pages or lists that lie side by side.
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+
+  a {
+    flex: none;
+    padding: 11px 14px;
+    font-weight: 600;
+    color: var(--mut);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+  }
+
+  .on {
+    color: var(--ink);
+    border-color: var(--pri);
+  }
+}
+
 .table-box {
   overflow-x: auto;
   background: var(--pan);
@@ -185,6 +207,28 @@ h2 {
   border-radius: 50%;
 }
 
+// What an order costs, part by part.
+.sums {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 340px;
+  margin-inline-start: auto;
+
+  div {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .all {
+    padding-top: 8px;
+    font-size: 1.15em;
+    font-weight: 700;
+    border-top: 1px solid var(--line);
+  }
+}
+
 .empty {
   display: grid;
   gap: 12px;
@@ -215,7 +259,7 @@ h2 {
 
 @media (width < 720px) {
   .wide-only {
-    display: none;
+    display: none !important;
   }
 
   .toolbar {
