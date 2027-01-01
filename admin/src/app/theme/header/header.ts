@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth.service';
+import { MyStoresService } from '@core/my-stores';
 import { PageTitle } from '@core/page-title';
 import { STYLES, SettingsService } from '@core/settings.service';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -20,6 +21,7 @@ export class Header {
   protected readonly title = inject(PageTitle).key;
   protected readonly user = this.auth.user;
   protected readonly isAdmin = this.auth.isAdmin;
+  protected readonly stores = inject(MyStoresService);
   protected readonly styles = STYLES;
   protected readonly dark = computed(() => {
     const mode = this.settings.mode();
@@ -29,6 +31,15 @@ export class Header {
   });
 
   readonly openMenu = output();
+
+  protected async changeStore(id: number) {
+    if (id === this.stores.current()?.id) return;
+    try {
+      await this.stores.switchTo(id);
+    } catch {
+      // The interceptor has shown and logged the error.
+    }
+  }
 
   protected toggleDark() {
     this.settings.set({ mode: this.dark() ? 'light' : 'dark' });

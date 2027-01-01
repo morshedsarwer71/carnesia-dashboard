@@ -15,6 +15,36 @@
 
   <span class="fill"></span>
 
+  @if (stores.all().length > 1) {
+    <button
+      matButton
+      type="button"
+      class="store"
+      [attr.aria-label]="'menu.change_store' | translate: { store: stores.current()?.name ?? '' }"
+      [matMenuTriggerFor]="storeMenu"
+    >
+      <mat-icon svgIcon="storefront" />
+      <span>{{ stores.current()?.name }}</span>
+    </button>
+    <mat-menu #storeMenu="matMenu" xPosition="before">
+      @for (store of stores.all(); track store.id) {
+        <button
+          mat-menu-item
+          role="menuitemradio"
+          [attr.aria-checked]="store.id === stores.current()?.id"
+          (click)="changeStore(store.id)"
+        >
+          <mat-icon
+            [svgIcon]="
+              store.id === stores.current()?.id ? 'radio_button_checked' : 'radio_button_unchecked'
+            "
+          />
+          <span>{{ store.name }}</span>
+        </button>
+      }
+    </mat-menu>
+  }
+
   <button
     matButton
     type="button"
@@ -74,6 +104,10 @@
       <a mat-menu-item routerLink="/label-settings">
         <mat-icon svgIcon="inventory_2" />
         <span>{{ 'labels.title' | translate }}</span>
+      </a>
+      <a mat-menu-item routerLink="/approval-settings">
+        <mat-icon svgIcon="fact_check" />
+        <span>{{ 'approval.title' | translate }}</span>
       </a>
     }
     <button mat-menu-item (click)="logout()">

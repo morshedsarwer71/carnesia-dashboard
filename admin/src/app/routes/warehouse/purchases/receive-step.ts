@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Approvals } from '@shared/approvals';
 import { WarehouseApi } from '../warehouse.api';
 import { PurchaseProgress } from '../warehouse.models';
 import { StepLine, amountOf, isWrong, linesFor } from './quantities';
@@ -13,7 +14,7 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
   imports: [MatButtonModule, MatCheckboxModule, TranslatePipe],
   template: `
     <h2>{{ 'receive.title' | translate }}</h2>
-    <p class="muted">{{ 'receive.hint' | translate }}</p>
+    <p class="muted">{{ (automatic() ? 'receive.hint_auto' : 'receive.hint') | translate }}</p>
     @for (line of lines(); track line.code) {
       <div class="line">
         <div class="what">
@@ -48,6 +49,28 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
             (input)="change(line.code, { damaged: amountOf(damaged.value) })"
           />
         </label>
+        @if (automatic()) {
+          <label class="day">
+            {{ 'label.expiry' | translate }}
+            <input
+              #expiry
+              type="date"
+              [value]="line.expiry"
+              (input)="change(line.code, { expiry: expiry.value })"
+            />
+          </label>
+          <label>
+            {{ 'label.lot' | translate }}
+            <input
+              #lot
+              type="text"
+              maxlength="50"
+              autocomplete="off"
+              [value]="line.lot"
+              (input)="change(line.code, { lot: lot.value })"
+            />
+          </label>
+        }
       </div>
     }
     @if (wrong()) {
@@ -74,6 +97,10 @@ export class ReceiveStep {
   private readonly api = inject(WarehouseApi);
   private readonly messages = inject(MessageService);
 
+  /** What arrives goes to the shelf at once, so its batch is asked here and not with the labels. */
+  private readonly approvals = inject(Approvals);
+  protected readonly automatic = computed(() => !!this.approvals.automatic().deliveries);
+
   readonly order = input.required<PurchaseProgress>();
   readonly changed = output();
 
@@ -99,11 +126,23 @@ export class ReceiveStep {
   protected async save() {
     this.saving.set(true);
     const items = this.lines()
-      .map(x => ({ productCode: x.code, good: x.amount!, damaged: x.damaged! }))
+      .map(x => ({
+        productCode: x.code,
+        good: x.amount!,
+        damaged: x.damaged!,
+        expiryDate: x.expiry || null,
+        lotNumber: x.lot.trim() || null,
+      }))
       .filter(x => x.good + x.damaged > 0);
     try {
-      await this.api.receive(this.order().poCode, { items, nothingMoreComes: this.closing() });
-      this.messages.done('receive.saved');
+      const { shelved, binName } = await this.api.receive(this.order().poCode, {
+        items,
+        nothingMoreComes: this.closing(),
+      });
+      this.messages.done(shelved ? 'receive.shelved' : 'receive.saved', {
+        count: shelved,
+        bin: binName,
+      });
       this.changed.emit();
     } catch {
       // The interceptor has shown and logged the error. What was typed stays on the page.

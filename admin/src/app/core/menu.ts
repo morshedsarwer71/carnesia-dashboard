@@ -70,8 +70,7 @@ const MENU: MenuItem[] = [
     route: '/staff',
     name: 'staff',
     icon: 'badge',
-    permissions: ['users.manage', 'employees.view'],
-    soon: true,
+    permissions: ['users.manage'],
   },
 ];
 

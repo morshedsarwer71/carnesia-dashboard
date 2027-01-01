@@ -68,6 +68,18 @@ export const routes: Routes = [
           import('./routes/label-settings/label-settings').then(m => m.LabelSettings),
       },
       {
+        path: 'approval-settings',
+        canActivate: [adminOnly],
+        loadChildren: () =>
+          import('./routes/approval-settings/approval-settings.routes').then(m => m.routes),
+      },
+      {
+        path: 'staff',
+        title: 'menu.staff',
+        canActivate: [needs('users.manage')],
+        loadComponent: () => import('./routes/staff/staff').then(m => m.Staff),
+      },
+      {
         path: 'products',
         canActivate: [needs('products.manage')],
         loadChildren: () => import('./routes/products/products.routes').then(m => m.routes),

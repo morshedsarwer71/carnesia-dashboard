@@ -117,8 +117,22 @@ export interface NewPurchase {
 }
 
 export interface Delivery {
-  items: { productCode: string; good: number; damaged: number }[];
+  items: {
+    productCode: string;
+    good: number;
+    damaged: number;
+    /** Only where the goods go to the shelf at once. */
+    expiryDate?: string | null;
+    lotNumber?: string | null;
+  }[];
   nothingMoreComes: boolean;
+}
+
+export interface DeliveryResult {
+  /** Pieces that already lie on the shelf, where no one has to put them away. */
+  shelved: number;
+  binName: string | null;
+  labelSets: number[];
 }
 
 /** One print run of labels: pieces of one product. */

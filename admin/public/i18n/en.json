@@ -17,7 +17,8 @@
     "warehouse": "Warehouse",
     "customers": "Customers",
     "reports": "Reports",
-    "staff": "Staff"
+    "staff": "Staff",
+    "change_store": "Store: {{store}}. Change"
   },
   "login": {
     "title": "Log in",
@@ -136,7 +137,9 @@
     "meta_title": "Title in Google",
     "meta_tags": "Meta tags",
     "meta_description": "Description in Google",
-    "starts_hidden": "A new product starts hidden. Show it on the website from the product list."
+    "starts_hidden": "A new product starts hidden. Show it on the website from the product list.",
+    "price_at_once": "A new MRP takes effect at once.",
+    "starts_shown": "A new product shows on the website at once."
   },
   "variant": {
     "title": "Colours and sizes",
@@ -277,7 +280,9 @@
     "ask_approve": "Approve the purchase from {{vendor}}?",
     "ask_cancel": "Cancel the purchase from {{vendor}}? This cannot be taken back.",
     "done_approve": "The purchase is approved",
-    "done_cancel": "The purchase is cancelled"
+    "done_cancel": "The purchase is cancelled",
+    "send_auto": "Save the purchase",
+    "saved_auto": "The purchase is saved and approved"
   },
   "receive": {
     "title": "Receive goods",
@@ -286,7 +291,9 @@
     "wrong": "Enter whole numbers, together no more than what is still to come.",
     "last": "The missing {{count}} will not come, close the purchase",
     "save": "Receive {{count}} pieces",
-    "saved": "The delivery is saved"
+    "saved": "The delivery is saved",
+    "hint_auto": "Count what came. It goes to the shelf and into the stock at once.",
+    "shelved": "{{count}} pieces are in stock, on shelf {{bin}}"
   },
   "label": {
     "title": "Labels",
@@ -378,7 +385,8 @@
     "done_back": "{{uid}} is back on its shelf",
     "taken": "{{productName}} × {{quantity}}, from {{shelves}}",
     "taken_loose": "{{productName}} × {{quantity}}",
-    "back_one": "Put one back"
+    "back_one": "Put one back",
+    "done_send_auto": "{{count}} pieces are now in the stock of {{store}}"
   },
   "piece": {
     "title": "Scan",
@@ -779,5 +787,48 @@
     "saved": "Saved. New products start with this.",
     "saved_all": "Saved. Pieces in stock that need a new label: {{count}}.",
     "need_new": "The old labels can no longer be scanned. Print new ones for the {{count}} in stock: Inventory, Stock."
+  },
+  "approval": {
+    "title": "Approvals",
+    "about": "Turn on what should happen by itself. Who did what and when is kept either way.",
+    "small": "Small team: all automatic",
+    "large": "Large company: all with approval",
+    "products": "New products",
+    "products_auto": "A new product shows on the website at once.",
+    "products_asks": "A new product stays hidden until someone shows it.",
+    "prices": "Price changes",
+    "prices_auto": "A new price takes effect at once.",
+    "prices_asks": "A new price waits for an approval.",
+    "purchases": "Purchase orders",
+    "purchases_auto": "A purchase order counts as approved once it is saved.",
+    "purchases_asks": "A purchase order waits for an approval.",
+    "deliveries": "Goods received (GRN)",
+    "deliveries_auto": "Good pieces go to the chosen shelf and into the stock at once.",
+    "deliveries_asks": "The pieces get labels and are put on a shelf by hand.",
+    "transfers": "Stock transfers",
+    "transfers_auto": "Once sent, the pieces are in the stock of the other store.",
+    "transfers_asks": "The other store has to receive the pieces.",
+    "orders": "Order verification",
+    "orders_auto": "Orders count as verified at once, also those from the website.",
+    "orders_asks": "Someone calls the customer and verifies the order.",
+    "returns": "Courier returns",
+    "returns_auto": "Good pieces that come back go into the stock at once. Damaged ones never do.",
+    "returns_asks": "Good pieces that come back are put on a shelf by hand.",
+    "saved": "The approvals are saved",
+    "shelves": "Shelf for automatic goods",
+    "shelves_about": "Goods that arrive by themselves go to this shelf of the store.",
+    "no_shelf": "{{store}} has no shelf yet. Add one first.",
+    "shelf_saved": "{{store}}: goods now go to {{bin}}"
+  },
+  "staff": {
+    "about": "Choose the stores each person may work in. They change the store at the top of the page. New staff are still added in the old panel.",
+    "search": "Search by name or role",
+    "stores": "Stores",
+    "all_stores": "May work in every store",
+    "now": "Works now in: {{store}}",
+    "closed": "Login closed",
+    "none_found": "No one found",
+    "one_store": "Choose at least one store",
+    "saved": "The stores of {{name}} are saved"
   }
 }
