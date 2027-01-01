@@ -1,0 +1,133 @@
+export interface StockLine {
+  productId: number;
+  productCode: string;
+  productName: string;
+  sku: string;
+  imageUrl: string | null;
+  mrp: number;
+  stock: number;
+}
+
+export interface StockPlace {
+  storeId: number;
+  storeName: string;
+  stock: number;
+  bins: { binId: number; binName: string; stock: number }[];
+}
+
+export interface BinLine {
+  id: number;
+  binName: string;
+  storeId: number;
+  storeName: string;
+  capacity: number;
+  currentStock: number;
+  isActive: boolean;
+}
+
+/** What can be changed of a shelf. The numbers say where it stands. */
+export interface BinFields {
+  binName: string;
+  capacity: number;
+  floor: number;
+  room: number;
+  column: number;
+  rack: number;
+  shelf: number;
+  bin: number;
+}
+
+export interface Store {
+  storeId: number;
+  storeName: string;
+}
+
+export enum PurchaseStatus {
+  Waiting = 1,
+  Cancelled = 2,
+  Approved = 5,
+  Received = 6,
+  PartlyReceived = 7,
+}
+
+export interface PurchaseLine {
+  poCode: string;
+  orderDate: string;
+  statusId: PurchaseStatus;
+  vendorName: string;
+  storeName: string;
+  orderedQty: number;
+  receivedQty: number;
+  amount: number;
+}
+
+export interface PurchaseProgress extends PurchaseLine {
+  storeId: number;
+  expectedDate: string;
+  poType: string;
+  note: string | null;
+  createdBy: string | null;
+  approvedBy: string | null;
+  items: PurchaseItem[];
+}
+
+export interface PurchaseItem {
+  productCode: string;
+  productName: string;
+  sku: string;
+  price: number;
+  ordered: number;
+  good: number;
+  damaged: number;
+  labelled: number;
+  putAway: number;
+}
+
+export interface Choice {
+  id: number;
+  name: string;
+}
+
+export interface NewPurchase {
+  createPODTO: {
+    poType: string;
+    receiveDate: string;
+    vendorId: number;
+    poRcvStoreId: number;
+    description: string;
+  };
+  poProductDTOs: { productCode: string; quantity: number; liftingPrice: number }[];
+}
+
+export interface Delivery {
+  items: { productCode: string; good: number; damaged: number }[];
+  nothingMoreComes: boolean;
+}
+
+/** One print run of labels: pieces of one product. */
+export interface LabelSet {
+  productCode: string;
+  sku: string;
+  mrp: number;
+  expDate: string | null;
+  vendor: string;
+  addressOne: string;
+  addressTwo: string | null;
+  uid: { uidCode: string }[];
+}
+
+export interface VendorFields {
+  name: string;
+  initial: string;
+  owner: string;
+  managerName: string;
+  phoneNumber: string;
+  bankAccountDetails: string;
+  importer: string;
+  addressOne: string;
+  addressTwo: string | null;
+}
+
+export interface Vendor extends VendorFields {
+  vendorId: number;
+}

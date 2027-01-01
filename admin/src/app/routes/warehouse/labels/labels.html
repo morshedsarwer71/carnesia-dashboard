@@ -1,0 +1,52 @@
+<header>
+  <a matButton [routerLink]="['/warehouse/purchases', code()]">
+    <mat-icon svgIcon="arrow_back" />
+    {{ 'label.back' | translate }}
+  </a>
+  @if (labels().length) {
+    <mat-checkbox [checked]="withImporter()" (change)="withImporter.set($event.checked)">
+      {{ 'label.with_importer' | translate }}
+    </mat-checkbox>
+    <button matButton="filled" type="button" (click)="print()">
+      <mat-icon svgIcon="print" />
+      {{ 'label.print' | translate: { count: labels().length } }}
+    </button>
+  }
+</header>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (data.isLoading()) {
+  <p class="muted note" role="status">{{ 'loading' | translate }}</p>
+} @else if (labels().length === 0) {
+  <p class="muted note">{{ 'label.none' | translate }}</p>
+} @else {
+  <p class="muted note">{{ 'label.paper' | translate }}</p>
+  <div class="roll">
+    @for (label of labels(); track label.number) {
+      <article>
+        <p>
+          <strong>{{ label.sku }}</strong>
+        </p>
+        <p>
+          MRP ৳{{ label.mrp }}
+          @if (label.expDate) {
+            <span>EXP {{ label.expDate }}</span>
+          }
+        </p>
+        <svg [attr.viewBox]="'0 0 ' + label.width + ' 1'" preserveAspectRatio="none">
+          <path [attr.d]="label.path" />
+        </svg>
+        <p class="number">{{ label.number }}</p>
+        @if (withImporter()) {
+          <p class="small">
+            {{ label.vendor }}, {{ label.addressOne }}
+            @if (label.addressTwo) {
+              , {{ label.addressTwo }}
+            }
+          </p>
+        }
+      </article>
+    }
+  </div>
+}

@@ -1,0 +1,74 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'vendor.search' | translate"
+      [placeholder]="'vendor.search' | translate"
+      (input)="text.set(box.value)"
+    />
+  </mat-form-field>
+  <span class="fill"></span>
+  @if (canAdd) {
+    <button matButton="filled" type="button" (click)="edit(null)">
+      <mat-icon svgIcon="add" />
+      {{ 'vendor.add' | translate }}
+    </button>
+  }
+</div>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="vendors.reload()" />
+} @else if (!vendors.hasValue()) {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+} @else if (found().length === 0) {
+  <div class="empty">
+    <mat-icon svgIcon="people" />
+    <p>{{ (text() ? 'vendor.none_found' : 'vendor.none_yet') | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'vendor.name' | translate }}</th>
+          <th class="wide-only">{{ 'vendor.manager' | translate }}</th>
+          <th>{{ 'vendor.phone' | translate }}</th>
+          @if (canEdit) {
+            <th>
+              <span class="cdk-visually-hidden">{{ 'product.actions' | translate }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (vendor of found(); track vendor.vendorId) {
+          <tr>
+            <td>
+              {{ vendor.name }}
+              <span class="hidden-mark">{{ vendor.initial }}</span>
+            </td>
+            <td class="wide-only muted">{{ vendor.managerName }}</td>
+            <td>
+              <a [href]="'tel:' + vendor.phoneNumber">{{ vendor.phoneNumber }}</a>
+            </td>
+            @if (canEdit) {
+              <td class="actions">
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'vendor.edit_one' | translate: { name: vendor.name }"
+                  (click)="edit(vendor)"
+                >
+                  <mat-icon svgIcon="edit" />
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

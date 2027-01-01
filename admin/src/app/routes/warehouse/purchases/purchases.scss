@@ -1,0 +1,140 @@
+// The form of a purchase and the steps of one share their rows of product and numbers.
+
+form {
+  display: grid;
+  gap: 16px;
+  max-width: 1000px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 4px 16px;
+}
+
+.whole {
+  grid-column: 1 / -1;
+}
+
+.found {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+
+  li {
+    padding: 2px 12px;
+
+    + li {
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+}
+
+small {
+  display: block;
+  font-size: 13.5px;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: end;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+
+  .what {
+    flex: 1 1 220px;
+    align-self: center;
+  }
+
+  label {
+    display: grid;
+    gap: 4px;
+    width: 116px;
+    font-size: 13.5px;
+    color: var(--mut);
+  }
+
+  label.day {
+    width: 150px;
+  }
+}
+
+.line input,
+.scan input {
+  width: 100%;
+  height: var(--control);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: min(var(--radius), 8px);
+
+  &.wrong {
+    border: 2px solid var(--c3);
+  }
+}
+
+.wrong-text {
+  margin: 0;
+  color: var(--c3);
+}
+
+.total {
+  margin: 0;
+  text-align: end;
+
+  strong {
+    font-size: 1.2em;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (width < 720px) {
+  .line {
+    .what {
+      flex-basis: 100%;
+    }
+
+    label {
+      flex: 1;
+      width: 0;
+    }
+
+    label.day {
+      flex: 1.4;
+      width: 0;
+    }
+  }
+}

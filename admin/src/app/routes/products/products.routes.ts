@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { askBeforeLeaving } from './product-form/ask-before-leaving';
+import { askBeforeLeaving } from '@shared/ask-before-leaving';
 
 export const routes: Routes = [
   {
