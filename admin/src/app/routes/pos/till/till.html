@@ -57,7 +57,7 @@
               type="number"
               inputmode="numeric"
               min="1"
-              [max]="line.first.available"
+              [max]="line.first.available - inCombos(line.first.code)"
               [disabled]="busy()"
               [attr.aria-label]="'scan.amount' | translate"
               [value]="line.quantity"
@@ -88,10 +88,54 @@
             </button>
           </span>
         </div>
-      } @empty {
-        <p class="muted">{{ 'pos.empty' | translate }}</p>
       }
-      @if (lines().length) {
+      @for (combo of packed().combos; track combo.code) {
+        <div class="item">
+          <span class="what">
+            {{ combo.name }}
+            <small class="muted">
+              {{ combo.quantity }} × {{ combo.price | taka }}
+              @for (part of combo.pieces; track part.code) {
+                <br />
+                {{ part.name }} × {{ part.quantity }}
+              }
+            </small>
+            @if (lostOf(combo.pieces); as piece) {
+              <small class="wrong">{{ piece.code }}: {{ lost()[piece.code] }}</small>
+            }
+          </span>
+          <span class="end">
+            <strong>{{ combo.price * combo.quantity | taka }}</strong>
+            <button
+              matIconButton
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'pos.combo_off' | translate: { name: combo.name }"
+              (click)="addCombo(combo.code, -1)"
+            >
+              <mat-icon svgIcon="close" />
+            </button>
+          </span>
+        </div>
+      }
+      @for (offer of savings(); track offer.combo.code) {
+        <div class="item offer">
+          <span class="what">
+            {{ offer.combo.name }}
+            <small>{{ 'pos.combo_saves' | translate: { amount: (offer.saved | taka) } }}</small>
+          </span>
+          <button
+            matButton="outlined"
+            type="button"
+            [disabled]="busy()"
+            [attr.aria-label]="'pos.combo_on' | translate: { name: offer.combo.name }"
+            (click)="addCombo(offer.combo.code, 1)"
+          >
+            {{ 'pos.combo_add' | translate }}
+          </button>
+        </div>
+      }
+      @if (draft().goods.length) {
         <div class="buttons">
           <button matButton type="button" [disabled]="busy()" (click)="hold()">
             {{ 'pos.hold' | translate }}
@@ -100,10 +144,12 @@
             {{ 'pos.clear' | translate }}
           </button>
         </div>
+      } @else {
+        <p class="muted">{{ 'pos.empty' | translate }}</p>
       }
     </section>
 
-    @if (lines().length) {
+    @if (draft().goods.length) {
       <section class="card">
         <div class="fields">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">

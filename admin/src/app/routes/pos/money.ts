@@ -1,4 +1,4 @@
-import { CASH, CartGoods, Off, Payment } from './pos.models';
+import { CASH, CartGoods, ComboOnSale, Off, Payment } from './pos.models';
 
 export const round = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
 
@@ -35,7 +35,7 @@ export const percentOf = (off: number, price: number) =>
   price > 0 ? round((off / price) * 100) : 0;
 
 /** The goods with their lower prices, and the price before where there is one. */
-export const reduced = (goods: CartGoods[], off: Record<string, Off>) =>
+export const reduced = <T extends Priced>(goods: T[], off: Record<string, Off>) =>
   goods.map(x => {
     const price = round(x.price - offOf(off[x.productCode], x.price));
     return { ...x, price, before: price === x.price ? null : x.price };
@@ -45,12 +45,56 @@ export const reduced = (goods: CartGoods[], off: Record<string, Off>) =>
  * The part of a bill that the seller gives away, in percent, which counts against the limit: the
  * discount of one product or all of them together, whichever is more.
  */
-export function givenPercent(goods: CartGoods[], items: Record<string, Off>, bill: Off | null) {
+export function givenPercent(goods: Priced[], items: Record<string, Off>, bill: Off | null) {
   const before = sumsOf(goods, 0, 0, 0).subtotal;
   const after = sumsOf(reduced(goods, items), 0, 0, 0).subtotal;
   const onOne = goods.map(x => percentOf(offOf(items[x.productCode], x.price), x.price));
   return Math.max(0, ...onOne, percentOf(before - after + offOf(bill, after), before));
 }
+
+const countOf = (goods: CartGoods[], productCode: string) =>
+  goods.reduce((sum, x) => sum + (x.productCode === productCode ? x.quantity : 0), 0);
+
+/** How many of a combo these goods make. */
+const fitsOf = (goods: CartGoods[], combo: ComboOnSale) =>
+  Math.min(...combo.parts.map(x => Math.floor(countOf(goods, x.productCode) / x.quantity)));
+
+/**
+ * Takes the pieces of the chosen combos out of the goods. What is left is sold at its own price. A
+ * combo falls away when its pieces are taken off the bill.
+ */
+export function pack(goods: CartGoods[], offers: ComboOnSale[], chosen: Record<string, number>) {
+  let left = goods;
+  const combos = [];
+  for (const combo of offers) {
+    const quantity = Math.min(chosen[combo.code] ?? 0, fitsOf(left, combo));
+    if (quantity <= 0) continue;
+    const needs = new Map(combo.parts.map(x => [x.productCode, x.quantity * quantity]));
+    const pieces: CartGoods[] = [];
+    left = left.flatMap(x => {
+      const taken = Math.min(x.quantity, needs.get(x.productCode) ?? 0);
+      if (!taken) return [x];
+      needs.set(x.productCode, needs.get(x.productCode)! - taken);
+      pieces.push({ ...x, quantity: taken });
+      return taken < x.quantity ? [{ ...x, quantity: x.quantity - taken }] : [];
+    });
+    // Its own code as the product, so that no discount of a product reaches it
+    combos.push({ ...combo, productCode: `combo ${combo.code}`, quantity, pieces });
+  }
+  return { left, combos };
+}
+
+/** The combos that these goods make and that cost less than buying them singly, the best first. */
+export const savings = (goods: CartGoods[], offers: ComboOnSale[]) =>
+  offers
+    .filter(x => fitsOf(goods, x) > 0)
+    .map(combo => {
+      const priceOf = (code: string) => goods.find(x => x.productCode === code)!.price;
+      const single = combo.parts.reduce((sum, x) => sum + x.quantity * priceOf(x.productCode), 0);
+      return { combo, saved: round(single - combo.price) };
+    })
+    .filter(x => x.saved > 0)
+    .sort((a, b) => b.saved - a.saved);
 
 /** Worked out as the API does it, which refuses a bill when its own total differs. */
 export function sumsOf(pieces: Priced[], discount: number, credit: number, vatPercent: number) {

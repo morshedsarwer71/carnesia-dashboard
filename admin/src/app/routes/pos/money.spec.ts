@@ -1,4 +1,4 @@
-import { givenPercent, linesOf, reduced, settle, spread, sumsOf } from './money';
+import { givenPercent, linesOf, pack, reduced, savings, settle, spread, sumsOf } from './money';
 import { CartGoods } from './pos.models';
 
 const shirt = { productCode: '1', price: 90 };
@@ -40,6 +40,29 @@ describe('money at the till', () => {
     // and 25 of the 250 that are left
     expect(givenPercent(goods, off, { value: 10, isPercent: true })).toBe(16.67);
     expect(givenPercent([], off, null)).toBe(0);
+  });
+
+  it('packs combos out of the goods', () => {
+    const goods = [
+      { ...shirt, productCode: 'a', code: 'a1', quantity: 1 },
+      { ...shirt, productCode: 'a', code: 'a2', quantity: 1 },
+      { ...shirt, productCode: 'b', code: 'b', quantity: 5 },
+    ] as CartGoods[];
+    const parts = [
+      { productCode: 'a', quantity: 1 },
+      { productCode: 'b', quantity: 2 },
+    ];
+    const offer = { code: 'c', name: 'Set', price: 200, parts };
+    expect(savings(goods, [offer])).toEqual([{ combo: offer, saved: 70 }]);
+    expect(savings(goods.slice(2), [offer])).toEqual([]);
+    const one = pack(goods, [offer], { c: 1 });
+    expect(one.left.map(x => [x.code, x.quantity])).toEqual([
+      ['a2', 1],
+      ['b', 3],
+    ]);
+    // Three do not fit
+    expect(pack(goods, [offer], { c: 3 }).combos[0].quantity).toBe(2);
+    expect(sumsOf([...one.left, ...one.combos], 0, 0, 0).subtotal).toBe(200 + 4 * 90);
   });
 
   it('takes coupon and credit off before the VAT', () => {

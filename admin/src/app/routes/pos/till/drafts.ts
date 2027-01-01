@@ -9,6 +9,8 @@ export interface Draft {
   phone: string;
   name: string;
   coupon: string;
+  /** How many of each combo, by its code. */
+  combos: Record<string, number>;
   /** What the seller takes off each piece, by product code. */
   itemOff: Record<string, Off>;
   billOff: Off | null;
@@ -20,6 +22,7 @@ export const EMPTY: Draft = {
   phone: '',
   name: '',
   coupon: '',
+  combos: {},
   itemOff: {},
   billOff: null,
   approval: null,

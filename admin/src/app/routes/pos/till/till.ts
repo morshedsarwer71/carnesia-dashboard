@@ -15,7 +15,7 @@ import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { ScanBox, ScanProblem } from '@shared/scan-box';
 import { TakaPipe } from '@shared/taka.pipe';
 import { firstValueFrom } from 'rxjs';
-import { givenPercent, linesOf, offOf, reduced, settle, sumsOf } from '../money';
+import { givenPercent, linesOf, offOf, pack, reduced, savings, settle, sumsOf } from '../money';
 import { PosApi } from '../pos.api';
 import { Approval, CASH, CartGoods, Off, Payment } from '../pos.models';
 import { ApprovalDialog } from './approval-dialog';
@@ -55,9 +55,25 @@ export class Till {
   protected readonly place = resource({ loader: () => this.api.place() });
   protected readonly problem = computed(() => this.textOf(this.place.error()));
   protected readonly draft = this.drafts.now;
+
+  // Combos are found among the scanned goods. Without the list the till still sells.
+  private readonly offers = resource({ loader: () => this.api.combos(), defaultValue: [] });
+  private readonly combosOnSale = computed(() =>
+    this.offers.hasValue() ? this.offers.value() : []
+  );
+  protected readonly packed = computed(() =>
+    pack(this.draft().goods, this.combosOnSale(), this.draft().combos)
+  );
+  protected readonly savings = computed(() =>
+    savings(this.packed().left, this.combosOnSale()).slice(0, 3)
+  );
+  private readonly priced = computed(() => [...this.packed().left, ...this.packed().combos]);
+
   /** With the discounts of single products. */
-  private readonly goods = computed(() => reduced(this.draft().goods, this.draft().itemOff));
-  protected readonly lines = computed(() => linesOf(this.goods()));
+  private readonly goods = computed(() => reduced(this.priced(), this.draft().itemOff));
+  protected readonly lines = computed(() =>
+    linesOf(reduced(this.packed().left, this.draft().itemOff))
+  );
 
   // The customer
   protected readonly phoneWrong = computed(
@@ -93,8 +109,8 @@ export class Till {
     this.place.hasValue() ? this.place.value().rules : null
   );
   private readonly given = computed(() => {
-    const { goods, itemOff, billOff } = this.draft();
-    return givenPercent(goods, itemOff, billOff);
+    const { itemOff, billOff } = this.draft();
+    return givenPercent(this.priced(), itemOff, billOff);
   });
   protected readonly tooHigh = computed(
     () => this.given() > (this.rules()?.discountCeiling ?? 0) + 0.05
@@ -209,14 +225,33 @@ export class Till {
     if (approval) this.drafts.change({ approval });
   }
 
+  protected addCombo(code: string, count: 1 | -1) {
+    const used = this.packed().combos.find(x => x.code === code)?.quantity ?? 0;
+    this.drafts.change({ combos: { ...this.draft().combos, [code]: used + count } });
+  }
+
+  /** How many with this label the combos of the bill take. */
+  protected inCombos = (code: string) =>
+    this.packed()
+      .combos.flatMap(x => x.pieces)
+      .reduce((sum, x) => sum + (x.code === code ? x.quantity : 0), 0);
+
   protected remove(goods: CartGoods) {
-    this.drafts.change({ goods: this.draft().goods.filter(x => x.code !== goods.code) });
+    const quantity = this.inCombos(goods.code);
+    const change = (x: CartGoods) => (x.code === goods.code ? { ...x, quantity } : x);
+    this.drafts.change({
+      goods: this.draft()
+        .goods.map(change)
+        .filter(x => x.quantity),
+    });
   }
 
   protected setQuantity(goods: CartGoods, box: HTMLInputElement) {
     const wanted = Math.trunc(box.valueAsNumber) || 1;
-    const quantity = Math.min(Math.max(1, wanted), goods.available);
-    box.value = `${quantity}`;
+    const inCombos = this.inCombos(goods.code);
+    const single = Math.min(Math.max(1, wanted), goods.available - inCombos);
+    const quantity = single + inCombos;
+    box.value = `${single}`;
     const change = (x: CartGoods) => (x.code === goods.code ? { ...x, quantity } : x);
     this.drafts.change({ goods: this.draft().goods.map(change) });
     this.lost.update(x => ({ ...x, [goods.code]: '' }));
@@ -243,7 +278,8 @@ export class Till {
     if (!this.ready()) return;
     this.busy.set(true);
     const { goods, phone, name, coupon, itemOff, billOff, approval } = this.draft();
-    const sold = new Set(goods.map(x => x.productCode));
+    const { left, combos } = this.packed();
+    const sold = new Set(left.map(x => x.productCode));
     const { total, creditUsed } = this.sums();
     const change = this.settled().change;
     try {
@@ -251,6 +287,7 @@ export class Till {
         customerPhone: phone || null,
         customerName: name.trim() || null,
         goods: goods.map(({ code, quantity }) => ({ code, quantity })),
+        combos: combos.map(({ code, quantity }) => ({ code, quantity })),
         coupon: coupon || null,
         itemDiscounts: Object.entries(itemOff)
           .filter(([productCode]) => sold.has(productCode))
@@ -268,6 +305,7 @@ export class Till {
       // The interceptor has shown the reason, such as a new price or a piece sold at another till.
       // An approval may have run out, so it is asked again.
       this.drafts.change({ approval: null });
+      this.offers.reload();
       await this.readAgain();
     }
     this.busy.set(false);

@@ -74,6 +74,9 @@
               <span class="muted sku">
                 {{ item.label }}{{ line.pieces.length > 1 ? ' × ' + line.pieces.length : '' }}
               </span>
+              @if (item.isCombo) {
+                <span class="pill">{{ 'bill.combo' | translate }} {{ item.comboSet }}</span>
+              }
               @if (item.isReturned) {
                 <span class="pill" style="--k: var(--c3)">
                   {{ 'bill.status_16' | translate }}
@@ -144,10 +147,13 @@
             <div class="piece">
               <mat-checkbox
                 [checked]="back().has(piece.uid)"
-                (change)="tick(piece.uid, $event.checked)"
+                (change)="tick(piece, $event.checked)"
               >
                 {{ piece.name }}
                 <span class="muted sku">{{ piece.label }}</span>
+                @if (piece.comboSet) {
+                  <span class="pill">{{ 'bill.combo' | translate }} {{ piece.comboSet }}</span>
+                }
               </mat-checkbox>
               <span>{{ piece.refundValue | taka }}</span>
             </div>
