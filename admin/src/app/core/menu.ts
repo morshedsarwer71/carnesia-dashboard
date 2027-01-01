@@ -53,6 +53,12 @@ const MENU: MenuItem[] = [
     onPhoneBar: true,
   },
   {
+    route: '/marketing',
+    name: 'marketing',
+    icon: 'campaign',
+    permissions: ['vouchers.manage', 'combos.manage', 'campaigns.manage'],
+  },
+  {
     route: '/customers',
     name: 'customers',
     icon: 'people',

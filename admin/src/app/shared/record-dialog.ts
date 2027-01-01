@@ -1,5 +1,11 @@
 import { Component, Service, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -14,6 +20,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { PictureInput } from './picture-input';
+import { Column, ProductLine, ProductLines, linesFit } from './product-lines';
 
 export interface Field<T> {
   key: keyof T & string;
@@ -21,12 +28,25 @@ export interface Field<T> {
   label: string;
   hint?: string;
   /** `text` when left out. A picture is sent in base64, or as null when it stays as it is. */
-  kind?: 'text' | 'long' | 'number' | 'switch' | 'choice' | 'choices' | 'day' | 'time' | 'picture';
+  kind?:
+    | 'text'
+    | 'long'
+    | 'number'
+    | 'switch'
+    | 'choice'
+    | 'choices'
+    | 'day'
+    | 'time'
+    | 'moment'
+    | 'picture'
+    | 'products';
   required?: boolean;
   min?: number;
   max?: number;
   maxLength?: number;
   choices?: { value: unknown; name?: string; label?: string }[];
+  /** For products: what is asked for each. The value is a list of `ProductLine`. */
+  columns?: Column[];
   /** For a picture: where the one of now is. */
   path?: string | null;
   /** Hidden unless this is true for what the form holds. */
@@ -57,6 +77,7 @@ export interface RecordForm<T> {
     MatSlideToggleModule,
     TranslatePipe,
     PictureInput,
+    ProductLines,
   ],
   template: `
     <h2 mat-dialog-title>{{ record.title | translate: record.params }}</h2>
@@ -80,6 +101,24 @@ export interface RecordForm<T> {
                 @if (form.controls[field.key].touched && form.controls[field.key].invalid) {
                   <p class="wide wrong" role="alert">{{ 'form.required' | translate }}</p>
                 }
+              }
+              @case ('products') {
+                <div class="wide">
+                  <h3>{{ field.label | translate }}</h3>
+                  <app-product-lines
+                    [lines]="linesOf(field.key)"
+                    [columns]="field.columns ?? []"
+                    (changed)="form.controls[field.key].setValue($event)"
+                  />
+                  @if (form.controls[field.key].touched && form.controls[field.key].invalid) {
+                    <p class="wrong" role="alert">
+                      {{
+                        (linesOf(field.key).length ? 'form.incomplete' : 'form.no_product')
+                          | translate
+                      }}
+                    </p>
+                  }
+                </div>
               }
               @default {
                 <mat-form-field appearance="outline" [class.wide]="field.kind === 'long'">
@@ -109,6 +148,9 @@ export interface RecordForm<T> {
                     }
                     @case ('time') {
                       <input matInput type="time" [formControlName]="field.key" />
+                    }
+                    @case ('moment') {
+                      <input matInput type="datetime-local" [formControlName]="field.key" />
                     }
                     @case ('choice') {
                       <mat-select canSelectNullableOptions [formControlName]="field.key">
@@ -181,6 +223,11 @@ export interface RecordForm<T> {
       margin-bottom: 8px;
     }
 
+    h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
     .wrong {
       color: var(--c3);
     }
@@ -199,6 +246,8 @@ class RecordDialog {
       ])
     )
   );
+
+  protected linesOf = (key: string) => this.form.controls[key].value as ProductLine[];
 
   protected async save() {
     const values: Record<string, unknown> = { ...this.record.value, ...this.form.getRawValue() };
@@ -223,6 +272,12 @@ class RecordDialog {
 
 function rulesOf(field: Field<Record<string, unknown>>) {
   return [
+    ...(field.kind === 'products'
+      ? [
+          (control: AbstractControl<ProductLine[]>) =>
+            linesFit(control.value, field.columns ?? []) ? null : { lines: true },
+        ]
+      : []),
     ...(field.required && !(field.kind === 'picture' && field.path) ? [Validators.required] : []),
     ...(field.required && (!field.kind || field.kind === 'text' || field.kind === 'long')
       ? [Validators.pattern(/\S/)]
