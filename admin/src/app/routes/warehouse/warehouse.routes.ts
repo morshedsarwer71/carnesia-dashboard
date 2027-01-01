@@ -20,6 +20,38 @@ export const routes: Routes = [
     loadComponent: () => import('./purchases/purchase').then(m => m.Purchase),
   },
   {
+    path: 'transfers/new',
+    title: 'transfer.add',
+    canActivate: [needs('transfers.create')],
+    canDeactivate: [askBeforeLeaving],
+    loadComponent: () => import('./transfers/transfer-form').then(m => m.TransferForm),
+  },
+  {
+    path: 'transfers/:code/products',
+    title: 'transfer.change',
+    canActivate: [needs('transfers.edit')],
+    canDeactivate: [askBeforeLeaving],
+    loadComponent: () => import('./transfers/transfer-form').then(m => m.TransferForm),
+  },
+  {
+    path: 'transfers/:code',
+    title: 'transfer.one',
+    canActivate: [needs('transfers.view')],
+    loadComponent: () => import('./transfers/transfer').then(m => m.Transfer),
+  },
+  {
+    path: 'counts/:code',
+    title: 'count.one',
+    canActivate: [needs('cycle-counts.scan')],
+    loadComponent: () => import('./counts/count').then(m => m.Count),
+  },
+  {
+    path: 'counts/:code/:binId',
+    title: 'count.shelf',
+    canActivate: [needs('cycle-counts.scan')],
+    loadComponent: () => import('./counts/count-bin').then(m => m.CountBin),
+  },
+  {
     path: '',
     loadComponent: () => import('./warehouse').then(m => m.Warehouse),
     children: [
@@ -48,6 +80,24 @@ export const routes: Routes = [
         title: 'purchase.title',
         canActivate: [needs('purchase-orders.view')],
         loadComponent: () => import('./purchases/purchase-list').then(m => m.PurchaseList),
+      },
+      {
+        path: 'transfers',
+        title: 'transfer.title',
+        canActivate: [needs('transfers.view')],
+        loadComponent: () => import('./transfers/transfer-list').then(m => m.TransferList),
+      },
+      {
+        path: 'pieces',
+        title: 'piece.title',
+        canActivate: [needs('stock.scan')],
+        loadComponent: () => import('./pieces/piece-desk').then(m => m.PieceDesk),
+      },
+      {
+        path: 'counts',
+        title: 'count.title',
+        canActivate: [needs('cycle-counts.scan')],
+        loadComponent: () => import('./counts/count-list').then(m => m.CountList),
       },
       {
         path: 'vendors',

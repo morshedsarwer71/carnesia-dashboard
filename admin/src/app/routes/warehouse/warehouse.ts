@@ -11,7 +11,13 @@ import { TABS } from './tabs';
   template: `
     <nav class="tabs" [attr.aria-label]="'menu.warehouse' | translate">
       @for (tab of tabs; track tab.path) {
-        <a [routerLink]="tab.path" routerLinkActive="on" ariaCurrentWhenActive="page">
+        <a
+          #link
+          [routerLink]="tab.path"
+          routerLinkActive="on"
+          ariaCurrentWhenActive="page"
+          (isActiveChange)="$event && link.scrollIntoView({ block: 'nearest', inline: 'center' })"
+        >
           {{ tab.name | translate }}
         </a>
       }

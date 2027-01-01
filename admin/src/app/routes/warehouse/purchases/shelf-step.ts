@@ -5,15 +5,14 @@ import {
   input,
   linkedSignal,
   output,
-  resource,
   signal,
+  viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
+import { BinSelect } from '../bin-select';
 import { WarehouseApi } from '../warehouse.api';
 import { PurchaseProgress } from '../warehouse.models';
 import { StepLine, amountOf, isWrong, linesFor } from './quantities';
@@ -21,28 +20,13 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
 /** Says on which shelf the labelled pieces were put. From then on they count as stock. */
 @Component({
   selector: 'app-shelf-step',
-  imports: [MatButtonModule, MatFormFieldModule, MatSelectModule, TranslatePipe],
+  imports: [MatButtonModule, TranslatePipe, BinSelect],
   template: `
     <h2>{{ 'shelf.title' | translate }}</h2>
     @if (!ownStore()) {
       <p class="muted">{{ 'shelf.other_store' | translate: { store: order().storeName } }}</p>
     } @else {
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>{{ 'shelf.choose' | translate }}</mat-label>
-        <mat-select [value]="binId()" (valueChange)="binId.set($event)">
-          @if (bins.hasValue()) {
-            @for (bin of bins.value(); track bin.id) {
-              <mat-option [value]="bin.id">
-                {{ bin.binName }}
-                ({{ 'shelf.room' | translate: { count: bin.capacity - bin.currentStock } }})
-              </mat-option>
-            }
-          }
-        </mat-select>
-      </mat-form-field>
-      @if (bins.hasValue() && bins.value().length === 0) {
-        <p class="wrong-text">{{ 'shelf.none' | translate }}</p>
-      }
+      <app-bin-select [storeId]="order().storeId" />
       @for (line of lines(); track line.code) {
         <div class="line">
           <div class="what">
@@ -81,7 +65,7 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
       </div>
     }
   `,
-  styleUrl: './purchases.scss',
+  styleUrl: '../lines.scss',
 })
 export class ShelfStep {
   private readonly api = inject(WarehouseApi);
@@ -95,14 +79,8 @@ export class ShelfStep {
   protected readonly ownStore = computed(
     () => !!this.user()?.storeName && this.user()?.storeName === this.order().storeName
   );
-  protected readonly bins = resource({
-    params: () => (this.ownStore() ? this.order().storeId : undefined),
-    loader: ({ params }) => this.api.freeBins(params),
-  });
-  protected readonly binId = signal<number | null>(null);
-  protected readonly bin = computed(() =>
-    this.bins.hasValue() ? this.bins.value().find(x => x.id === this.binId()) : undefined
-  );
+  private readonly select = viewChild(BinSelect);
+  protected readonly bin = computed(() => this.select()?.bin());
   protected readonly room = computed(() => {
     const bin = this.bin();
     return bin ? bin.capacity - bin.currentStock : 0;
@@ -133,7 +111,7 @@ export class ShelfStep {
       // The interceptor has shown and logged the error. The products before it are on the shelf.
     }
     this.saving.set(false);
-    this.bins.reload();
+    this.select()?.reload();
     this.changed.emit();
   }
 }

@@ -54,46 +54,7 @@
 
     <section class="card">
       <h2>{{ 'purchase.products' | translate }}</h2>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-icon matPrefix svgIcon="search" />
-        <mat-label>{{ 'purchase.find' | translate }}</mat-label>
-        <input
-          #box
-          matInput
-          type="search"
-          [placeholder]="'product.search' | translate"
-          (input)="search(box.value)"
-          (keydown.enter)="$event.preventDefault()"
-        />
-      </mat-form-field>
-      @if (word()) {
-        @if (found.hasValue()) {
-          <ul class="found">
-            @for (product of found.value(); track product.productId) {
-              <li>
-                <button
-                  type="button"
-                  [disabled]="has(product)"
-                  (click)="add(product); box.value = ''"
-                >
-                  <mat-icon svgIcon="add" />
-                  <span>
-                    {{ product.productName }}
-                    <small class="muted">
-                      {{ product.sku }} ·
-                      {{ 'variant.stock' | translate: { count: product.stock } }}
-                    </small>
-                  </span>
-                </button>
-              </li>
-            } @empty {
-              <li class="muted">{{ 'product.none_found' | translate }}</li>
-            }
-          </ul>
-        } @else if (found.isLoading()) {
-          <p class="muted" role="status">{{ 'loading' | translate }}</p>
-        }
-      }
+      <app-product-picker [taken]="taken()" (chosen)="add($event)" />
 
       @for (line of lines(); track line.productCode) {
         <div class="line">

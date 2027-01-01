@@ -1,0 +1,61 @@
+<div class="toolbar">
+  <span class="fill"></span>
+  @if (canAdd) {
+    <button matButton="filled" type="button" (click)="add()">
+      <mat-icon svgIcon="add" />
+      {{ 'count.add' | translate }}
+    </button>
+  }
+</div>
+
+@if (list.problem()) {
+  <app-load-problem [text]="list.problem()" (again)="list.reload()" />
+} @else if (list.empty()) {
+  <div class="empty">
+    <mat-icon svgIcon="inventory_2" />
+    <p>{{ 'count.none_yet' | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'stock.store' | translate }}</th>
+          <th class="wide-only number">{{ 'count.bins' | translate }}</th>
+          <th class="wide-only number">{{ 'count.expected' | translate }}</th>
+          <th class="number">{{ 'count.missing' | translate }}</th>
+          <th>{{ 'purchase.status' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of list.rows(); track row.code) {
+          <tr>
+            <td>
+              <a class="code" [routerLink]="['/warehouse/counts', row.code]">
+                <strong>{{ row.storeName }}</strong>
+                <br />
+                <span class="muted">{{ row.createdAt | date: 'dd/MM/yyyy' }} · {{ row.code }}</span>
+              </a>
+            </td>
+            <td class="wide-only number">{{ row.binsCounted }}</td>
+            <td class="wide-only number">{{ row.expected }}</td>
+            <td class="number">{{ row.missing }}</td>
+            <td>
+              <span class="pill" [style.--k]="row.statusId === Open ? 'var(--c2)' : 'var(--c4)'">
+                {{ (row.statusId === Open ? 'count.open' : 'count.closed') | translate }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="list.total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="size()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="list.turn($event)"
+  />
+}

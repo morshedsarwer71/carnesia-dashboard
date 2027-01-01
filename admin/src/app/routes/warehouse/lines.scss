@@ -1,4 +1,4 @@
-// The form of a purchase and the steps of one share their rows of product and numbers.
+// Forms and steps with a row for each product and its numbers.
 
 form {
   display: grid;
@@ -14,42 +14,6 @@ form {
 
 .whole {
   grid-column: 1 / -1;
-}
-
-.found {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-
-  li {
-    padding: 2px 12px;
-
-    + li {
-      border-top: 1px solid var(--line);
-    }
-  }
-
-  button {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    width: 100%;
-    min-height: 48px;
-    padding: 0;
-    font: inherit;
-    color: inherit;
-    text-align: start;
-    cursor: pointer;
-    background: none;
-    border: 0;
-
-    &:disabled {
-      cursor: default;
-      opacity: 0.5;
-    }
-  }
 }
 
 small {
@@ -83,8 +47,7 @@ small {
   }
 }
 
-.line input,
-.scan input {
+.line input {
   width: 100%;
   height: var(--control);
   padding: 0 10px;

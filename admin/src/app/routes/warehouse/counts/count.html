@@ -1,0 +1,140 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="reload()" />
+} @else if (data.hasValue()) {
+  @let count = data.value();
+  <div class="top">
+    <a matButton routerLink="/warehouse/counts">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'count.all' | translate }}
+    </a>
+  </div>
+
+  <section class="card">
+    <div class="head">
+      <h2>{{ count.storeName }}</h2>
+      <span class="pill" [style.--k]="count.statusId === Open ? 'var(--c2)' : 'var(--c4)'">
+        {{ (count.statusId === Open ? 'count.open' : 'count.closed') | translate }}
+      </span>
+    </div>
+    <dl>
+      <div>
+        <dt>{{ 'purchase.code' | translate }}</dt>
+        <dd>{{ count.code }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'count.started' | translate }}</dt>
+        <dd>{{ count.createdAt | date: 'dd/MM/yyyy' }}, {{ count.createdBy }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'count.bins' | translate }}</dt>
+        <dd>{{ count.binsCounted }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'count.expected' | translate }}</dt>
+        <dd>{{ count.expected }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'count.missing' | translate }}</dt>
+        <dd>{{ count.missing }}</dd>
+      </div>
+    </dl>
+    @if (canClose && count.statusId === Open) {
+      <div class="buttons">
+        <button matButton="outlined" type="button" [disabled]="busy()" (click)="close()">
+          {{ 'count.close' | translate }}
+        </button>
+      </div>
+    }
+  </section>
+
+  <div class="toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+      <mat-icon matPrefix svgIcon="search" />
+      <input
+        #box
+        matInput
+        type="search"
+        [attr.aria-label]="'bin.search' | translate"
+        [placeholder]="'bin.search' | translate"
+        [value]="text()"
+        (input)="list.search(box.value)"
+      />
+    </mat-form-field>
+  </div>
+  @if (list.empty()) {
+    <p class="muted">{{ (text() ? 'bin.none_found' : 'count.no_bins') | translate }}</p>
+  } @else {
+    <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{{ 'count.shelf' | translate }}</th>
+            <th class="number">{{ 'count.expected' | translate }}</th>
+            <th class="number">{{ 'count.found' | translate }}</th>
+            <th>{{ 'purchase.status' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (bin of list.rows(); track bin.binId) {
+            <tr>
+              <td>
+                <a class="bin" [routerLink]="['/warehouse/counts', count.code, bin.binId]">
+                  <strong>{{ bin.binName }}</strong>
+                </a>
+              </td>
+              <td class="number">{{ bin.expected }}</td>
+              <td class="number">{{ bin.found }}</td>
+              <td>
+                @if (bin.isDone) {
+                  <span
+                    class="pill"
+                    [style.--k]="bin.found < bin.expected ? 'var(--c3)' : 'var(--c4)'"
+                  >
+                    @if (bin.found < bin.expected) {
+                      {{ 'count.short' | translate: { count: bin.expected - bin.found } }}
+                    } @else {
+                      {{ 'count.all_there' | translate }}
+                    }
+                  </span>
+                } @else if (bin.found) {
+                  <span class="pill" [style.--k]="'var(--c2)'">
+                    {{ 'count.going' | translate }}
+                  </span>
+                } @else {
+                  <span class="muted">{{ 'count.not_yet' | translate }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <mat-paginator
+      [length]="list.total()"
+      [pageIndex]="page() - 1"
+      [pageSize]="size()"
+      [pageSizeOptions]="[25, 50, 100]"
+      (page)="list.turn($event)"
+    />
+  }
+
+  @if (count.pieces.length) {
+    <section class="card">
+      <h2>{{ 'count.still_missing' | translate }}</h2>
+      <p class="muted">{{ 'count.turns_up' | translate }}</p>
+      <div>
+        @for (piece of count.pieces; track piece.uid) {
+          <div class="piece">
+            <span>
+              {{ piece.productName }}
+              <span class="muted sku">{{ piece.uid }} · {{ piece.binName }}</span>
+            </span>
+            <span>{{ piece.mrp | taka }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

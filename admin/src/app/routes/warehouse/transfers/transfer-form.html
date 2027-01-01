@@ -1,0 +1,100 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (data.hasValue()) {
+  @let stores = data.value().stores;
+  <form (submit)="$event.preventDefault(); save()">
+    <section class="card">
+      <h2>{{ 'transfer.about' | translate }}</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'transfer.from' | translate }}</mat-label>
+          <mat-select [disabled]="!!code()" [value]="from()" (valueChange)="from.set($event)">
+            @for (store of stores; track store.storeId) {
+              <mat-option [value]="store.storeId" [disabled]="store.storeId === to()">
+                {{ store.storeName }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'transfer.to' | translate }}</mat-label>
+          <mat-select [disabled]="!!code()" [value]="to()" (valueChange)="to.set($event)">
+            @for (store of stores; track store.storeId) {
+              <mat-option [value]="store.storeId" [disabled]="store.storeId === from()">
+                {{ store.storeName }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (!code()) {
+          <mat-form-field appearance="outline" class="whole">
+            <mat-label>{{ 'purchase.note' | translate }}</mat-label>
+            <input
+              #note
+              matInput
+              maxlength="500"
+              [value]="reason()"
+              (input)="reason.set(note.value)"
+            />
+          </mat-form-field>
+        }
+      </div>
+      @if (tried() && (!from() || !to())) {
+        <p class="wrong-text">{{ 'transfer.choose_stores' | translate }}</p>
+      } @else if (stores.length < 2) {
+        <p class="muted">{{ 'transfer.one_store' | translate }}</p>
+      }
+    </section>
+
+    @if (from(); as from) {
+      <section class="card">
+        <h2>{{ 'purchase.products' | translate }}</h2>
+        <app-product-picker inStock [storeId]="from" [taken]="taken()" (chosen)="add($event)" />
+        @for (line of lines(); track line.productCode) {
+          <div class="line">
+            <div class="what">
+              {{ line.name }}
+              <small class="muted">
+                {{ line.sku }}
+                @if (line.stock !== null) {
+                  · {{ 'variant.stock' | translate: { count: line.stock } }}
+                }
+              </small>
+            </div>
+            <label>
+              {{ 'purchase.quantity' | translate }}
+              <input
+                #quantity
+                type="number"
+                inputmode="numeric"
+                min="1"
+                [class.wrong]="(tried() || line.quantity !== null) && wrong(line)"
+                [value]="line.quantity"
+                (input)="change(line.productCode, amountOf(quantity.value))"
+              />
+            </label>
+            <button
+              matIconButton
+              type="button"
+              [attr.aria-label]="'purchase.leave_out' | translate: { name: line.name }"
+              (click)="remove(line.productCode)"
+            >
+              <mat-icon svgIcon="close" />
+            </button>
+          </div>
+        } @empty {
+          <p [class]="tried() ? 'wrong-text' : 'muted'">{{ 'purchase.choose' | translate }}</p>
+        }
+      </section>
+    }
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        {{ (saving() ? 'form.saving' : code() ? 'form.save' : 'transfer.save') | translate }}
+      </button>
+      <a matButton [routerLink]="back()">{{ 'cancel' | translate }}</a>
+    </div>
+  </form>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

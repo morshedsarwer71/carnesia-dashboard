@@ -1,0 +1,87 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'scan.code' | translate"
+      [placeholder]="'scan.code' | translate"
+      [value]="text()"
+      (input)="list.search(box.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-select
+      canSelectNullableOptions
+      [attr.aria-label]="'purchase.status' | translate"
+      [value]="status()"
+      (valueChange)="list.filter({ status: $event })"
+    >
+      <mat-option [value]="null">{{ 'purchase.any_status' | translate }}</mat-option>
+      @for (option of statuses; track option) {
+        <mat-option [value]="option">{{ 'transfer.status_' + option | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <span class="fill"></span>
+
+  @if (canAdd) {
+    <a matButton="filled" routerLink="/warehouse/transfers/new">
+      <mat-icon svgIcon="add" />
+      {{ 'transfer.add' | translate }}
+    </a>
+  }
+</div>
+
+@if (list.problem()) {
+  <app-load-problem [text]="list.problem()" (again)="list.reload()" />
+} @else if (list.empty()) {
+  <div class="empty">
+    <mat-icon svgIcon="inventory_2" />
+    <p>{{ (text() || status() ? 'transfer.none_found' : 'transfer.none_yet') | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'transfer.one' | translate }}</th>
+          <th class="wide-only">{{ 'transfer.date' | translate }}</th>
+          <th class="wide-only number">{{ 'purchase.quantity' | translate }}</th>
+          <th class="wide-only number">{{ 'transfer.picked' | translate }}</th>
+          <th class="number">{{ 'transfer.received' | translate }}</th>
+          <th>{{ 'purchase.status' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of list.rows(); track row.code) {
+          <tr>
+            <td>
+              <a class="code" [routerLink]="['/warehouse/transfers', row.code]">
+                <strong>{{ row.fromStore }} → {{ row.toStore }}</strong>
+                <br />
+                <span class="muted">{{ row.code }}</span>
+              </a>
+            </td>
+            <td class="wide-only muted">{{ row.createdAt | date: 'dd/MM/yyyy' }}</td>
+            <td class="wide-only number">{{ row.quantity }}</td>
+            <td class="wide-only number">{{ row.picked }}</td>
+            <td class="number">{{ row.received }} / {{ row.picked || row.quantity }}</td>
+            <td><app-transfer-status [status]="row.statusId" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="list.total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="size()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="list.turn($event)"
+  />
+}
