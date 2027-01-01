@@ -1,0 +1,40 @@
+<h2>{{ 'variant.title' | translate }}</h2>
+@if (variants().length > 1) {
+  <ul>
+    @for (x of variants(); track x.productId) {
+      <li>
+        <a
+          [routerLink]="['/products', x.productId]"
+          [attr.aria-current]="x.productId === current() ? 'page' : null"
+        >
+          @if (x.colorCode) {
+            <span class="swatch" [style.background]="x.colorCode"></span>
+          }
+          <span class="label">
+            {{ label(x) }}
+            @if (!x.isPublish) {
+              <span class="hidden-mark">{{ 'product.hidden' | translate }}</span>
+            }
+          </span>
+          <span class="muted wide-only">{{ x.sku }}</span>
+          <span class="muted">{{ 'variant.stock' | translate: { count: x.stock } }}</span>
+          <span>{{ x.salesPrice | taka }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="muted">{{ 'variant.none' | translate }}</p>
+}
+<div class="buttons">
+  <a matButton="outlined" routerLink="/products/new" [queryParams]="{ like: current() }">
+    <mat-icon svgIcon="add" />
+    {{ 'variant.add' | translate }}
+  </a>
+  @if (canPublish && variants().length > 1 && hidden().length) {
+    <button matButton type="button" [disabled]="busy()" (click)="showAll()">
+      <mat-icon svgIcon="visibility" />
+      {{ 'variant.show_all' | translate }}
+    </button>
+  }
+</div>

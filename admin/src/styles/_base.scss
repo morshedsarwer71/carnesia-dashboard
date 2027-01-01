@@ -164,6 +164,27 @@ h2 {
   border-radius: min(var(--radius), 99px);
 }
 
+.hidden-mark {
+  display: inline-block;
+  padding: 0 7px;
+  margin-inline-start: 4px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mut);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+
+// The colour of a product.
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
 .empty {
   display: grid;
   gap: 12px;

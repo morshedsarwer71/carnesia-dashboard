@@ -6,6 +6,9 @@ export interface ProductListItem {
   sku: string;
   productCode: string;
   productType: string;
+  colorName: string | null;
+  colorCode: string | null;
+  size: string | null;
   brand: string;
   imageUrl: string | null;
   mrp: number;
@@ -93,4 +96,15 @@ export interface ProductParent {
   productType: string;
   /** HTML in base64. */
   description: string;
+}
+
+/** What `POST products/with-variants` takes for each colour and size. */
+export interface NewVariant {
+  sku: string;
+  colorName: string | null;
+  colorCode: string | null;
+  size: string | null;
+  mrp: number;
+  /** Places in the list of pictures, the main one first. */
+  images: number[];
 }
