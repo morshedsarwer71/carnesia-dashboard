@@ -1,0 +1,127 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'piece.search' | translate"
+      [placeholder]="'piece.search' | translate"
+      [value]="text()"
+      (input)="list.search(box.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-select
+      canSelectNullableOptions
+      [attr.aria-label]="'purchase.status' | translate"
+      [value]="status()"
+      (valueChange)="list.filter({ status: $event })"
+    >
+      <mat-option [value]="null">{{ 'purchase.any_status' | translate }}</mat-option>
+      @for (option of statuses; track option) {
+        <mat-option [value]="option">{{ nameOf(option) | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (stores.value().length > 1) {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-select
+        canSelectNullableOptions
+        [attr.aria-label]="'stock.store' | translate"
+        [value]="storeId()"
+        (valueChange)="list.filter({ storeId: $event })"
+      >
+        <mat-option [value]="null">{{ 'stock.all_stores' | translate }}</mat-option>
+        @for (store of stores.value(); track store.storeId) {
+          <mat-option [value]="store.storeId">{{ store.storeName }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <span class="fill"></span>
+  <button
+    matButton="outlined"
+    type="button"
+    [disabled]="busy() || !list.total()"
+    (click)="download()"
+  >
+    <mat-icon svgIcon="download" />
+    {{ 'report.download' | translate }}
+  </button>
+</div>
+
+@if (list.problem()) {
+  <app-load-problem [text]="list.problem()" (again)="list.reload()" />
+} @else if (list.empty()) {
+  <div class="empty">
+    <mat-icon svgIcon="inventory_2" />
+    <p>
+      {{
+        (text() || status() !== null || storeId() ? 'piece.none_found' : 'piece.none_yet')
+          | translate
+      }}
+    </p>
+  </div>
+} @else {
+  <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>UID</th>
+          <th>{{ 'purchase.status' | translate }}</th>
+          <th class="wide-only">{{ 'purchase.one' | translate }}</th>
+          <th class="desktop-only">{{ 'label.expiry' | translate }}</th>
+          <th class="desktop-only">{{ 'piece.changed' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (piece of list.rows(); track piece.id) {
+          <tr>
+            <td>
+              <a
+                class="code"
+                [routerLink]="[]"
+                [queryParams]="{ uid: piece.uid }"
+                queryParamsHandling="merge"
+              >
+                <strong>{{ piece.uid }}</strong>
+                <small class="muted">{{ piece.productName }} · {{ piece.sku }}</small>
+              </a>
+            </td>
+            <td>
+              {{ nameOf(piece.statusId) | translate }}
+              <small class="muted">
+                {{ piece.binName }}
+                {{ piece.binName ? '·' : '' }}
+                {{ piece.storeName }}
+              </small>
+              @if (piece.orderCode) {
+                <small class="muted">{{ piece.orderCode }}</small>
+              }
+            </td>
+            <td class="wide-only muted">{{ piece.poCode }}</td>
+            <td class="desktop-only muted">
+              {{ (piece.expiryDate | date: 'dd/MM/yyyy') ?? '–' }}
+            </td>
+            <td class="desktop-only muted">
+              {{ piece.changedAt ?? piece.madeAt | date: 'dd/MM/yyyy' }}
+              <small>{{ piece.changedBy }}</small>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="list.total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="size()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="list.turn($event)"
+  />
+}

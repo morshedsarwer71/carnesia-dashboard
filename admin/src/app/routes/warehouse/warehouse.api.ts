@@ -17,6 +17,7 @@ import {
   NewPurchase,
   NewTransfer,
   Piece,
+  PieceLine,
   PurchaseLine,
   PurchaseProgress,
   Scan,
@@ -27,6 +28,7 @@ import {
   TransferItemFields,
   TransferLine,
   TransferProgress,
+  TransferSuggestion,
   Vendor,
   VendorFields,
   VendorReturnDetails,
@@ -102,6 +104,26 @@ export class WarehouseApi {
   putAway = (code: string, binId: number, productCode: string, quantity: number) =>
     this.send('post', `purchase-orders/${code}/put-away`, { binId, productCode, quantity });
 
+  pieces = (query: Signal<Query>) => this.list<PieceLine>('pieces/list', query);
+  /** Every row of that list, for a file, up to a number that a browser can still handle. */
+  allPieces = async (query: Query, most = 20_000) => {
+    const rows: PieceLine[] = [];
+    for (let page = 1; rows.length < most; page++) {
+      const next = await this.get<PieceLine[]>('pieces/list', { ...query, page, pageSize: 200 });
+      rows.push(...next);
+      if (next.length < 200) break;
+    }
+    return rows;
+  };
+
+  /** Products by their SKU, such as from a spreadsheet, with the stock of one store or of all. */
+  bySku = (skus: string[], storeId: number | null = null) =>
+    firstValueFrom(
+      this.http.post<StockLine[]>(`${API}/stock/by-sku`, skus, { params: given({ storeId }) })
+    );
+
+  suggestions = (fromStoreId: number, toStoreId: number, days: number) =>
+    this.get<TransferSuggestion[]>('transfers/suggestions', { fromStoreId, toStoreId, days });
   transfers = (query: Signal<Query>) => this.list<TransferLine>('transfers/list', query);
   transfer = (code: string) => this.get<TransferProgress>(`transfers/${code}/progress`);
   /** Gives the code of the new transfer. */

@@ -53,6 +53,23 @@ export interface StockReport {
   count: number;
 }
 
+/** One product of a purchase. */
+export interface PurchaseRow {
+  creationDate: string;
+  poCode: string;
+  vendorName: string;
+  recvWarehouse: string;
+  productCode: string;
+  productName: string;
+  sku: string;
+  liftingPrice: number;
+  poQty: number;
+  recvPoQty: number;
+  notArrived: number;
+  uidGenerated: number;
+  inScanComplete: number;
+}
+
 export type Query = Record<string, string | number | boolean>;
 const given = (query: Query) => Object.fromEntries(Object.entries(query).filter(x => x[1] !== ''));
 

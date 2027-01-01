@@ -83,7 +83,7 @@ const DAYS = [7, 30, 90, 180];
             </div>
           }
         </dl>
-        <div class="toolbar">
+        <div class="toolbar above-table">
           <span class="muted">{{ 'report.stock_about' | translate }}</span>
           <span class="fill"></span>
           <button

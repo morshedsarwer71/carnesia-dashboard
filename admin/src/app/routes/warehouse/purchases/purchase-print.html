@@ -1,0 +1,82 @@
+<header>
+  <a matButton [routerLink]="['/warehouse/purchases', code()]">
+    <mat-icon svgIcon="arrow_back" />
+    {{ 'label.back' | translate }}
+  </a>
+  @if (data.hasValue()) {
+    <button matButton="filled" type="button" (click)="print()">
+      <mat-icon svgIcon="print" />
+      {{ 'purchase.print' | translate }}
+    </button>
+  }
+</header>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (data.hasValue()) {
+  @let order = data.value().order;
+  @let bars = data.value().bars;
+  <article>
+    <div class="sides">
+      <app-shop-head [shop]="data.value().shop" />
+      <div class="end">
+        <svg [attr.viewBox]="'0 0 ' + bars.width + ' 1'" preserveAspectRatio="none">
+          <path [attr.d]="bars.path" />
+        </svg>
+        <p>{{ 'purchase.one' | translate }}</p>
+        <p>
+          <strong>{{ order.poCode }}</strong>
+        </p>
+        <p>{{ order.orderDate | date: 'dd/MM/yyyy' }}</p>
+      </div>
+    </div>
+
+    <div>
+      <p>
+        {{ 'vendor.one' | translate }}:
+        <strong>{{ order.vendorName }}</strong>
+      </p>
+      <p>{{ 'purchase.to_store' | translate }}: {{ order.storeName }}</p>
+      <p>
+        {{ 'purchase.expected' | translate }}: {{ order.expectedDate | date: 'dd/MM/yyyy' }} ·
+        {{ 'purchase.type_' + order.poType | translate }}
+      </p>
+      @if (order.note) {
+        <p>{{ order.note }}</p>
+      }
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'product.product' | translate }}</th>
+          <th class="number">{{ 'purchase.price' | translate }}</th>
+          <th class="number">{{ 'purchase.quantity' | translate }}</th>
+          <th class="number">{{ 'purchase.total' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of order.items; track item.productCode) {
+          <tr>
+            <td>
+              {{ item.productName }}
+              <small>{{ item.sku }}</small>
+            </td>
+            <td class="number">{{ item.price | taka }}</td>
+            <td class="number">{{ item.ordered }}</td>
+            <td class="number">{{ item.price * item.ordered | taka }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr class="due">
+          <td colspan="2">{{ 'purchase.total' | translate }}</td>
+          <td>{{ order.orderedQty }}</td>
+          <td>{{ order.amount | taka }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </article>
+} @else {
+  <p class="muted note" role="status">{{ 'loading' | translate }}</p>
+}

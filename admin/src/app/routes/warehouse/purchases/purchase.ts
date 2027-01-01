@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
@@ -13,12 +13,13 @@ import { firstValueFrom } from 'rxjs';
 import { WarehouseApi } from '../warehouse.api';
 import { PurchaseStatus } from '../warehouse.models';
 import { PurchaseStatusPill } from './purchase-status';
+import { PurchaseSteps } from './purchase-steps';
 import { LabelStep } from './label-step';
 import { ReceiveStep } from './receive-step';
 import { ShelfStep } from './shelf-step';
 import { sumOf } from './quantities';
 
-/** One purchase from the approval to the shelf. Shows each step while something waits for it. */
+/** One purchase from the approval to the shelf. The forms of a step are there while something waits for it. */
 @Component({
   selector: 'app-purchase',
   imports: [
@@ -30,6 +31,7 @@ import { sumOf } from './quantities';
     LabelStep,
     LoadProblem,
     PurchaseStatusPill,
+    PurchaseSteps,
     ReceiveStep,
     ShelfStep,
     TakaPipe,
@@ -70,11 +72,18 @@ export class Purchase {
       approve: approver && is(Waiting),
       cancel: approver && is(Waiting, Approved),
       receive: this.auth.can('purchase-orders.receive') && is(Approved, PartlyReceived),
-      label: this.auth.can('labels.manage') && labels,
-      shelve: this.auth.can('stock.scan') && shelf,
-      print: order.items.some(x => x.labelled > 0),
+      labels: this.auth.can('labels.manage') && labels,
+      shelf: this.auth.can('stock.scan') && shelf,
     };
   });
+
+  private readonly page = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected show(step: string) {
+    this.page
+      .querySelector(`#step-${step}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  protected readonly cancelled = PurchaseStatus.Cancelled;
 
   protected reload = () => this.data.reload();
 

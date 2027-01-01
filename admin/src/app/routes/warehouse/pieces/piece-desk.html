@@ -2,6 +2,17 @@
   <app-scan-box [work]="look" [counts]="false" />
 </section>
 
+@if (piece() || goods()) {
+  <div>
+    <button matButton type="button" (click)="close()">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'piece.all' | translate }}
+    </button>
+  </div>
+} @else {
+  <app-piece-table />
+}
+
 @if (goods(); as goods) {
   <app-goods-desk class="card" [goods]="goods" (moved)="look(goods.code)" />
 }
@@ -15,6 +26,10 @@
       <div>
         <h2>{{ piece.productName }}</h2>
         <span class="muted">{{ piece.sku }} · {{ piece.mrp | taka }}</span>
+        <span class="sku">
+          UID
+          <strong>{{ piece.uid }}</strong>
+        </span>
       </div>
     </div>
     <dl>
@@ -45,7 +60,13 @@
       </div>
       <div>
         <dt>{{ 'purchase.one' | translate }}</dt>
-        <dd>{{ piece.poCode }}</dd>
+        <dd>
+          @if (maySeePurchase) {
+            <a [routerLink]="['/warehouse/purchases', piece.poCode]">{{ piece.poCode }}</a>
+          } @else {
+            {{ piece.poCode }}
+          }
+        </dd>
       </div>
     </dl>
     @if (how(); as how) {

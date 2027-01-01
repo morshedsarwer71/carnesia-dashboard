@@ -13,6 +13,7 @@ import { Approvals } from '@shared/approvals';
 import { HasChanges } from '@shared/ask-before-leaving';
 import { LoadProblem } from '@shared/load-problem';
 import { ProductPicker } from '@shared/product-picker';
+import { FoundLine, SheetLines } from '@shared/sheet-lines';
 import { TakaPipe } from '@shared/taka.pipe';
 import { WarehouseApi } from '../warehouse.api';
 import { StockLine } from '../warehouse.models';
@@ -40,6 +41,7 @@ interface Line {
     TranslatePipe,
     LoadProblem,
     ProductPicker,
+    SheetLines,
     TakaPipe,
   ],
   templateUrl: './purchase-form.html',
@@ -97,6 +99,16 @@ export class PurchaseForm implements HasChanges {
       ...all,
       { productCode, name: productName, sku, quantity: null, price: null },
     ]);
+  }
+
+  protected readonly findAll = (skus: string[]) => this.api.bySku(skus);
+
+  /** What is on the page already takes the numbers of the file. */
+  protected addAll(found: FoundLine<StockLine>[]) {
+    for (const { product, quantity, price } of found) {
+      if (!this.taken().includes(product.productCode)) this.add(product);
+      this.change(product.productCode, { quantity, price });
+    }
   }
 
   protected change(productCode: string, change: Partial<Line>) {

@@ -56,3 +56,44 @@ export const linesFor = (items: PurchaseItem[], step: Step): StepLine[] =>
 
 export const isWrong = (x: StepLine) =>
   !isWhole(x.amount) || !isWhole(x.damaged) || x.amount + x.damaged > x.left;
+
+export interface PurchaseStep {
+  name: 'approve' | 'receive' | 'labels' | 'shelf' | 'track';
+  state: 'done' | 'now' | 'later';
+  done: number;
+  /** Nothing to count yet: 0. */
+  of: number;
+}
+
+/** Every step of a purchase, those that wait for an earlier one too. */
+export function stepsOf(
+  items: PurchaseItem[],
+  unapproved: boolean,
+  complete: boolean
+): PurchaseStep[] {
+  const all = (of: (x: PurchaseItem) => number) => items.reduce((sum, x) => sum + of(x), 0);
+  const good = all(x => x.good);
+  const labelled = all(x => x.labelled);
+  const shelved = all(x => x.putAway);
+  const step = (name: PurchaseStep['name'], done: number, of: number): PurchaseStep => ({
+    name,
+    done,
+    of,
+    state: of === 0 ? 'later' : done < of ? 'now' : 'done',
+  });
+  const arrived = good + all(x => x.damaged);
+  // What will never come does not keep the step open.
+  const receive = step('receive', arrived, complete ? arrived : all(x => x.ordered));
+  return [
+    { name: 'approve', state: unapproved ? 'now' : 'done', done: 0, of: 0 },
+    unapproved ? { ...receive, state: 'later', of: 0 } : receive,
+    step('labels', labelled, good),
+    step('shelf', shelved, labelled),
+    {
+      name: 'track',
+      state: items.some(x => x.scanBy === ScanBy.Piece && x.labelled > 0) ? 'done' : 'later',
+      done: 0,
+      of: 0,
+    },
+  ];
+}
