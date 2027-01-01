@@ -46,6 +46,11 @@ p {
   strong {
     white-space: nowrap;
   }
+
+  input {
+    flex: none;
+    width: 68px;
+  }
 }
 
 small {
@@ -96,15 +101,19 @@ mat-button-toggle-group {
 
   input {
     width: 100%;
-    height: var(--control);
-    padding: 0 10px;
-    font: inherit;
-    font-size: 16px;
-    color: var(--ink);
-    background: var(--pan);
-    border: 1px solid var(--line);
-    border-radius: min(var(--radius), 8px);
   }
+}
+
+.item input,
+.parts input {
+  height: var(--control);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: min(var(--radius), 8px);
 }
 
 .wrong {

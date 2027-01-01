@@ -123,11 +123,15 @@
       <h2>{{ 'count.still_missing' | translate }}</h2>
       <p class="muted">{{ 'count.turns_up' | translate }}</p>
       <div>
-        @for (piece of count.pieces; track piece.uid) {
+        @for (group of count.pieces; track group.key) {
+          @let piece = group.first;
           <div class="piece">
             <span>
               {{ piece.productName }}
-              <span class="muted sku">{{ piece.uid }} · {{ piece.binName }}</span>
+              <span class="muted sku">
+                {{ piece.label }}{{ group.pieces.length > 1 ? ' × ' + group.pieces.length : '' }} ·
+                {{ piece.binName }}
+              </span>
             </span>
             <span>{{ piece.mrp | taka }}</span>
           </div>

@@ -11,6 +11,7 @@ const item = (change: Partial<PurchaseItem>): PurchaseItem => ({
   damaged: 0,
   labelled: 0,
   putAway: 0,
+  scanBy: 0,
   ...change,
 });
 

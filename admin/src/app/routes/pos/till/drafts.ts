@@ -1,17 +1,17 @@
 import { Service, computed, effect, inject, signal } from '@angular/core';
 import { AuthService } from '@core/auth.service';
 import { readJson, writeJson } from '@core/storage';
-import { PieceOnSale } from '../pos.models';
+import { CartGoods } from '../pos.models';
 
 /** A bill that is not paid yet. */
 export interface Draft {
-  pieces: PieceOnSale[];
+  goods: CartGoods[];
   phone: string;
   name: string;
   coupon: string;
 }
 
-export const EMPTY: Draft = { pieces: [], phone: '', name: '', coupon: '' };
+export const EMPTY: Draft = { goods: [], phone: '', name: '', coupon: '' };
 
 interface Kept {
   now: Draft;
@@ -51,7 +51,7 @@ export class Drafts {
   resume(index: number) {
     this.kept.update(({ now, held }) => {
       const others = held.filter((_, i) => i !== index);
-      return { now: held[index], held: now.pieces.length ? [...others, now] : others };
+      return { now: held[index], held: now.goods.length ? [...others, now] : others };
     });
   }
 }

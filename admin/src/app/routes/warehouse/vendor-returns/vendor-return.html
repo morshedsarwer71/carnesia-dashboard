@@ -94,11 +94,14 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of data.items; track item.uid) {
+          @for (line of lines(); track line.key) {
+            @let item = line.first;
             <tr>
               <td>
                 {{ item.productName }}
-                <span class="muted sku">{{ item.uid }}</span>
+                <span class="muted sku">
+                  {{ item.label }}{{ line.pieces.length > 1 ? ' × ' + line.pieces.length : '' }}
+                </span>
                 @if (item.isDamaged) {
                   <span class="pill" style="--k: var(--c3)">
                     {{ 'vendor_return.damaged' | translate }}
@@ -106,11 +109,14 @@
                 }
               </td>
               <td class="wide-only muted">{{ item.poCode }}</td>
-              <td class="number">৳{{ item.price | number: '1.0-2' }}</td>
+              <td class="number">৳{{ item.price * line.pieces.length | number: '1.0-2' }}</td>
               @if (works()) {
                 <td class="number">
-                  <button matButton type="button" [disabled]="busy()" (click)="takeOut(item.uid)">
-                    {{ 'vendor_return.back' | translate }}
+                  <button matButton type="button" [disabled]="busy()" (click)="takeOut(item)">
+                    {{
+                      (line.pieces.length > 1 ? 'vendor_return.back_one' : 'vendor_return.back')
+                        | translate
+                    }}
                   </button>
                 </td>
               }

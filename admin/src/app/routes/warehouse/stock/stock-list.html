@@ -104,6 +104,14 @@
                   } @empty {
                     <p class="muted">{{ 'stock.nowhere' | translate }}</p>
                   }
+                  <p class="muted">
+                    {{ 'labels.title' | translate }}: {{ 'labels.kind_' + line.scanBy | translate }}
+                    @if (mayLabel && places.value().length) {
+                      <a matButton [routerLink]="['/print/stock-labels', line.productCode]">
+                        {{ 'label.print_all' | translate }}
+                      </a>
+                    }
+                  </p>
                 } @else if (places.isLoading()) {
                   <p class="muted" role="status">{{ 'loading' | translate }}</p>
                 }

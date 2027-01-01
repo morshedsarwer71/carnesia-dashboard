@@ -10,7 +10,8 @@ import { TakaPipe } from '@shared/taka.pipe';
 import { BinSelect } from '../bin-select';
 import { ScanBox } from '@shared/scan-box';
 import { WarehouseApi } from '../warehouse.api';
-import { Piece } from '../warehouse.models';
+import { GoodsDesk } from './goods-desk';
+import { Goods, Piece } from '../warehouse.models';
 
 /** The steps in the life of a piece that have a name here. The API can add others. */
 const NAMED = [6, 11, 16, 17, 18, 19, 22, 23, 25, 27, 28, 31, 33];
@@ -24,6 +25,7 @@ const NAMED = [6, 11, 16, 17, 18, 19, 22, 23, 25, 27, 28, 31, 33];
     MatButtonModule,
     TranslatePipe,
     BinSelect,
+    GoodsDesk,
     PictureUrlPipe,
     ScanBox,
     TakaPipe,
@@ -37,6 +39,7 @@ export class PieceDesk {
   private readonly messages = inject(MessageService);
 
   protected readonly piece = signal<Piece | null>(null);
+  protected readonly goods = signal<Goods | null>(null);
   protected readonly saving = signal(false);
   private readonly select = viewChild(BinSelect);
   protected readonly bin = computed(() => this.select()?.bin());
@@ -53,21 +56,22 @@ export class PieceDesk {
     return `piece.status_${NAMED.includes(status) ? status : 'other'}`;
   }
 
-  protected readonly look = async (uid: string) => {
+  protected readonly look = async (code: string) => {
     this.piece.set(null);
-    const piece = await this.api.piece(uid);
+    const { piece, goods } = await this.api.look(code);
     this.piece.set(piece);
-    return piece.uid;
+    this.goods.set(goods);
+    return code;
   };
 
   protected async shelve() {
     const [piece, how, bin] = [this.piece()!, this.how()!, this.bin()!];
     this.saving.set(true);
     try {
-      await this.api.shelvePiece(piece.uid, how, bin.id);
+      await this.api.shelve(how, { code: piece.uid, quantity: 1, binId: bin.id });
       this.messages.done('piece.shelved', { bin: bin.binName });
       this.select()?.reload();
-      this.piece.set(await this.api.piece(piece.uid));
+      await this.look(piece.uid);
     } catch (err) {
       this.messages.error(err);
     }

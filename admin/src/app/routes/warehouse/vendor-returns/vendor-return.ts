@@ -7,6 +7,7 @@ import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Confirm } from '@shared/confirm';
+import { alike } from '@shared/labels';
 import { LoadProblem } from '@shared/load-problem';
 import { ScanBox } from '@shared/scan-box';
 import { firstValueFrom } from 'rxjs';
@@ -58,16 +59,23 @@ export class VendorReturn {
 
   protected reload = () => this.details.reload();
 
-  protected readonly add = async (uid: string) => {
-    const name = await this.api.returnPiece(this.code(), uid);
+  /** Pieces that differ in nothing stand on one line. */
+  protected readonly lines = computed(() =>
+    alike(this.data()?.items ?? [], x => `${x.poCode} ${x.price} ${x.isDamaged}`)
+  );
+
+  protected readonly add = async (code: string, quantity: number) => {
+    const taken = await this.api.returnScanned(this.code(), { code, quantity });
     this.reload();
-    return this.translate.instant('vendor_return.added', { uid, name }) as string;
+    return this.translate.instant(taken.shelves ? 'transfer.taken' : 'transfer.taken_loose', {
+      ...taken,
+    }) as string;
   };
 
-  protected takeOut(uid: string) {
+  protected takeOut({ uid, label }: { uid: string; label: string }) {
     return this.run(async () => {
       await this.api.keepPiece(this.code(), uid);
-      this.messages.done('vendor_return.taken_out', { uid });
+      this.messages.done('vendor_return.taken_out', { uid: label });
     });
   }
 

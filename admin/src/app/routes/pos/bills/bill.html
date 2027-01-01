@@ -66,18 +66,21 @@
         </tr>
       </thead>
       <tbody>
-        @for (item of bill.items; track item.uid) {
+        @for (line of lines(); track line.key) {
+          @let item = line.first;
           <tr>
             <td>
               {{ item.name }}
-              <span class="muted sku">{{ item.uid }}</span>
+              <span class="muted sku">
+                {{ item.label }}{{ line.pieces.length > 1 ? ' × ' + line.pieces.length : '' }}
+              </span>
               @if (item.isReturned) {
                 <span class="pill" style="--k: var(--c3)">
                   {{ 'bill.status_16' | translate }}
                 </span>
               }
             </td>
-            <td class="number">{{ item.price | taka }}</td>
+            <td class="number">{{ item.price * line.pieces.length | taka }}</td>
           </tr>
         }
       </tbody>
@@ -137,7 +140,7 @@
                 (change)="tick(piece.uid, $event.checked)"
               >
                 {{ piece.name }}
-                <span class="muted sku">{{ piece.uid }}</span>
+                <span class="muted sku">{{ piece.label }}</span>
               </mat-checkbox>
               <span>{{ piece.refundValue | taka }}</span>
             </div>

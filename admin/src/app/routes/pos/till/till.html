@@ -24,7 +24,7 @@
       <span class="muted">{{ 'pos.held' | translate }}</span>
       @for (bill of drafts.held(); track $index) {
         <button matButton="outlined" type="button" [disabled]="busy()" (click)="resume($index)">
-          {{ bill.name || bill.phone || ('pos.unnamed' | translate) }} ({{ bill.pieces.length }})
+          {{ bill.name || bill.phone || ('pos.unnamed' | translate) }} ({{ countOf(bill.goods) }})
         </button>
       }
     </div>
@@ -40,11 +40,24 @@
           }
           <span class="what">
             {{ line.first.name }}
-            <small class="muted">{{ line.pieces.length }} × {{ line.first.price | taka }}</small>
+            <small class="muted">{{ line.quantity }} × {{ line.first.price | taka }}</small>
             @if (lostOf(line.pieces); as piece) {
-              <small class="wrong">{{ piece.uid }}: {{ lost()[piece.uid] }}</small>
+              <small class="wrong">{{ piece.code }}: {{ lost()[piece.code] }}</small>
             }
           </span>
+          @if (line.first.scanBy) {
+            <input
+              #amount
+              type="number"
+              inputmode="numeric"
+              min="1"
+              [max]="line.first.available"
+              [disabled]="busy()"
+              [attr.aria-label]="'scan.amount' | translate"
+              [value]="line.quantity"
+              (change)="setQuantity(line.first, amount)"
+            />
+          }
           <strong>{{ line.total | taka }}</strong>
           <button
             matIconButton

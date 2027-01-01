@@ -21,6 +21,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HasChanges } from '@shared/ask-before-leaving';
+import { SCAN_BY, StockLabelsApi } from '@shared/labels';
 import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { shrinkPicture } from '@shared/shrink-picture';
 import { TakaPipe } from '@shared/taka.pipe';
@@ -77,6 +78,7 @@ interface NewPicture {
 })
 export class ProductForm implements HasChanges {
   private readonly api = inject(ProductsApi);
+  private readonly labels = inject(StockLabelsApi);
   private readonly router = inject(Router);
   private readonly messages = inject(MessageService);
   private readonly translate = inject(TranslateService);
@@ -88,19 +90,21 @@ export class ProductForm implements HasChanges {
   readonly like = input<string>();
 
   protected readonly countries = COUNTRIES;
+  protected readonly labelKinds = SCAN_BY;
   protected readonly units = ['mg', 'g', 'kg', 'ml', 'l'];
 
   protected readonly data = resource({
     params: () => ({ id: this.id() ?? this.like() }),
     loader: async ({ params: { id } }) => {
-      const [brands, tree, product] = await Promise.all([
+      const [brands, tree, product, scanBy] = await Promise.all([
         this.api.brands(),
         this.api.categories(),
         id ? this.api.get(Number(id)) : undefined,
+        id ? undefined : this.labels.ofNewProducts(),
       ]);
       if (product === null) throw new Error(this.translate.instant('product.not_found'));
       const variants = product ? await this.api.variants(product.productParentId) : [];
-      return { brands, categories: categoryOptions(tree), product, variants };
+      return { brands, categories: categoryOptions(tree), product, variants, scanBy };
     },
   });
   protected readonly problem = computed(() => {
@@ -146,6 +150,7 @@ export class ProductForm implements HasChanges {
     shelfLife: [EMPTY_FORM.shelfLife, [Validators.min(0), Validators.pattern(/^\d*$/)]],
     points: [EMPTY_FORM.points, [Validators.min(0), Validators.pattern(/^\d*$/)]],
     isNewArrival: [EMPTY_FORM.isNewArrival],
+    scanBy: [EMPTY_FORM.scanBy],
     description: [EMPTY_FORM.description],
     details: [EMPTY_FORM.details, detailsFit],
     metaTitle: [EMPTY_FORM.metaTitle],
@@ -154,6 +159,19 @@ export class ProductForm implements HasChanges {
     metaDescription: [EMPTY_FORM.metaDescription],
   });
   private readonly value = toSignal(this.form.valueChanges);
+  /** A new product starts with what the merchant chose, until somebody changes it here. */
+  private readonly startsWith = effect(() => {
+    const scanBy = this.found()?.scanBy;
+    const field = this.form.controls.scanBy;
+    if (scanBy !== undefined && !field.dirty) field.setValue(scanBy);
+  });
+  /** The stock whose labels can no longer be scanned once this is saved. */
+  protected readonly oldLabels = computed(() => {
+    this.value();
+    const product = this.product();
+    if (!product || this.form.controls.scanBy.value === product.scanBy) return 0;
+    return this.found()!.variants.find(x => x.productId === product.id)?.stock ?? 0;
+  });
   protected readonly price = computed(() => {
     this.value();
     return salesPrice(this.form.getRawValue());
@@ -314,7 +332,8 @@ export class ProductForm implements HasChanges {
       },
       form.categories.map(pickOf),
       this.picturesToSend(),
-      variants
+      variants,
+      form.scanBy
     );
     this.saved = true;
     this.messages.done('variant.added', { name: form.name, count: variants.length });
@@ -331,7 +350,8 @@ export class ProductForm implements HasChanges {
     await this.api.add(
       toFields(form, this.newParentId),
       form.categories.map(pickOf),
-      this.picturesToSend()
+      this.picturesToSend(),
+      form.scanBy
     );
   }
 
@@ -340,7 +360,8 @@ export class ProductForm implements HasChanges {
     await this.api.change(
       product.id,
       toFields(form, product.productParentId, product),
-      form.categories.map(pickOf)
+      form.categories.map(pickOf),
+      form.scanBy
     );
     await this.api.changeParent(
       product.productParentId,

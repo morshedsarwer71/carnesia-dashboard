@@ -7,7 +7,7 @@ import { WarehouseApi } from '../warehouse.api';
 import { PurchaseProgress } from '../warehouse.models';
 import { StepLine, amountOf, isWrong, linesFor } from './quantities';
 
-/** Gives each piece a label with a number of its own, then leads to the printer. */
+/** Makes the labels for the pieces that arrived, then leads to the printer. */
 @Component({
   selector: 'app-label-step',
   imports: [MatButtonModule, MatIconModule, TranslatePipe],
@@ -21,6 +21,7 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
           <small class="muted">
             {{ line.sku }} · {{ 'label.left' | translate: { count: line.left } }}
           </small>
+          <small class="muted">{{ 'labels.kind_' + line.scanBy | translate }}</small>
         </div>
         <label>
           {{ 'label.count' | translate }}
@@ -42,6 +43,17 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
             type="date"
             [value]="line.expiry"
             (input)="change(line.code, { expiry: expiry.value })"
+          />
+        </label>
+        <label>
+          {{ 'label.lot' | translate }}
+          <input
+            #lot
+            type="text"
+            maxlength="50"
+            autocomplete="off"
+            [value]="line.lot"
+            (input)="change(line.code, { lot: lot.value })"
           />
         </label>
       </div>
@@ -84,7 +96,12 @@ export class LabelStep {
     const code = this.order().poCode;
     const labels = this.lines()
       .filter(x => x.amount)
-      .map(x => ({ productCode: x.code, quantity: x.amount!, expiryDate: x.expiry || null }));
+      .map(x => ({
+        productCode: x.code,
+        quantity: x.amount!,
+        expiryDate: x.expiry || null,
+        lotNumber: x.lot.trim() || null,
+      }));
     try {
       const sets = await this.api.makeLabels(code, labels);
       await this.router.navigate(['/print/labels', code], {

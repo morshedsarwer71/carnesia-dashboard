@@ -8,13 +8,14 @@ import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ScanBy } from '@shared/labels';
 import { LoadProblem } from '@shared/load-problem';
 import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { ScanBox, ScanProblem } from '@shared/scan-box';
 import { TakaPipe } from '@shared/taka.pipe';
 import { linesOf, settle, sumsOf } from '../money';
 import { PosApi } from '../pos.api';
-import { CASH, Payment, PieceOnSale } from '../pos.models';
+import { CASH, CartGoods, Payment } from '../pos.models';
 import { Drafts } from './drafts';
 
 const PHONE = /^01\d{9}$/;
@@ -49,7 +50,7 @@ export class Till {
   protected readonly place = resource({ loader: () => this.api.place() });
   protected readonly problem = computed(() => this.textOf(this.place.error()));
   protected readonly draft = this.drafts.now;
-  protected readonly lines = computed(() => linesOf(this.draft().pieces));
+  protected readonly lines = computed(() => linesOf(this.draft().goods));
 
   // The customer
   protected readonly phoneWrong = computed(
@@ -70,9 +71,9 @@ export class Till {
   // The coupon is asked again whenever the amount or the customer changes.
   protected readonly coupon = resource({
     params: () => {
-      const { coupon, phone, pieces } = this.draft();
-      if (!coupon || !pieces.length) return undefined;
-      const amount = sumsOf(pieces, 0, 0, 0).subtotal;
+      const { coupon, phone, goods } = this.draft();
+      if (!coupon || !goods.length) return undefined;
+      const amount = sumsOf(goods, 0, 0, 0).subtotal;
       return { coupon, amount, phone: PHONE.test(phone) ? phone : '' };
     },
     loader: ({ params }) => this.api.couponValue(params.coupon, params.amount, params.phone),
@@ -81,7 +82,7 @@ export class Till {
 
   protected readonly sums = computed(() =>
     sumsOf(
-      this.draft().pieces,
+      this.draft().goods,
       this.coupon.hasValue() ? this.coupon.value() : 0,
       this.usesCredit() ? (this.known()?.credit ?? 0) : 0,
       this.place.hasValue() ? this.place.value().vatPercent : 0
@@ -110,11 +111,11 @@ export class Till {
   protected readonly busy = signal(false);
   /** The bill just sold, until the next customer. */
   protected readonly sold = signal<{ code: string; change: number } | null>(null);
-  /** Why a piece can no longer be sold, by its number. */
+  /** Why goods can no longer be sold, by what their label says. */
   protected readonly lost = signal<Record<string, string>>({});
   protected readonly ready = computed(
     () =>
-      this.draft().pieces.length > 0 &&
+      this.draft().goods.length > 0 &&
       !this.busy() &&
       !this.phoneWrong() &&
       !this.customer.isLoading() &&
@@ -124,20 +125,40 @@ export class Till {
       !this.settled().tooMuch
   );
 
-  protected readonly scan = async (uid: string) => {
-    if (this.draft().pieces.some(x => x.uid === uid))
-      throw new ScanProblem(this.translate.instant('pos.scanned_before'));
-    const piece = await this.api.piece(uid);
+  protected readonly scan = async (code: string, quantity: number) => {
+    const before = (x: CartGoods) => x.code.toLowerCase() === code.toLowerCase();
+    const old = this.draft().goods.find(before);
+    if (old && old.scanBy === ScanBy.Piece) throw this.refusal('pos.scanned_before');
+    const found = await this.api.goods(code);
+    if (found.scanBy === ScanBy.Piece && quantity > 1) throw this.refusal('pos.one_by_one');
+    const goods = { ...found, quantity: quantity + (old?.quantity ?? 0) };
+    if (goods.quantity > found.available)
+      throw this.refusal('pos.only_left', { count: found.available });
     this.sold.set(null);
-    this.drafts.change({ pieces: [...this.draft().pieces, piece] });
-    return piece.name;
+    const all = this.draft().goods;
+    this.drafts.change({ goods: old ? all.map(x => (before(x) ? goods : x)) : [...all, goods] });
+    return `${goods.name} × ${goods.quantity}`;
   };
 
-  protected remove(piece: PieceOnSale) {
-    this.drafts.change({ pieces: this.draft().pieces.filter(x => x.uid !== piece.uid) });
+  private refusal = (key: string, params?: Record<string, number>) =>
+    new ScanProblem(this.translate.instant(key, params));
+
+  protected remove(goods: CartGoods) {
+    this.drafts.change({ goods: this.draft().goods.filter(x => x.code !== goods.code) });
   }
 
-  protected lostOf = (pieces: PieceOnSale[]) => pieces.find(x => this.lost()[x.uid]);
+  protected setQuantity(goods: CartGoods, box: HTMLInputElement) {
+    const wanted = Math.trunc(box.valueAsNumber) || 1;
+    const quantity = Math.min(Math.max(1, wanted), goods.available);
+    box.value = `${quantity}`;
+    const change = (x: CartGoods) => (x.code === goods.code ? { ...x, quantity } : x);
+    this.drafts.change({ goods: this.draft().goods.map(change) });
+    this.lost.update(x => ({ ...x, [goods.code]: '' }));
+  }
+
+  protected lostOf = (goods: CartGoods[]) => goods.find(x => this.lost()[x.code]);
+
+  protected countOf = (goods: CartGoods[]) => goods.reduce((sum, x) => sum + x.quantity, 0);
 
   protected setPhone(box: HTMLInputElement) {
     this.usesCredit.set(false);
@@ -155,14 +176,14 @@ export class Till {
   protected async sell() {
     if (!this.ready()) return;
     this.busy.set(true);
-    const { pieces, phone, name, coupon } = this.draft();
+    const { goods, phone, name, coupon } = this.draft();
     const { total, creditUsed } = this.sums();
     const change = this.settled().change;
     try {
       const code = await this.api.sell({
         customerPhone: phone || null,
         customerName: name.trim() || null,
-        pieces: pieces.map(x => x.uid),
+        goods: goods.map(({ code, quantity }) => ({ code, quantity })),
         coupon: coupon || null,
         credit: creditUsed,
         agreedTotal: total,
@@ -207,18 +228,23 @@ export class Till {
 
   /** Brings the prices up to date and marks what somebody else has sold meanwhile. */
   private async readAgain() {
-    const before = this.draft().pieces;
+    const before = this.draft().goods;
     const lost: Record<string, string> = {};
     const now = await Promise.all(
-      before.map(piece =>
-        this.api.piece(piece.uid).catch(err => {
-          lost[piece.uid] = this.messages.textOf(err);
-          return piece;
-        })
-      )
+      before.map(async old => {
+        try {
+          const goods = await this.api.goods(old.code);
+          if (goods.available < old.quantity)
+            lost[old.code] = this.refusal('pos.only_left', { count: goods.available }).message;
+          return { ...goods, quantity: old.quantity };
+        } catch (err) {
+          lost[old.code] = this.messages.textOf(err);
+          return old;
+        }
+      })
     );
-    if (this.draft().pieces !== before) return;
-    this.drafts.change({ pieces: now });
+    if (this.draft().goods !== before) return;
+    this.drafts.change({ goods: now });
     this.lost.set(lost);
   }
 

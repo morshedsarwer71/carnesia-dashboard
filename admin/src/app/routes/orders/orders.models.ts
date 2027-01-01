@@ -110,6 +110,8 @@ export interface OrderDetails extends OrderLine {
 /** One labelled piece that is packed for an order or was sent with it. */
 export interface OrderPiece {
   uid: string;
+  /** What is printed on the piece. */
+  label: string;
   productCode: string;
   productName: string;
   isReturned: boolean;

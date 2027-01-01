@@ -1,3 +1,5 @@
+import { ScanBy } from '@shared/labels';
+
 export const CASH = 'Cash';
 
 export interface Place {
@@ -8,14 +10,24 @@ export interface Place {
   paymentTypes: string[];
 }
 
-export interface PieceOnSale {
-  uid: string;
+/** What a scanned label costs. */
+export interface GoodsOnSale {
+  /** What the label says. */
+  code: string;
+  scanBy: ScanBy;
+  /** How many with this label can be sold here. */
+  available: number;
   productCode: string;
   name: string;
   sku: string;
   imageUrl: string | null;
   mrp: number;
   price: number;
+}
+
+/** Goods on the bill. */
+export interface CartGoods extends GoodsOnSale {
+  quantity: number;
 }
 
 export interface CounterCustomer {
@@ -34,7 +46,7 @@ export interface Payment {
 export interface NewBill {
   customerPhone: string | null;
   customerName: string | null;
-  pieces: string[];
+  goods: { code: string; quantity: number }[];
   coupon: string | null;
   credit: number;
   agreedTotal: number;
@@ -61,6 +73,8 @@ export interface BillLine {
 
 export interface BillPiece {
   uid: string;
+  /** What is printed on the piece. */
+  label: string;
   productCode: string;
   name: string;
   sku: string;

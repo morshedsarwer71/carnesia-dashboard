@@ -10,6 +10,7 @@ import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Confirm } from '@shared/confirm';
+import { alike, scanned } from '@shared/labels';
 import { LoadProblem } from '@shared/load-problem';
 import { ScanBox, ScanProblem } from '@shared/scan-box';
 import { TakaPipe } from '@shared/taka.pipe';
@@ -59,6 +60,11 @@ export class BillPage {
   protected readonly bill = computed(() => (this.data.hasValue() ? this.data.value() : undefined));
   protected readonly backTo = this.auth.can('pos.orders.view') ? '/pos/bills' : '/pos';
 
+  /** Pieces that differ in nothing stand on one line. */
+  protected readonly lines = computed(() =>
+    alike(this.bill()?.items ?? [], x => `${x.price} ${x.isReturned}`)
+  );
+
   /** What can come back. The pieces of a combo cannot, one by one. */
   protected readonly open = computed(() =>
     this.auth.can('pos.return')
@@ -99,11 +105,13 @@ export class BillPage {
     });
   }
 
-  protected readonly scan = async (uid: string) => {
-    const piece = this.open().find(x => x.uid === uid);
-    if (!piece) throw new ScanProblem(this.translate.instant('bill.not_here'));
-    this.tick(uid, true);
-    return this.translate.instant('back.scanned', { product: piece.name }) as string;
+  protected readonly scan = async (code: string, quantity: number) => {
+    const open = this.open().filter(x => !this.back().has(x.uid));
+    const pieces = scanned(open, code, quantity);
+    if (!pieces.length) throw new ScanProblem(this.translate.instant('bill.not_here'));
+    for (const { uid } of pieces) this.tick(uid, true);
+    const product = `${pieces[0].name} × ${quantity}`;
+    return this.translate.instant('back.scanned', { product }) as string;
   };
 
   protected setPart(id: number, box: HTMLInputElement) {

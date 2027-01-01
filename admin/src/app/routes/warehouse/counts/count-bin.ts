@@ -99,10 +99,11 @@ export class CountBin {
   protected readonly bin = computed(() => (this.data.hasValue() ? this.data.value() : undefined));
   protected readonly busy = signal(false);
 
-  protected readonly scan = async (uid: string) => {
-    const wasLost = await this.api.countPiece(this.code(), this.binId(), uid);
+  protected readonly scan = async (code: string, quantity: number) => {
+    const again = await this.api.countScanned(this.code(), this.binId(), { code, quantity });
     this.data.reload();
-    return this.translate.instant(wasLost ? 'count.back_again' : 'count.ok', { uid }) as string;
+    const params = { uid: quantity > 1 ? `${code} × ${quantity}` : code, count: again };
+    return this.translate.instant(again ? 'count.back_again' : 'count.ok', params) as string;
   };
 
   protected async finish() {

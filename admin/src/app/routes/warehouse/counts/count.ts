@@ -10,6 +10,7 @@ import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Confirm } from '@shared/confirm';
+import { alike } from '@shared/labels';
 import { LoadProblem } from '@shared/load-problem';
 import { PagedList, asPage, asPageSize, asText } from '@shared/paged-list';
 import { PaginatorTexts } from '@shared/paginator-texts';
@@ -57,7 +58,7 @@ export class Count {
         this.api.count(params),
         this.api.missing(params),
       ]);
-      return { ...count, pieces: missing };
+      return { ...count, pieces: alike(missing, x => x.binName) };
     },
   });
   protected readonly problem = computed(() => {

@@ -2,28 +2,33 @@ import { CASH, Payment } from './pos.models';
 
 export const round = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
 
-/** The pieces of one product together, in the order in which they were scanned first. */
-export function linesOf<T extends { productCode: string; price: number }>(pieces: T[]) {
+/** A piece of a bill, or goods with one label and how many of them. */
+interface Priced {
+  productCode: string;
+  price: number;
+  quantity?: number;
+  code?: string;
+  scanBy?: number;
+}
+
+/**
+ * The pieces of one product together, in the order in which they were scanned first. In the cart,
+ * goods that share a label have a line of their own, where their quantity can be changed.
+ */
+export function linesOf<T extends Priced>(pieces: T[]) {
   const lines = new Map<string, T[]>();
   for (const piece of pieces) {
-    const key = `${piece.productCode} ${piece.price}`;
+    const key = `${piece.productCode} ${piece.price} ${piece.scanBy ? piece.code : ''}`;
     lines.set(key, [...(lines.get(key) ?? []), piece]);
   }
-  return [...lines].map(([key, all]) => ({
-    key,
-    first: all[0],
-    pieces: all,
-    total: round(all.length * all[0].price),
-  }));
+  return [...lines].map(([key, all]) => {
+    const quantity = all.reduce((sum, x) => sum + (x.quantity ?? 1), 0);
+    return { key, first: all[0], pieces: all, quantity, total: round(quantity * all[0].price) };
+  });
 }
 
 /** Worked out as the API does it, which refuses a bill when its own total differs. */
-export function sumsOf(
-  pieces: { productCode: string; price: number }[],
-  discount: number,
-  credit: number,
-  vatPercent: number
-) {
+export function sumsOf(pieces: Priced[], discount: number, credit: number, vatPercent: number) {
   const subtotal = round(linesOf(pieces).reduce((sum, x) => sum + x.total, 0));
   const off = Math.min(discount, subtotal);
   const creditUsed = Math.min(credit, round(subtotal - off));

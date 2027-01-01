@@ -16,6 +16,12 @@ export const routes: Routes = [
     loadComponent: () => import('./routes/warehouse/labels/labels').then(m => m.Labels),
   },
   {
+    path: 'print/stock-labels/:product',
+    title: 'label.title',
+    canActivate: [loggedIn, needs('labels.manage')],
+    loadComponent: () => import('./routes/warehouse/labels/labels').then(m => m.Labels),
+  },
+  {
     path: 'print/invoices/:kind/:code',
     title: 'invoice.title',
     canActivate: [loggedIn, needs('orders.view')],
@@ -53,6 +59,13 @@ export const routes: Routes = [
         canActivate: [adminOnly],
         loadChildren: () =>
           import('./routes/print-settings/print-settings.routes').then(m => m.routes),
+      },
+      {
+        path: 'label-settings',
+        title: 'labels.title',
+        canActivate: [adminOnly],
+        loadComponent: () =>
+          import('./routes/label-settings/label-settings').then(m => m.LabelSettings),
       },
       {
         path: 'products',

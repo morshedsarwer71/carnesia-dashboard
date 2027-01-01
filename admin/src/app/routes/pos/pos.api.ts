@@ -2,7 +2,7 @@ import { HttpClient, HttpContext, httpResource } from '@angular/common/http';
 import { Service, Signal, inject } from '@angular/core';
 import { SHOWS_OWN_ERROR } from '@core/api.interceptors';
 import { firstValueFrom } from 'rxjs';
-import { Bill, BillLine, CounterCustomer, NewBill, PieceOnSale, Place, Refund } from './pos.models';
+import { Bill, BillLine, CounterCustomer, GoodsOnSale, NewBill, Place, Refund } from './pos.models';
 
 const API = '/api/v1/admin/pos';
 
@@ -25,11 +25,9 @@ export class PosApi {
   place = () => firstValueFrom(this.http.get<Place>(`${API}/counter`));
 
   /** Whoever scans looks at the scan box, so the error is shown there. */
-  piece = (uid: string) =>
+  goods = (code: string) =>
     firstValueFrom(
-      this.http.get<PieceOnSale>(`${API}/pieces/${encodeURIComponent(uid)}`, {
-        context: ownError(),
-      })
+      this.http.get<GoodsOnSale>(`${API}/goods`, { params: { code }, context: ownError() })
     );
 
   /** Null when nobody has this number yet. */

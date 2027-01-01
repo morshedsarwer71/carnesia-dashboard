@@ -7,6 +7,7 @@ import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Confirm } from '@shared/confirm';
+import { alike } from '@shared/labels';
 import { LoadProblem } from '@shared/load-problem';
 import { firstValueFrom } from 'rxjs';
 import { BinSelect } from '../bin-select';
@@ -95,25 +96,27 @@ export class Transfer {
   });
   protected readonly onTheWay = computed(() =>
     (this.transfer()?.items ?? []).flatMap(x =>
-      x.onTheWay.map(uid => ({ uid, name: x.productName }))
+      x.onTheWay.map(piece => ({ ...piece, name: x.productName }))
     )
   );
+  protected readonly groups = computed(() => alike(this.onTheWay()));
   protected readonly placesOf = (item: TransferProgress['items'][number]) =>
     item.bins.map(x => `${x.binName} (${x.stock})`).join(', ');
 
   protected reload = () => this.data.reload();
 
-  protected readonly pick = async (uid: string) => {
-    await this.api.pick(this.code(), uid);
+  protected readonly pick = async (code: string, quantity: number) => {
+    const taken = await this.api.pick(this.code(), { code, quantity });
     this.reload();
-    return this.translate.instant('transfer.scanned_out', { uid }) as string;
+    return this.translate.instant('transfer.taken', { ...taken }) as string;
   };
 
-  protected readonly receive = async (uid: string) => {
+  protected readonly receive = async (code: string, quantity: number) => {
     const bin = this.bin()!;
-    await this.api.receivePiece(this.code(), uid, bin.id);
+    await this.api.receiveScanned(this.code(), { code, quantity }, bin.id);
     this.reload();
     this.select()?.reload();
+    const uid = quantity > 1 ? `${code} × ${quantity}` : code;
     return this.translate.instant('transfer.scanned_in', { uid, bin: bin.binName }) as string;
   };
 
@@ -127,10 +130,10 @@ export class Transfer {
     });
   }
 
-  protected putBack(uid: string) {
+  protected putBack({ uid, label }: { uid: string; label: string }) {
     return this.run(async () => {
       await this.api.putBack(this.code(), uid);
-      this.messages.done('transfer.done_back', { uid });
+      this.messages.done('transfer.done_back', { uid: label });
     });
   }
 

@@ -26,6 +26,7 @@ import {
   ReturnedPiece,
   Sellable,
 } from './orders.models';
+import { TakenGoods } from '../warehouse/warehouse.models';
 
 const API = '/api/v1/admin';
 
@@ -90,13 +91,13 @@ export class OrdersApi {
     this.send('delete', `pick-lists/${pickList}/orders/${code}`);
 
   parcel = (code: string) => this.get<PackLine[]>(`orders/${code}/parcel`);
-  /** Gives the name of the product. The scan box shows what goes wrong. */
-  pack = (code: string, uid: string) =>
+  /** The scan box shows what goes wrong. */
+  pack = (code: string, label: string, quantity: number) =>
     firstValueFrom(
-      this.http.post(
+      this.http.post<TakenGoods>(
         `${API}/orders/${code}/parcel/pieces`,
-        { uid },
-        { responseType: 'text', context: new HttpContext().set(SHOWS_OWN_ERROR, true) }
+        { code: label, quantity },
+        { context: new HttpContext().set(SHOWS_OWN_ERROR, true) }
       )
     );
   unpack = (code: string, uid: string) =>

@@ -1,6 +1,10 @@
 <section class="card">
-  <app-scan-box [work]="look" />
+  <app-scan-box [work]="look" [counts]="false" />
 </section>
+
+@if (goods(); as goods) {
+  <app-goods-desk class="card" [goods]="goods" (moved)="look(goods.code)" />
+}
 
 @if (piece(); as piece) {
   <section class="card">
