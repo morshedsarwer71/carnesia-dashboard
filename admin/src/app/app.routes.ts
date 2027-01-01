@@ -116,6 +116,13 @@ export const routes: Routes = [
         loadChildren: () => import('./routes/orders/orders.routes').then(m => m.routes),
       },
       {
+        path: 'accounts',
+        canActivate: [
+          needs('accounting.receive', 'banks.manage', 'vendor-payments.view', 'stores.vat.manage'),
+        ],
+        loadChildren: () => import('./routes/accounts/accounts.routes').then(m => m.routes),
+      },
+      {
         path: 'reports',
         canActivate: [needs('reports.revenue', 'reports.stock')],
         loadChildren: () => import('./routes/reports/reports.routes').then(m => m.routes),

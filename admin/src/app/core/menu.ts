@@ -69,6 +69,13 @@ const MENU: MenuItem[] = [
     permissions: ['customers.view'],
   },
   {
+    route: '/accounts',
+    name: 'accounts',
+    icon: 'account_balance',
+    // Every member of the staff may see vendor payments at the start, and not everyone needs this.
+    permissions: ['accounting.receive', 'banks.manage', 'vendors.list', 'stores.vat.manage'],
+  },
+  {
     route: '/reports',
     name: 'reports',
     icon: 'bar_chart',
