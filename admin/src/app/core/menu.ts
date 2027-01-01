@@ -63,7 +63,6 @@ const MENU: MenuItem[] = [
     name: 'customers',
     icon: 'people',
     permissions: ['customers.view'],
-    soon: true,
   },
   {
     route: '/reports',
