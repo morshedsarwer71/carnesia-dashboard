@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -20,19 +19,20 @@ import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { TakaPipe } from '@shared/taka.pipe';
 import { BinSelect } from '../bin-select';
 import { WarehouseApi } from '../warehouse.api';
+import { ExpiryDate } from './expiry-date';
 import { Goods } from '../warehouse.models';
 
 /** Goods that share one label: where they lie, and how many go to which shelf. */
 @Component({
   selector: 'app-goods-desk',
   imports: [
-    DatePipe,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatRadioModule,
     TranslatePipe,
     BinSelect,
+    ExpiryDate,
     PictureUrlPipe,
     TakaPipe,
   ],
@@ -58,10 +58,12 @@ import { Goods } from '../warehouse.models';
           <dd>{{ about.lotNumber }}</dd>
         </div>
       }
-      @if (about.expiryDate) {
+      @if (about.lotId; as lotId) {
         <div>
           <dt>{{ 'label.expiry' | translate }}</dt>
-          <dd>{{ about.expiryDate | date: 'dd/MM/yyyy' }}</dd>
+          <dd>
+            <app-expiry-date [date]="about.expiryDate" [lotId]="lotId" (changed)="moved.emit()" />
+          </dd>
         </div>
       }
       @if (about.poCode) {
@@ -128,7 +130,7 @@ export class GoodsDesk {
   protected readonly mayMove = inject(AuthService).can('stock.relocate');
 
   readonly goods = input.required<Goods>();
-  /** They were moved, so that what is shown is old. */
+  /** They were moved or changed, so that what is shown is old. */
   readonly moved = output();
 
   /** Where pieces can be taken from. The shelf 0 stands for those that wait for one. */

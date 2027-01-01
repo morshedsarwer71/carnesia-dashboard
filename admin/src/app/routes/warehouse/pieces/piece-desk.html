@@ -33,12 +33,16 @@
           </dd>
         </div>
       }
-      @if (piece.expiryDate) {
-        <div>
-          <dt>{{ 'label.expiry' | translate }}</dt>
-          <dd>{{ piece.expiryDate | date: 'dd/MM/yyyy' }}</dd>
-        </div>
-      }
+      <div>
+        <dt>{{ 'label.expiry' | translate }}</dt>
+        <dd>
+          <app-expiry-date
+            [date]="piece.expiryDate"
+            [lotId]="piece.lotId"
+            (changed)="look(piece.uid)"
+          />
+        </dd>
+      </div>
       <div>
         <dt>{{ 'purchase.one' | translate }}</dt>
         <dd>{{ piece.poCode }}</dd>

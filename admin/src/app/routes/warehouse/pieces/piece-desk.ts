@@ -10,6 +10,7 @@ import { TakaPipe } from '@shared/taka.pipe';
 import { BinSelect } from '../bin-select';
 import { ScanBox } from '@shared/scan-box';
 import { WarehouseApi } from '../warehouse.api';
+import { ExpiryDate } from './expiry-date';
 import { GoodsDesk } from './goods-desk';
 import { Goods, Piece } from '../warehouse.models';
 
@@ -25,6 +26,7 @@ const NAMED = [6, 11, 16, 17, 18, 19, 22, 23, 25, 27, 28, 31, 33];
     MatButtonModule,
     TranslatePipe,
     BinSelect,
+    ExpiryDate,
     GoodsDesk,
     PictureUrlPipe,
     ScanBox,

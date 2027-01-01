@@ -1,6 +1,30 @@
 @if (problem()) {
   <app-load-problem [text]="problem()" (again)="data.reload()" />
 } @else if (data.hasValue()) {
+  @if (!code() && !hasChanges() && drafts.all().length) {
+    <section class="card drafts">
+      <h2>{{ 'order.drafts' | translate }}</h2>
+      @for (draft of drafts.all(); track draft.keptAt) {
+        <div>
+          <button matButton="outlined" type="button" (click)="takeUp(draft)">
+            {{ draft.name || draft.phone || '–' }}
+          </button>
+          <span class="muted">
+            {{ draft.keptAt | date: 'dd/MM, h:mm a' }} ·
+            {{ 'campaign.count' | translate: { count: draft.lines.length } }}
+          </span>
+          <button
+            matIconButton
+            type="button"
+            [attr.aria-label]="'delete_one' | translate: { name: draft.name || draft.phone }"
+            (click)="drafts.remove(draft.keptAt)"
+          >
+            <mat-icon svgIcon="delete" />
+          </button>
+        </div>
+      }
+    </section>
+  }
   <form (submit)="$event.preventDefault(); save()" (input)="touch()">
     <section class="card">
       <h2>{{ 'order.customer' | translate }}</h2>
@@ -238,6 +262,16 @@
       <button matButton="filled" type="submit" [disabled]="saving()">
         {{ (saving() ? 'form.saving' : code() ? 'form.save' : 'order.take') | translate }}
       </button>
+      @if (!code()) {
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="saving() || (!lines().length && !phone())"
+          (click)="keep()"
+        >
+          {{ 'order.keep_draft' | translate }}
+        </button>
+      }
       <a matButton [routerLink]="back()">{{ 'cancel' | translate }}</a>
     </div>
   </form>

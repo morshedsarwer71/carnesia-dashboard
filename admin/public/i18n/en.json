@@ -326,7 +326,9 @@
     "paper": "For a label roll 3.5 inches wide, two labels side by side.",
     "none": "There are no labels to print.",
     "lot": "Batch or lot no.",
-    "by_shelf": "In the order of the shelves:"
+    "by_shelf": "In the order of the shelves:",
+    "change": "Change",
+    "expiry_hint": "Changes it for all pieces that came together"
   },
   "shelf": {
     "title": "Put on a shelf",
@@ -578,7 +580,10 @@
     "again_not_home": "Not at home",
     "done_again": "{{code}} waits to be sent again",
     "event_unpacked": "Unpacked",
-    "event_again": "Not delivered, will be sent again"
+    "event_again": "Not delivered, will be sent again",
+    "drafts": "Put aside",
+    "keep_draft": "Put aside",
+    "draft_kept": "Put aside in this browser. It shows on the page for a new order."
   },
   "area": {
     "title": "Delivery areas",
@@ -1241,7 +1246,10 @@
     "sold": "Sold",
     "days_left": "Days left",
     "cost_each": "Cost each",
-    "stock_about": "The value uses the average purchase price. Days left assumes that sales go on like this."
+    "stock_about": "The value uses the average purchase price. Days left assumes that sales go on like this.",
+    "last_cost": "last",
+    "lowest_cost": "Lowest cost",
+    "highest_cost": "Highest cost"
   },
   "store": {
     "title": "Stores and VAT",
