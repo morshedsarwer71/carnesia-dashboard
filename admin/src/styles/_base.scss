@@ -287,3 +287,8 @@ h2 {
     transition: none !important;
   }
 }
+
+// As an inline picture it would take the height of a line of text and sit above the middle.
+.mat-icon svg {
+  display: block;
+}

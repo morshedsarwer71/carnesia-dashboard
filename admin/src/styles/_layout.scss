@@ -190,6 +190,39 @@ app-login {
 
   .language {
     flex: none;
+
+    @media (width < 600px) {
+      min-width: 48px;
+      padding: 0 6px;
+    }
+  }
+
+  .store {
+    flex: 0 1 auto;
+    align-items: center;
+    min-width: 48px;
+
+    .mdc-button__label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // A phone shows the icon only.
+    @media (width < 600px) {
+      flex: none;
+      padding: 0;
+
+      .mat-icon {
+        width: 24px;
+        height: 24px;
+        margin: 0;
+      }
+
+      .mdc-button__label {
+        display: none;
+      }
+    }
   }
 
   [data-style='ledger'] & {

@@ -109,7 +109,14 @@
 
     <div class="buttons">
       <button matButton="filled" type="submit" [disabled]="saving()">
-        {{ (saving() ? 'form.saving' : 'purchase.send') | translate }}
+        {{
+          (saving()
+            ? 'form.saving'
+            : automatic().purchases
+              ? 'purchase.send_auto'
+              : 'purchase.send'
+          ) | translate
+        }}
       </button>
       <a matButton routerLink="/warehouse/purchases">{{ 'cancel' | translate }}</a>
     </div>

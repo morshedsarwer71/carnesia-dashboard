@@ -105,7 +105,12 @@
         <p class="waiting">{{ 'product.price_waiting' | translate: { price: waiting | taka } }}</p>
       }
       @if (product()) {
-        <p class="muted">{{ 'product.price_needs_approval' | translate }}</p>
+        <p class="muted">
+          {{
+            (automatic().prices ? 'product.price_at_once' : 'product.price_needs_approval')
+              | translate
+          }}
+        </p>
       }
     </section>
 
@@ -297,7 +302,14 @@
 
     @if (!product()) {
       <p class="muted">
-        {{ (several() ? 'variant.starts_hidden' : 'product.starts_hidden') | translate }}
+        {{
+          (automatic().products
+            ? 'product.starts_shown'
+            : several()
+              ? 'variant.starts_hidden'
+              : 'product.starts_hidden'
+          ) | translate
+        }}
       </p>
     }
     <div class="buttons">

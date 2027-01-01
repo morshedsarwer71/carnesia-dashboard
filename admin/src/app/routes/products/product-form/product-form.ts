@@ -20,6 +20,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Approvals } from '@shared/approvals';
 import { HasChanges } from '@shared/ask-before-leaving';
 import { SCAN_BY, StockLabelsApi } from '@shared/labels';
 import { PictureUrlPipe } from '@shared/picture-url.pipe';
@@ -77,6 +78,7 @@ interface NewPicture {
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },
 })
 export class ProductForm implements HasChanges {
+  protected readonly automatic = inject(Approvals).automatic;
   private readonly api = inject(ProductsApi);
   private readonly labels = inject(StockLabelsApi);
   private readonly router = inject(Router);
@@ -306,8 +308,8 @@ export class ProductForm implements HasChanges {
       await (this.product() ? this.change(this.product()!) : this.add());
       this.saved = true;
       const before = this.product();
-      const newPrice = !!before && before.mrp !== form.mrp;
-      this.messages.done(newPrice ? 'product.saved_price_waits' : 'product.saved', {
+      const waits = !!before && before.mrp !== form.mrp && !this.automatic().prices;
+      this.messages.done(waits ? 'product.saved_price_waits' : 'product.saved', {
         name: form.name,
       });
       await this.router.navigateByUrl('/products');

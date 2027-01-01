@@ -10,6 +10,7 @@ import {
   CountedBin,
   CountedBinDetails,
   Delivery,
+  DeliveryResult,
   Goods,
   LabelSet,
   MissingPiece,
@@ -60,9 +61,12 @@ export class WarehouseApi {
   findProducts = (text: string, storeId: number | null = null) =>
     this.get<StockLine[]>('stock/list', { text, storeId, page: 1, pageSize: 12 });
 
-  /** The shelves in use of a store that have room. */
+  /** The shelves in use of a store. */
+  openBins = (storeId: number) =>
+    this.get<BinLine[]>('bins/list', { storeId, active: true, pageSize: 200 });
+  /** Those of them that have room. */
   freeBins = async (storeId: number) => {
-    const all = await this.get<BinLine[]>('bins/list', { storeId, active: true, pageSize: 200 });
+    const all = await this.openBins(storeId);
     return all.filter(x => x.currentStock < x.capacity);
   };
   bin = (id: number) => this.get<BinFields>(`bins/${id}`);
@@ -76,7 +80,9 @@ export class WarehouseApi {
   approve = (code: string) => this.send('post', `purchase-orders/${code}/approve`);
   cancel = (code: string) => this.send('post', `purchase-orders/${code}/cancel`);
   receive = (code: string, delivery: Delivery) =>
-    this.send('post', `purchase-orders/${code}/deliveries`, delivery);
+    firstValueFrom(
+      this.http.post<DeliveryResult>(`${API}/purchase-orders/${code}/deliveries`, delivery)
+    );
 
   /** Gives the ids of the label sets. */
   makeLabels = (

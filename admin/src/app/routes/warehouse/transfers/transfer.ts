@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Approvals } from '@shared/approvals';
 import { Confirm } from '@shared/confirm';
 import { alike } from '@shared/labels';
 import { LoadProblem } from '@shared/load-problem';
@@ -45,6 +46,7 @@ type Action = keyof typeof ACTIONS;
 })
 export class Transfer {
   private readonly api = inject(WarehouseApi);
+  private readonly approvals = inject(Approvals);
   private readonly auth = inject(AuthService);
   private readonly confirm = inject(Confirm);
   private readonly messages = inject(MessageService);
@@ -143,7 +145,8 @@ export class Transfer {
     return this.run(async () => {
       if (ask && !(await this.sure(action, params))) return;
       await this.api[ACTIONS[action]](this.code());
-      this.messages.done(`transfer.done_${action}`);
+      const arrived = action === 'send' && this.approvals.automatic().transfers;
+      this.messages.done(arrived ? 'transfer.done_send_auto' : `transfer.done_${action}`, params);
     });
   }
 

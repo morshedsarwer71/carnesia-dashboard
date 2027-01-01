@@ -9,6 +9,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Approvals } from '@shared/approvals';
 import { HasChanges } from '@shared/ask-before-leaving';
 import { LoadProblem } from '@shared/load-problem';
 import { ProductPicker } from '@shared/product-picker';
@@ -50,6 +51,7 @@ export class PurchaseForm implements HasChanges {
   private readonly router = inject(Router);
   private readonly messages = inject(MessageService);
 
+  protected readonly automatic = inject(Approvals).automatic;
   protected readonly canAddVendor = inject(AuthService).can('vendors.create');
   /** As the old panel writes them. */
   protected readonly types = ['Cash', 'Credit', 'Consignment'];
@@ -135,7 +137,7 @@ export class PurchaseForm implements HasChanges {
         })),
       });
       this.saved = true;
-      this.messages.done('purchase.saved');
+      this.messages.done(this.automatic().purchases ? 'purchase.saved_auto' : 'purchase.saved');
       await this.router.navigateByUrl('/warehouse/purchases');
     } catch {
       // The interceptor has shown and logged the error. What was typed stays on the page.
