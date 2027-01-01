@@ -10,7 +10,7 @@ import { Confirm } from '@shared/confirm';
 import { LoadProblem } from '@shared/load-problem';
 import { firstValueFrom } from 'rxjs';
 import { BinSelect } from '../bin-select';
-import { ScanBox } from '../scan-box';
+import { ScanBox } from '@shared/scan-box';
 import { WarehouseApi } from '../warehouse.api';
 import { TransferProgress, TransferStatus } from '../warehouse.models';
 import { TransferStatusPill } from './transfer-status';

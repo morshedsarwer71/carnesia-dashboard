@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  flex: 1;
+  padding: 16px;
+  overflow: auto;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+// Paper is white in every theme.
+article {
+  display: grid;
+  gap: 24px;
+  max-width: 760px;
+  padding: 28px;
+  margin-bottom: 16px;
+  color: #000;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.sides {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.end {
+  text-align: end;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 22px;
+}
+
+svg {
+  width: 170px;
+  height: 40px;
+  shape-rendering: crispedges;
+}
+
+table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 7px 6px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid #ccc;
+}
+
+small {
+  display: block;
+}
+
+.number,
+tfoot td {
+  text-align: end;
+  white-space: nowrap;
+}
+
+tfoot td {
+  border-bottom: 0;
+}
+
+.due td {
+  font-size: 1.15em;
+  font-weight: 700;
+  border-top: 2px solid #000;
+}
+
+@media (width < 720px) {
+  article {
+    padding: 16px;
+  }
+}
+
+@media print {
+  :host {
+    padding: 0;
+    overflow: visible;
+  }
+
+  header,
+  .note {
+    display: none;
+  }
+
+  article {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    break-inside: avoid;
+  }
+
+  article:not(:last-of-type) {
+    break-after: page;
+  }
+}
+
+@page {
+  margin: 12mm;
+}

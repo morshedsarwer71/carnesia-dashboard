@@ -15,7 +15,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Confirm } from '@shared/confirm';
 import { LoadProblem } from '@shared/load-problem';
 import { firstValueFrom } from 'rxjs';
-import { ScanBox } from '../scan-box';
+import { ScanBox } from '@shared/scan-box';
 import { WarehouseApi } from '../warehouse.api';
 
 /** One shelf of a stock count: scan what lies on it, then say that this is all. */

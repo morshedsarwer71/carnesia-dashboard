@@ -6,16 +6,24 @@ import {
   Area,
   AreaFields,
   ComboChoice,
+  Courier,
+  CourierFields,
   Customer,
+  Dispatch,
   District,
+  Invoice,
   NewOrder,
   OrderChange,
   OrderCount,
   OrderDetails,
   OrderLine,
+  PackLine,
+  PickList,
+  PickListLine,
   ProductChoice,
   Quote,
   QuoteRequest,
+  ReturnedPiece,
   Sellable,
 } from './orders.models';
 
@@ -68,6 +76,48 @@ export class OrdersApi {
   release = (code: string) => this.send('delete', `orders/${code}/hold`);
   cancel = (code: string) => this.send('post', `orders/${code}/cancellation`);
   addNote = (code: string, text: string) => this.send('post', `orders/${code}/notes`, { text });
+
+  pickLists = (query: Signal<Record<string, string | number>>) =>
+    httpResource<PickListLine[]>(() => ({
+      url: `${API}/pick-lists/list`,
+      params: query(),
+      context: new HttpContext().set(SHOWS_OWN_ERROR, true),
+    }));
+  pickList = (code: string) => this.get<PickList>(`pick-lists/${code}/progress`);
+  /** Gives the number of the new list. */
+  addPickList = (codes: string[]) => this.send('post', 'pick-lists/new', { codes });
+  leavePickList = (pickList: string, code: string) =>
+    this.send('delete', `pick-lists/${pickList}/orders/${code}`);
+
+  parcel = (code: string) => this.get<PackLine[]>(`orders/${code}/parcel`);
+  /** Gives the name of the product. The scan box shows what goes wrong. */
+  pack = (code: string, uid: string) =>
+    firstValueFrom(
+      this.http.post(
+        `${API}/orders/${code}/parcel/pieces`,
+        { uid },
+        { responseType: 'text', context: new HttpContext().set(SHOWS_OWN_ERROR, true) }
+      )
+    );
+  unpack = (code: string, uid: string) =>
+    this.send('delete', `orders/${code}/parcel/pieces/${encodeURIComponent(uid)}`);
+  unpackAll = (code: string) => this.send('delete', `orders/${code}/parcel`);
+  finishParcel = (code: string) => this.send('post', `orders/${code}/parcel/finish`);
+
+  couriers = () => this.get<Courier[]>('couriers/list');
+  addCourier = async (courier: CourierFields) =>
+    Number(await this.send('post', 'couriers/new', courier));
+  changeCourier = (id: number, courier: CourierFields) =>
+    this.send('put', `couriers/${id}`, courier);
+  dispatch = (dispatch: Dispatch) => this.send('post', 'dispatch/new', dispatch);
+  deliver = (codes: string[]) => this.send('post', 'dispatch/delivered', { codes });
+  sendAgain = (code: string, text: string) =>
+    this.send('post', `orders/${code}/second-try`, { text });
+  takeBack = (code: string, pieces: ReturnedPiece[], reason: string | null) =>
+    this.send('post', `orders/${code}/returned-pieces`, { pieces, reason });
+
+  invoice = (code: string) => this.get<Invoice>(`orders/${code}/invoice`);
+  invoicesOf = (pickList: string) => this.get<Invoice[]>(`pick-lists/${pickList}/invoices`);
 
   areas = () => this.get<Area[]>('delivery-areas');
   districts = () => this.get<District[]>('districts');

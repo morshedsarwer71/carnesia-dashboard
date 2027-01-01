@@ -1,0 +1,74 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (order(); as order) {
+  <div class="top">
+    <a matButton [routerLink]="['/orders', order.code]">
+      <mat-icon svgIcon="arrow_back" />
+      {{ order.code }}
+    </a>
+    <a matButton="outlined" [routerLink]="['/print/invoices/order', order.code]">
+      <mat-icon svgIcon="print" />
+      {{ 'invoice.title' | translate }}
+    </a>
+  </div>
+
+  <section class="card">
+    <div class="head">
+      <h2>{{ order.address.name }}</h2>
+      <app-order-status [status]="order.statusId" [onHold]="order.onHold" />
+    </div>
+    @if (order.instructions) {
+      <p>
+        <span class="muted">{{ 'order.instructions' | translate }}:</span>
+        {{ order.instructions }}
+      </p>
+    }
+    @if (open()) {
+      <app-scan-box [work]="scan" [off]="left() === 0" />
+      <div class="buttons">
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="busy() || left() > 0"
+          (click)="finish()"
+        >
+          {{
+            left() > 0 ? ('pack.left' | translate: { count: left() }) : ('pack.finish' | translate)
+          }}
+        </button>
+      </div>
+    } @else if (packed()) {
+      <p class="muted">{{ 'pack.ready' | translate }}</p>
+      <div class="buttons">
+        <button matButton="outlined" type="button" [disabled]="busy()" (click)="unpackAll()">
+          {{ 'pack.unpack' | translate }}
+        </button>
+      </div>
+    } @else {
+      <p class="muted">{{ 'pack.not_now' | translate }}</p>
+    }
+  </section>
+
+  <app-pack-lines [lines]="lines()" />
+
+  @if (open() && order.labels.length) {
+    <section class="card">
+      <details>
+        <summary>{{ 'pack.in_parcel' | translate: { count: order.labels.length } }}</summary>
+        @for (piece of order.labels; track piece.uid) {
+          <div class="piece">
+            <span>
+              {{ piece.productName }}
+              <span class="muted sku">{{ piece.uid }}</span>
+            </span>
+            <button matButton type="button" [disabled]="busy()" (click)="putBack(piece.uid)">
+              {{ 'transfer.back' | translate }}
+            </button>
+          </div>
+        }
+      </details>
+    </section>
+  }
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}
