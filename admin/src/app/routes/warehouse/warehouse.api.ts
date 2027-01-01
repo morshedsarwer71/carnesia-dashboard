@@ -25,6 +25,8 @@ import {
   TransferProgress,
   Vendor,
   VendorFields,
+  VendorReturnDetails,
+  VendorReturnLine,
 } from './warehouse.models';
 
 const API = '/api/v1/admin';
@@ -132,6 +134,20 @@ export class WarehouseApi {
     this.send('post', `stock-counts/${code}/shelves/${binId}/finish`, { missing });
   missing = (code: string) =>
     this.get<MissingPiece[]>(`stock-counts/${code}/missing`, { pageSize: 200 });
+
+  vendorReturns = (query: Signal<Query>) =>
+    this.list<VendorReturnLine>('vendor-returns/list', query);
+  vendorReturn = (code: string) => this.get<VendorReturnDetails>(`vendor-returns/${code}`);
+  returnVendors = () => this.get<Choice[]>('vendor-returns/vendors');
+  /** Gives the code of the new return. */
+  addVendorReturn = (vendorId: number, reason: string) =>
+    this.send('post', 'vendor-returns/new', { vendorId, reason });
+  /** Gives the name of the product. */
+  returnPiece = (code: string, uid: string) => this.scan(`vendor-returns/${code}/pieces`, { uid });
+  keepPiece = (code: string, uid: string) =>
+    this.send('delete', `vendor-returns/${code}/pieces/${encodeURIComponent(uid)}`);
+  handOver = (code: string) => this.send('post', `vendor-returns/${code}/handover`);
+  cancelVendorReturn = (code: string) => this.send('post', `vendor-returns/${code}/cancellation`);
 
   vendors = () => this.get<Vendor[]>('vendors');
   addVendor = (vendor: VendorFields) => this.send('post', 'vendors', vendor);

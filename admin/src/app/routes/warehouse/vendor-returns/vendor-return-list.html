@@ -1,0 +1,87 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'vendor_return.search' | translate"
+      [placeholder]="'vendor_return.search' | translate"
+      [value]="text()"
+      (input)="list.search(box.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-select
+      canSelectNullableOptions
+      [attr.aria-label]="'purchase.status' | translate"
+      [value]="status()"
+      (valueChange)="list.filter({ status: $event })"
+    >
+      <mat-option [value]="null">{{ 'purchase.any_status' | translate }}</mat-option>
+      @for (option of statuses; track option) {
+        <mat-option [value]="option">{{ 'vendor_return.status_' + option | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <span class="fill"></span>
+
+  @if (canAdd) {
+    <button matButton="filled" type="button" (click)="add()">
+      <mat-icon svgIcon="add" />
+      {{ 'vendor_return.add' | translate }}
+    </button>
+  }
+</div>
+
+@if (list.problem()) {
+  <app-load-problem [text]="list.problem()" (again)="list.reload()" />
+} @else if (list.empty()) {
+  <div class="empty">
+    <mat-icon svgIcon="inventory_2" />
+    <p>
+      {{ (text() || status() ? 'vendor_return.none_found' : 'vendor_return.none_yet') | translate }}
+    </p>
+  </div>
+} @else {
+  <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'vendor.one' | translate }}</th>
+          <th class="wide-only">{{ 'transfer.date' | translate }}</th>
+          <th class="number">{{ 'vendor_return.pieces' | translate }}</th>
+          <th class="wide-only number">{{ 'vendor_return.amount' | translate }}</th>
+          <th>{{ 'purchase.status' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of list.rows(); track row.code) {
+          <tr>
+            <td>
+              <a class="code" [routerLink]="['/warehouse/vendor-returns', row.code]">
+                <strong>{{ row.vendorName }}</strong>
+                <br />
+                <span class="muted">{{ row.code }}</span>
+              </a>
+            </td>
+            <td class="wide-only muted">{{ row.createdAt | date: 'dd/MM/yyyy' }}</td>
+            <td class="number">{{ row.pieces }}</td>
+            <td class="wide-only number">৳{{ row.amount | number: '1.0-2' }}</td>
+            <td><app-vendor-return-status [status]="row.statusId" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="list.total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="size()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="list.turn($event)"
+  />
+}

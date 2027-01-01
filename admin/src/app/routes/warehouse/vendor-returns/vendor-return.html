@@ -1,0 +1,127 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="reload()" />
+} @else if (data(); as data) {
+  <div class="top">
+    <a matButton routerLink="/warehouse/vendor-returns">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'vendor_return.all' | translate }}
+    </a>
+  </div>
+
+  <section class="card">
+    <div class="head">
+      <h2>{{ data.vendorName }}</h2>
+      <app-vendor-return-status [status]="data.statusId" />
+    </div>
+    <dl>
+      <div>
+        <dt>{{ 'purchase.code' | translate }}</dt>
+        <dd>{{ data.code }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'transfer.date' | translate }}</dt>
+        <dd>{{ data.createdAt | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'vendor.phone' | translate }}</dt>
+        <dd>{{ data.vendorPhone }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'vendor_return.from_store' | translate }}</dt>
+        <dd>{{ data.storeName }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'vendor_return.pieces' | translate }}</dt>
+        <dd>{{ data.pieces }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'vendor_return.amount' | translate }}</dt>
+        <dd>৳{{ data.amount | number: '1.0-2' }}</dd>
+      </div>
+      @if (data.createdBy) {
+        <div>
+          <dt>{{ 'purchase.created_by' | translate }}</dt>
+          <dd>{{ data.createdBy }}</dd>
+        </div>
+      }
+      @if (data.closedBy) {
+        <div>
+          <dt>{{ 'vendor_return.closed_by' | translate }}</dt>
+          <dd>{{ data.closedBy }}, {{ data.closedAt | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+      }
+    </dl>
+    @if (data.reason) {
+      <p>{{ data.reason }}</p>
+    }
+    @if (open() && !data.canChange) {
+      <p class="muted">{{ 'vendor_return.other_store' | translate: { store: data.storeName } }}</p>
+    }
+  </section>
+
+  @if (works()) {
+    <section class="card">
+      <h2>{{ 'vendor_return.scan_title' | translate }}</h2>
+      <p class="muted">{{ 'vendor_return.scan_hint' | translate }}</p>
+      <app-scan-box [work]="add" />
+      <div class="buttons">
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="busy() || data.pieces === 0"
+          (click)="act('handover')"
+        >
+          {{ 'vendor_return.handover' | translate }}
+        </button>
+        <button matButton type="button" [disabled]="busy()" (click)="act('cancel')">
+          {{ 'vendor_return.cancel' | translate }}
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (data.items.length) {
+    <div class="table-box">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{{ 'product.product' | translate }}</th>
+            <th class="wide-only">{{ 'purchase.one' | translate }}</th>
+            <th class="number">{{ 'vendor_return.amount' | translate }}</th>
+            @if (works()) {
+              <th></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of data.items; track item.uid) {
+            <tr>
+              <td>
+                {{ item.productName }}
+                <span class="muted sku">{{ item.uid }}</span>
+                @if (item.isDamaged) {
+                  <span class="pill" style="--k: var(--c3)">
+                    {{ 'vendor_return.damaged' | translate }}
+                  </span>
+                }
+              </td>
+              <td class="wide-only muted">{{ item.poCode }}</td>
+              <td class="number">৳{{ item.price | number: '1.0-2' }}</td>
+              @if (works()) {
+                <td class="number">
+                  <button matButton type="button" [disabled]="busy()" (click)="takeOut(item.uid)">
+                    {{ 'vendor_return.back' | translate }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (open()) {
+    <p class="muted">{{ 'vendor_return.empty' | translate }}</p>
+  }
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

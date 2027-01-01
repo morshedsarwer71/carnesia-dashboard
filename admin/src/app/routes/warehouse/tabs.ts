@@ -5,5 +5,10 @@ export const TABS = [
   { path: 'transfers', name: 'transfer.title', permission: 'transfers.view' },
   { path: 'pieces', name: 'piece.title', permission: 'stock.scan' },
   { path: 'counts', name: 'count.title', permission: 'cycle-counts.scan' },
+  {
+    path: 'vendor-returns',
+    name: 'vendor_return.title',
+    permission: 'purchase-orders.view',
+  },
   { path: 'vendors', name: 'vendor.title', permission: 'vendors.list' },
 ];
