@@ -41,6 +41,11 @@ export const routes: Routes = [
         canActivate: [needs('bins.lookup', 'purchase-orders.view', 'vendors.list')],
         loadChildren: () => import('./routes/warehouse/warehouse.routes').then(m => m.routes),
       },
+      {
+        path: 'orders',
+        canActivate: [needs('orders.view')],
+        loadChildren: () => import('./routes/orders/orders.routes').then(m => m.routes),
+      },
       ...COMING_SOON.map(item => ({
         path: item.route.slice(1),
         title: `menu.${item.name}`,

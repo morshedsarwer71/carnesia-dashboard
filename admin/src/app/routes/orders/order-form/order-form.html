@@ -1,0 +1,246 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (data.hasValue()) {
+  <form (submit)="$event.preventDefault(); save()" (input)="touch()">
+    <section class="card">
+      <h2>{{ 'order.customer' | translate }}</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'order.phone' | translate }}</mat-label>
+          <input
+            #number
+            matInput
+            type="tel"
+            inputmode="tel"
+            autocomplete="off"
+            maxlength="20"
+            [readonly]="!!code()"
+            [value]="phone()"
+            (input)="phone.set(number.value)"
+          />
+          <mat-hint>{{ 'order.phone_hint' | translate }}</mat-hint>
+        </mat-form-field>
+        @if (addresses().length) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'order.address' | translate }}</mat-label>
+            <mat-select [value]="addressId()" (valueChange)="addressId.set($event); touch()">
+              @for (address of addresses(); track address.id) {
+                <mat-option [value]="address.id">
+                  {{ address.name }}, {{ address.street }}, {{ address.zone }}
+                </mat-option>
+              }
+              <mat-option [value]="newAddress">{{ 'order.new_address' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
+      </div>
+      @if (customer(); as known) {
+        <p class="known">
+          <strong>{{ known.name }}</strong>
+          · {{ 'order.earlier' | translate: { count: known.orders } }}
+          @if (known.failedOrders) {
+            <span class="risk">
+              ({{ 'order.failed' | translate: { count: known.failedOrders } }})
+            </span>
+          }
+        </p>
+      } @else if (mobile() && lookUp.isLoading()) {
+        <p class="muted" role="status">{{ 'loading' | translate }}</p>
+      } @else if (mobile() && lookUp.hasValue() && !code()) {
+        <p class="muted">{{ 'order.new_customer' | translate }}</p>
+      } @else if (tried() && !mobile()) {
+        <p class="wrong-text">{{ 'order.phone_wrong' | translate }}</p>
+      }
+
+      @if (addressId() === newAddress) {
+        <div class="fields">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'order.name' | translate }}</mat-label>
+            <input
+              #who
+              matInput
+              autocomplete="off"
+              maxlength="100"
+              [value]="name()"
+              (input)="name.set(who.value)"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'area.district' | translate }}</mat-label>
+            <mat-select
+              [value]="districtId()"
+              (valueChange)="districtId.set($event); zoneId.set(null); touch()"
+            >
+              @for (district of districts(); track district[0]) {
+                <mat-option [value]="district[0]">{{ district[1] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'area.one' | translate }}</mat-label>
+            <mat-select
+              [disabled]="!districtId()"
+              [value]="zoneId()"
+              (valueChange)="zoneId.set($event); touch()"
+            >
+              @for (area of areas(); track area.zoneId) {
+                <mat-option [value]="area.zoneId">{{ area.zone }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="whole">
+            <mat-label>{{ 'order.street' | translate }}</mat-label>
+            <input
+              #road
+              matInput
+              autocomplete="off"
+              maxlength="500"
+              [value]="street()"
+              (input)="street.set(road.value)"
+            />
+          </mat-form-field>
+        </div>
+        @if (data.value().areas.length === 0) {
+          <p class="wrong-text">
+            {{ 'order.no_areas' | translate }}
+            <a routerLink="/orders/areas">{{ 'area.title' | translate }}</a>
+          </p>
+        } @else if (tried() && !(name().trim() && street().trim() && zoneId())) {
+          <p class="wrong-text">{{ 'order.address_needed' | translate }}</p>
+        }
+      }
+    </section>
+
+    <section class="card">
+      <h2>{{ 'purchase.products' | translate }}</h2>
+      <app-product-picker inStock [find]="find" [taken]="taken()" (chosen)="add($event)" />
+      @for (line of lines(); track line.productCode) {
+        <div class="line">
+          <div class="what">
+            {{ line.productName }}
+            <small class="muted">
+              {{ line.price | taka }}
+              @if (line.stock !== null) {
+                · {{ 'variant.stock' | translate: { count: line.stock } }}
+              }
+            </small>
+          </div>
+          <label>
+            {{ 'purchase.quantity' | translate }}
+            <input
+              #quantity
+              type="number"
+              inputmode="numeric"
+              min="1"
+              [class.wrong]="wrong(line)"
+              [value]="line.quantity"
+              (input)="setQuantity(line.productCode, amountOf(quantity.value))"
+            />
+          </label>
+          <span class="price">{{ line.price * (line.quantity ?? 0) | taka }}</span>
+          <button
+            matIconButton
+            type="button"
+            [attr.aria-label]="'purchase.leave_out' | translate: { name: line.productName }"
+            (click)="remove(line.productCode)"
+          >
+            <mat-icon svgIcon="close" />
+          </button>
+        </div>
+      } @empty {
+        <p [class]="tried() ? 'wrong-text' : 'muted'">{{ 'purchase.choose' | translate }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>{{ 'order.how' | translate }}</h2>
+      <div class="fields">
+        @if (!code()) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'order.source' | translate }}</mat-label>
+            <mat-select [value]="source()" (valueChange)="source.set($event); touch()">
+              @for (option of sources; track option) {
+                <mat-option [value]="option">{{ 'order.source_' + option | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'order.delivery' | translate }}</mat-label>
+            <mat-select [value]="isExpress()" (valueChange)="isExpress.set($event); touch()">
+              <mat-option [value]="false">{{ 'order.regular' | translate }}</mat-option>
+              <mat-option [value]="true">{{ 'order.express' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'order.coupon' | translate }}</mat-label>
+          <input
+            #voucher
+            matInput
+            autocomplete="off"
+            maxlength="50"
+            [value]="coupon()"
+            (change)="coupon.set(voucher.value)"
+          />
+        </mat-form-field>
+        @if (!code()) {
+          <mat-form-field appearance="outline" class="whole">
+            <mat-label>{{ 'order.instructions' | translate }}</mat-label>
+            <input
+              #wish
+              matInput
+              autocomplete="off"
+              maxlength="1000"
+              [value]="instructions()"
+              (input)="instructions.set(wish.value)"
+            />
+          </mat-form-field>
+        }
+      </div>
+
+      @if (refusal()) {
+        <p class="wrong-text" role="alert">{{ refusal() }}</p>
+      } @else if (quote.error()) {
+        <p class="wrong-text" role="alert">{{ 'order.no_price' | translate }}</p>
+      } @else if (cost(); as cost) {
+        <div class="sums" aria-live="polite">
+          <div>
+            <span>{{ 'order.subtotal' | translate }}</span>
+            <span>{{ cost.subtotal | taka }}</span>
+          </div>
+          @if (cost.discount) {
+            <div>
+              <span>{{ 'order.discount' | translate }}</span>
+              <span>−{{ cost.discount | taka }}</span>
+            </div>
+          }
+          <div>
+            <span>{{ 'order.delivery' | translate }}</span>
+            <span>{{ cost.delivery | taka }}</span>
+          </div>
+          <div class="all">
+            <span>{{ 'purchase.total' | translate }}</span>
+            <span>{{ cost.total | taka }}</span>
+          </div>
+        </div>
+      } @else if (code()) {
+        <div class="sums">
+          <div class="all">
+            <span>{{ 'order.subtotal' | translate }}</span>
+            <span>{{ subtotal() | taka }}</span>
+          </div>
+        </div>
+        <p class="muted">{{ 'order.change_hint' | translate }}</p>
+      }
+    </section>
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        {{ (saving() ? 'form.saving' : code() ? 'form.save' : 'order.take') | translate }}
+      </button>
+      <a matButton [routerLink]="back()">{{ 'cancel' | translate }}</a>
+    </div>
+  </form>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

@@ -49,7 +49,7 @@
     @if (from(); as from) {
       <section class="card">
         <h2>{{ 'purchase.products' | translate }}</h2>
-        <app-product-picker inStock [storeId]="from" [taken]="taken()" (chosen)="add($event)" />
+        <app-product-picker inStock [find]="find()" [taken]="taken()" (chosen)="add($event)" />
         @for (line of lines(); track line.productCode) {
           <div class="line">
             <div class="what">

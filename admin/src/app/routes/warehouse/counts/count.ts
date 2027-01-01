@@ -35,7 +35,7 @@ import { CountStatus } from '../warehouse.models';
   ],
   providers: [{ provide: MatPaginatorIntl, useClass: PaginatorTexts }],
   templateUrl: './count.html',
-  styleUrl: '../details.scss',
+  styleUrl: '../../../shared/details.scss',
 })
 export class Count {
   private readonly api = inject(WarehouseApi);

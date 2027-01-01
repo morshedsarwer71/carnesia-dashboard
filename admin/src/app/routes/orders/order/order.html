@@ -1,0 +1,257 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="reload()" />
+} @else if (order(); as order) {
+  @let may = can()!;
+  <div class="top">
+    <a matButton routerLink="/orders">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'order.all' | translate }}
+    </a>
+  </div>
+
+  <section class="card">
+    <div class="head">
+      <h2>{{ order.code }}</h2>
+      <app-order-status [status]="order.statusId" [onHold]="order.onHold" />
+    </div>
+    @if (order.holdReason) {
+      <p class="held">{{ order.holdReason }}</p>
+    }
+    <dl>
+      <div>
+        <dt>{{ 'transfer.date' | translate }}</dt>
+        <dd>{{ order.orderedAt | date: 'dd/MM/yyyy, h:mm a' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'order.source' | translate }}</dt>
+        <dd>{{ sourceText(order.source) | translate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'order.delivery' | translate }}</dt>
+        <dd>{{ (order.isExpress ? 'order.express' : 'order.regular') | translate }}</dd>
+      </div>
+      @if (!isCancelled()) {
+        <div>
+          <dt>{{ 'order.to_collect' | translate }}</dt>
+          <dd>
+            <strong>{{ order.toCollect | taka }}</strong>
+            @if (order.isPaid) {
+              ({{ 'order.paid' | translate }})
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+    @if (order.instructions) {
+      <p>
+        <span class="muted">{{ 'order.instructions' | translate }}:</span>
+        {{ order.instructions }}
+      </p>
+    }
+    @if (may.verify || may.hold || may.release || may.change || may.reopen || may.cancel) {
+      <div class="buttons">
+        @if (may.verify) {
+          <button matButton="filled" type="button" [disabled]="busy()" (click)="verify()">
+            {{ 'order.verify' | translate }}
+          </button>
+        }
+        @if (may.change) {
+          <a matButton="outlined" [routerLink]="['/orders', order.code, 'change']">
+            {{ 'order.change' | translate }}
+          </a>
+        }
+        @if (may.hold) {
+          <button matButton="outlined" type="button" [disabled]="busy()" (click)="hold()">
+            {{ 'order.hold' | translate }}
+          </button>
+        }
+        @if (may.release) {
+          <button matButton="outlined" type="button" [disabled]="busy()" (click)="release()">
+            {{ 'order.release' | translate }}
+          </button>
+        }
+        @if (may.reopen) {
+          <button matButton="outlined" type="button" [disabled]="busy()" (click)="reopen()">
+            {{ 'order.reopen' | translate }}
+          </button>
+        }
+        @if (may.cancel) {
+          <button matButton type="button" [disabled]="busy()" (click)="cancel()">
+            {{ 'order.cancel' | translate }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <h2>{{ 'order.customer' | translate }}</h2>
+    <dl>
+      <div>
+        <dt>{{ 'order.name' | translate }}</dt>
+        <dd>{{ order.address.name }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'order.phone' | translate }}</dt>
+        <dd>
+          <a [href]="'tel:' + order.address.phoneNumber">{{ order.address.phoneNumber }}</a>
+          @if (order.accountPhone && order.accountPhone !== order.address.phoneNumber) {
+            <br />
+            <a [href]="'tel:' + order.accountPhone">{{ order.accountPhone }}</a>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'order.address' | translate }}</dt>
+        <dd>
+          {{ order.address.street }}
+          <br />
+          {{ order.address.zone }}, {{ order.address.district }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'order.of_customer' | translate }}</dt>
+        <dd>
+          {{ order.ordersOfCustomer }}
+          @if (order.failedOrdersOfCustomer) {
+            <span class="risk">
+              ({{ 'order.failed' | translate: { count: order.failedOrdersOfCustomer } }})
+            </span>
+          }
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'product.product' | translate }}</th>
+          <th class="wide-only number">{{ 'product.price' | translate }}</th>
+          <th class="number">{{ 'purchase.quantity' | translate }}</th>
+          <th class="number">{{ 'purchase.total' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of order.items; track item.productId) {
+          <tr>
+            <td>
+              <div class="product">
+                @if (item.imageUrl) {
+                  <img alt="" loading="lazy" [src]="item.imageUrl | pictureUrl" />
+                }
+                <span>
+                  {{ item.productName }}
+                  <span class="muted sku">{{ item.sku }}</span>
+                </span>
+              </div>
+            </td>
+            <td class="wide-only number">{{ item.price | taka }}</td>
+            <td class="number">{{ item.quantity }}</td>
+            <td class="number">{{ item.price * item.quantity | taka }}</td>
+          </tr>
+        }
+        @for (combo of order.combos; track combo.comboCode) {
+          <tr>
+            <td>
+              {{ combo.name }}
+              @for (part of combo.products; track part.productId) {
+                <span class="muted sku">{{ part.quantity }} × {{ part.productName }}</span>
+              }
+            </td>
+            <td class="wide-only number">{{ combo.price | taka }}</td>
+            <td class="number">{{ combo.quantity }}</td>
+            <td class="number">{{ combo.price * combo.quantity | taka }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <section class="card">
+    <div class="sums">
+      <div>
+        <span>{{ 'order.subtotal' | translate }}</span>
+        <span>{{ order.subtotal | taka }}</span>
+      </div>
+      @if (order.discount) {
+        <div>
+          <span>
+            {{ 'order.discount' | translate }}
+            @if (order.coupon) {
+              <span class="muted">({{ order.coupon }})</span>
+            }
+          </span>
+          <span>−{{ order.discount | taka }}</span>
+        </div>
+      }
+      <div>
+        <span>{{ 'order.delivery' | translate }}</span>
+        <span>{{ order.delivery | taka }}</span>
+      </div>
+      <div class="all">
+        <span>{{ 'purchase.total' | translate }}</span>
+        <span>{{ order.total | taka }}</span>
+      </div>
+      @if (order.returnedAmount) {
+        <div>
+          <span>{{ 'order.returned' | translate }}</span>
+          <span>{{ order.returnedAmount | taka }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="parts">
+    <section class="card">
+      <h2>{{ 'order.notes' | translate }}</h2>
+      @if (may.note) {
+        <form class="note" (submit)="$event.preventDefault(); addNote()">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <input
+              #box
+              matInput
+              maxlength="500"
+              [attr.aria-label]="'order.new_note' | translate"
+              [placeholder]="'order.new_note' | translate"
+              [value]="note()"
+              (input)="note.set(box.value)"
+            />
+          </mat-form-field>
+          <button matButton="outlined" type="submit" [disabled]="busy() || !note().trim()">
+            {{ 'order.note' | translate }}
+          </button>
+        </form>
+      }
+      @if (order.notes.length) {
+        <ul>
+          @for (item of order.notes; track item.id) {
+            <li class="note-text">
+              {{ item.text }}
+              <small>{{ item.by }} · {{ item.at | date: 'dd/MM/yyyy, h:mm a' }}</small>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">{{ 'order.no_notes' | translate }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>{{ 'order.history' | translate }}</h2>
+      <ol>
+        @for (event of order.history; track $index) {
+          <li>
+            {{ eventText(event.statusId) | translate }}
+            <small>{{ event.by }} · {{ event.at | date: 'dd/MM/yyyy, h:mm a' }}</small>
+          </li>
+        } @empty {
+          <li class="muted">{{ 'piece.no_history' | translate }}</li>
+        }
+      </ol>
+    </section>
+  </div>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

@@ -65,7 +65,7 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
       </div>
     }
   `,
-  styleUrl: '../lines.scss',
+  styleUrl: '../../../shared/lines.scss',
 })
 export class ShelfStep {
   private readonly api = inject(WarehouseApi);

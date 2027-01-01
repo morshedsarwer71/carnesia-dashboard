@@ -24,28 +24,6 @@ import { TABS } from './tabs';
     </nav>
     <router-outlet />
   `,
-  styles: `
-    .tabs {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--line);
-    }
-
-    a {
-      flex: none;
-      padding: 11px 14px;
-      font-weight: 600;
-      color: var(--mut);
-      text-decoration: none;
-      border-bottom: 3px solid transparent;
-    }
-
-    .on {
-      color: var(--ink);
-      border-color: var(--pri);
-    }
-  `,
 })
 export class Warehouse {
   private readonly auth = inject(AuthService);

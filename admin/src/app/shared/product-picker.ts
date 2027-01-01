@@ -1,25 +1,25 @@
-import {
-  Component,
-  booleanAttribute,
-  inject,
-  input,
-  output,
-  resource,
-  signal,
-} from '@angular/core';
+import { Component, booleanAttribute, input, output, resource, signal } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
-import { WarehouseApi } from './warehouse.api';
-import { StockLine } from './warehouse.models';
+import { TakaPipe } from './taka.pipe';
 
 const SEARCH_DELAY = 300;
+
+export interface Pickable {
+  productCode: string;
+  productName: string;
+  sku: string;
+  /** Null when it has no stock of its own, as a combo. */
+  stock: number | null;
+  price?: number;
+}
 
 /** Finds products by name, SKU or code and gives the one that is chosen. */
 @Component({
   selector: 'app-product-picker',
-  imports: [MatFormFieldModule, MatIconModule, MatInputModule, TranslatePipe],
+  imports: [MatFormFieldModule, MatIconModule, MatInputModule, TakaPipe, TranslatePipe],
   template: `
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-icon matPrefix svgIcon="search" />
@@ -36,19 +36,26 @@ const SEARCH_DELAY = 300;
     @if (word()) {
       @if (found.hasValue()) {
         <ul>
-          @for (product of found.value(); track product.productId) {
+          @for (product of found.value(); track product.productCode) {
             <li>
               <button
                 type="button"
-                [disabled]="taken().includes(product.productCode) || (inStock() && !product.stock)"
+                [disabled]="
+                  taken().includes(product.productCode) || (inStock() && product.stock === 0)
+                "
                 (click)="choose(product); box.value = ''"
               >
                 <mat-icon svgIcon="add" />
                 <span>
                   {{ product.productName }}
                   <small class="muted">
-                    {{ product.sku }} ·
-                    {{ 'variant.stock' | translate: { count: product.stock } }}
+                    {{ product.sku }}
+                    @if (product.stock !== null) {
+                      · {{ 'variant.stock' | translate: { count: product.stock } }}
+                    }
+                    @if (product.price !== undefined) {
+                      · {{ product.price | taka }}
+                    }
                   </small>
                 </span>
               </button>
@@ -114,21 +121,19 @@ const SEARCH_DELAY = 300;
     }
   `,
 })
-export class ProductPicker {
-  private readonly api = inject(WarehouseApi);
-
-  /** Shows the stock of this store. Null: of all stores. */
-  readonly storeId = input<number | null>(null);
+export class ProductPicker<T extends Pickable> {
+  /** Looks up what fits. Another function searches again. */
+  readonly find = input.required<(text: string) => Promise<T[]>>();
   /** Only products that are in stock can be chosen. */
   readonly inStock = input(false, { transform: booleanAttribute });
   /** The codes that are chosen already. */
   readonly taken = input.required<string[]>();
-  readonly chosen = output<StockLine>();
+  readonly chosen = output<T>();
 
   protected readonly word = signal('');
   protected readonly found = resource({
-    params: () => (this.word() ? { text: this.word(), storeId: this.storeId() } : undefined),
-    loader: ({ params }) => this.api.findProducts(params.text, params.storeId),
+    params: () => (this.word() ? { text: this.word(), find: this.find() } : undefined),
+    loader: ({ params }) => params.find(params.text),
   });
   private typing?: ReturnType<typeof setTimeout>;
 
@@ -137,7 +142,7 @@ export class ProductPicker {
     this.typing = setTimeout(() => this.word.set(text.trim()), SEARCH_DELAY);
   }
 
-  protected choose(product: StockLine) {
+  protected choose(product: T) {
     clearTimeout(this.typing);
     this.word.set('');
     this.chosen.emit(product);

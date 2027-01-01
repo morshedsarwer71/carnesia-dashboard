@@ -1,0 +1,86 @@
+<div>
+  <a matButton routerLink="/orders">
+    <mat-icon svgIcon="arrow_back" />
+    {{ 'order.all' | translate }}
+  </a>
+</div>
+
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'area.search' | translate"
+      [placeholder]="'area.search' | translate"
+      (input)="text.set(box.value)"
+    />
+  </mat-form-field>
+  <span class="fill"></span>
+  @if (canEdit) {
+    <button matButton="filled" type="button" (click)="edit(null)">
+      <mat-icon svgIcon="add" />
+      {{ 'area.add' | translate }}
+    </button>
+  }
+</div>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="areas.reload()" />
+} @else if (!areas.hasValue()) {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+} @else if (found().length === 0) {
+  <div class="empty">
+    <mat-icon svgIcon="receipt_long" />
+    <p>{{ (text().trim() ? 'area.none_found' : 'area.none_yet') | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'area.one' | translate }}</th>
+          <th class="number">{{ 'order.regular' | translate }}</th>
+          <th class="number">{{ 'order.express' | translate }}</th>
+          @if (canEdit) {
+            <th class="actions"></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (area of found(); track area.zoneId) {
+          <tr>
+            <td>
+              {{ area.zone }}
+              <br />
+              <span class="muted">{{ area.district }}</span>
+            </td>
+            <td class="number">
+              {{ area.regularPrice | taka }}
+              <br />
+              <span class="muted">{{ 'area.days' | translate: { count: area.regularDays } }}</span>
+            </td>
+            <td class="number">
+              {{ area.expressPrice | taka }}
+              <br />
+              <span class="muted">{{ 'area.days' | translate: { count: area.expressDays } }}</span>
+            </td>
+            @if (canEdit) {
+              <td class="actions">
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="('area.edit' | translate) + ': ' + area.zone"
+                  (click)="edit(area)"
+                >
+                  <mat-icon svgIcon="edit" />
+                </button>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

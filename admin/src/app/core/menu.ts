@@ -30,7 +30,6 @@ const MENU: MenuItem[] = [
     name: 'orders',
     icon: 'receipt_long',
     permissions: ['orders.view'],
-    soon: true,
     onPhoneBar: true,
   },
   {
