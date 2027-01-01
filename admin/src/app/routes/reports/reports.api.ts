@@ -1,0 +1,79 @@
+import { HttpClient, HttpContext, httpResource } from '@angular/common/http';
+import { Service, Signal, inject } from '@angular/core';
+import { SHOWS_OWN_ERROR } from '@core/api.interceptors';
+import { firstValueFrom } from 'rxjs';
+
+const API = '/api/v1/admin/reports';
+
+/** profit = sales - discount - returned - cost. Cost and profit are null for those who may not see them. */
+export interface Figures {
+  pieces: number;
+  returnedPieces: number;
+  sales: number;
+  discount: number;
+  returned: number;
+  net: number;
+  cost: number | null;
+  profit: number | null;
+}
+
+export interface SalesRow extends Figures {
+  /** A day, a month, a product code, the number of a store, brand or category, or "online". */
+  key: string;
+  name: string | null;
+  sku: string | null;
+}
+
+export interface SalesReport {
+  from: string;
+  to: string;
+  total: Figures;
+  rows: SalesRow[];
+  count: number;
+}
+
+export interface StockRow {
+  productCode: string;
+  name: string;
+  sku: string;
+  stock: number;
+  sold: number;
+  daysLeft: number | null;
+  cost: number | null;
+  value: number | null;
+}
+
+export interface StockReport {
+  pieces: number;
+  value: number | null;
+  rows: StockRow[];
+  count: number;
+}
+
+export type Query = Record<string, string | number | boolean>;
+const given = (query: Query) => Object.fromEntries(Object.entries(query).filter(x => x[1] !== ''));
+
+@Service()
+export class ReportsApi {
+  private readonly http = inject(HttpClient);
+
+  sales = (query: Signal<Query | undefined>) => this.load<SalesReport>('sales/summary', query);
+  stock = (query: Signal<Query | undefined>) => this.load<StockReport>('stock/summary', query);
+  /** With every row, for a file. */
+  allOf = <T>(report: 'sales' | 'stock', query: Query) =>
+    firstValueFrom(
+      this.http.get<T>(`${API}/${report}/summary`, { params: { ...given(query), all: true } })
+    );
+
+  private load = <T>(path: string, query: Signal<Query | undefined>) =>
+    httpResource<T>(() => {
+      const params = query();
+      return (
+        params && {
+          url: `${API}/${path}`,
+          params: given(params),
+          context: new HttpContext().set(SHOWS_OWN_ERROR, true),
+        }
+      );
+    });
+}

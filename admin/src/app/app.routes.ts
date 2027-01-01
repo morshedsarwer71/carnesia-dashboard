@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { adminOnly, loggedIn, loggedOut, needs } from '@core/guards';
-import { COMING_SOON } from '@core/menu';
 
 export const routes: Routes = [
   {
@@ -116,12 +115,11 @@ export const routes: Routes = [
         canActivate: [needs('orders.view')],
         loadChildren: () => import('./routes/orders/orders.routes').then(m => m.routes),
       },
-      ...COMING_SOON.map(item => ({
-        path: item.route.slice(1),
-        title: `menu.${item.name}`,
-        canActivate: [needs(...item.permissions)],
-        loadComponent: () => import('./routes/soon/soon').then(m => m.Soon),
-      })),
+      {
+        path: 'reports',
+        canActivate: [needs('reports.revenue', 'reports.stock')],
+        loadChildren: () => import('./routes/reports/reports.routes').then(m => m.routes),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
