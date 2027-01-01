@@ -1,0 +1,161 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'product.search' | translate"
+      [placeholder]="'product.search' | translate"
+      [value]="text()"
+      (input)="search(box.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-select
+      canSelectNullableOptions
+      [attr.aria-label]="'product.brand' | translate"
+      [value]="brand()"
+      (valueChange)="filter({ brand: $event })"
+    >
+      <mat-option [value]="null">{{ 'product.all_brands' | translate }}</mat-option>
+      @if (brands.hasValue()) {
+        @for (option of brands.value(); track option.brandId) {
+          <mat-option [value]="option.brandId">{{ option.name }}</mat-option>
+        }
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-select
+      canSelectNullableOptions
+      [attr.aria-label]="'product.shown_on_website' | translate"
+      [value]="published() ?? null"
+      (valueChange)="filter({ published: $event })"
+    >
+      <mat-option [value]="null">{{ 'product.shown_or_hidden' | translate }}</mat-option>
+      <mat-option value="yes">{{ 'product.shown' | translate }}</mat-option>
+      <mat-option value="no">{{ 'product.hidden' | translate }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <span class="fill"></span>
+
+  <a matButton="filled" routerLink="/products/new">
+    <mat-icon svgIcon="add" />
+    {{ 'product.add' | translate }}
+  </a>
+</div>
+
+@if (problem()) {
+  <div class="empty" role="alert">
+    <mat-icon svgIcon="cloud_off" />
+    <p>{{ problem() }}</p>
+    <button matButton="filled" type="button" (click)="list.reload()">
+      {{ 'try_again' | translate }}
+    </button>
+  </div>
+} @else if (rows().length === 0 && !list.isLoading()) {
+  <div class="empty">
+    <mat-icon svgIcon="inventory_2" />
+    <p>{{ (filtered() ? 'product.none_found' : 'product.none_yet') | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box" [class.loading]="list.isLoading()" [attr.aria-busy]="list.isLoading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'product.product' | translate }}</th>
+          <th class="wide-only">{{ 'product.sku' | translate }}</th>
+          <th class="desktop-only">{{ 'product.brand' | translate }}</th>
+          <th class="wide-only number">{{ 'product.mrp' | translate }}</th>
+          <th class="number">{{ 'product.price' | translate }}</th>
+          <th>{{ 'product.stock' | translate }}</th>
+          <th>
+            <span class="cdk-visually-hidden">{{ 'product.actions' | translate }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (product of rows(); track product.productId) {
+          <tr>
+            <td>
+              <a class="name" [routerLink]="['/products', product.productId]">
+                @if (product.imageUrl) {
+                  <img
+                    [src]="product.imageUrl | pictureUrl"
+                    alt=""
+                    width="38"
+                    height="38"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                } @else {
+                  <span class="no-picture"></span>
+                }
+                <span>
+                  {{ product.productName }}
+                  @if (!product.isPublish) {
+                    <span class="hidden-mark">{{ 'product.hidden' | translate }}</span>
+                  }
+                </span>
+              </a>
+            </td>
+            <td class="wide-only muted">{{ product.sku }}</td>
+            <td class="desktop-only">{{ product.brand }}</td>
+            <td class="wide-only number muted">{{ product.mrp | taka }}</td>
+            <td class="number">{{ product.salesPrice | taka }}</td>
+            <td>
+              @let level = stockLevel(product.stock);
+              <span class="pill" [class]="level">
+                {{ 'product.stock_' + level | translate: { count: product.stock } }}
+              </span>
+            </td>
+            <td class="actions">
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'product.actions_for' | translate: { name: product.productName }"
+                [matMenuTriggerFor]="actions"
+                [matMenuTriggerData]="{ product }"
+              >
+                <mat-icon svgIcon="more_vert" />
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="page() - 1"
+    [pageSize]="size()"
+    [pageSizeOptions]="[25, 50, 100]"
+    (page)="turn($event)"
+  />
+}
+
+<mat-menu #actions="matMenu" xPosition="before">
+  <ng-template matMenuContent let-product="product">
+    <a mat-menu-item [routerLink]="['/products', product.productId]">
+      <mat-icon svgIcon="edit" />
+      <span>{{ 'product.edit' | translate }}</span>
+    </a>
+    @if (canPublish) {
+      <button mat-menu-item (click)="togglePublished(product)">
+        <mat-icon [svgIcon]="product.isPublish ? 'visibility_off' : 'visibility'" />
+        <span>{{ (product.isPublish ? 'product.hide' : 'product.show') | translate }}</span>
+      </button>
+    }
+    @if (canDelete) {
+      <button mat-menu-item (click)="remove(product)">
+        <mat-icon svgIcon="delete" />
+        <span>{{ 'delete' | translate }}</span>
+      </button>
+    }
+  </ng-template>
+</mat-menu>

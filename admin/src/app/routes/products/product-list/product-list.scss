@@ -1,0 +1,46 @@
+.name {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  img,
+  .no-picture {
+    flex: none;
+    width: var(--picture);
+    height: var(--picture);
+    object-fit: cover;
+    background: var(--tile);
+    border-radius: min(var(--radius), 10px);
+  }
+}
+
+.hidden-mark {
+  display: inline-block;
+  padding: 0 7px;
+  margin-inline-start: 4px;
+  font-size: 12.5px;
+  color: var(--mut);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+
+.pill {
+  &.in {
+    --k: var(--c4);
+  }
+
+  &.low {
+    --k: var(--c2);
+  }
+
+  &.out {
+    --k: var(--c3);
+  }
+}

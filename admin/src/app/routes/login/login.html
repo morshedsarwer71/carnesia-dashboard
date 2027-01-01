@@ -1,0 +1,47 @@
+<main>
+  <form class="card" [formGroup]="form" (ngSubmit)="login()">
+    <h1>{{ 'login.title' | translate }}</h1>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'login.username' | translate }}</mat-label>
+      <input
+        matInput
+        formControlName="username"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+      />
+      <mat-error>{{ 'form.required' | translate }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'login.password' | translate }}</mat-label>
+      <input
+        matInput
+        formControlName="password"
+        autocomplete="current-password"
+        [type]="showPassword() ? 'text' : 'password'"
+      />
+      <button
+        matIconButton
+        matSuffix
+        type="button"
+        [attr.aria-label]="'login.show_password' | translate"
+        [attr.aria-pressed]="showPassword()"
+        (click)="showPassword.set(!showPassword())"
+      >
+        <mat-icon [svgIcon]="showPassword() ? 'visibility_off' : 'visibility'" />
+      </button>
+      <mat-error>{{ 'form.required' | translate }}</mat-error>
+    </mat-form-field>
+
+    <p class="problem" role="alert">{{ error() }}</p>
+
+    <button matButton="filled" type="submit" [disabled]="busy()">
+      {{ (busy() ? 'login.busy' : 'login.submit') | translate }}
+    </button>
+    <button matButton type="button" (click)="toggleLanguage()">
+      {{ settings.language() === 'en' ? 'বাংলা' : 'English' }}
+    </button>
+  </form>
+</main>

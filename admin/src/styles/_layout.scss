@@ -1,0 +1,280 @@
+// Menu, header and page. The side, top and bottom menus are the same links.
+
+app-root,
+app-admin-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+app-root > router-outlet {
+  display: none;
+}
+
+app-login {
+  overflow: auto;
+}
+
+.layout {
+  flex: 1;
+  min-height: 0;
+}
+
+.side {
+  border-inline-end: 1px solid var(--line) !important;
+
+  [data-style='soft'] &:not(.mat-drawer-over) {
+    height: auto;
+    margin: 16px 0 16px 16px;
+    border: 0 !important;
+    border-radius: var(--radius);
+
+    ~ .mat-drawer-content {
+      padding-inline-start: 16px;
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 68px;
+  padding: 0 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+
+  [data-style='ledger'] & {
+    min-height: 48px;
+    color: var(--ni);
+  }
+}
+
+.brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--on);
+  background: var(--pri);
+  border-radius: min(var(--radius), 10px);
+
+  [data-style='ledger'] & {
+    color: var(--nai);
+    background: var(--na);
+  }
+
+  [data-style='soft'] & {
+    color: #12312e;
+    background: #ffd45e;
+  }
+}
+
+.brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu {
+  display: flex;
+
+  a {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    color: var(--ni);
+    text-decoration: none;
+
+    &:hover {
+      background: color-mix(in srgb, var(--na) 45%, transparent);
+    }
+
+    &.active {
+      font-weight: 600;
+      color: var(--nai);
+      background: var(--na);
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+  }
+
+  .mat-icon {
+    flex: none;
+    width: 21px;
+    height: 21px;
+  }
+}
+
+.menu-side {
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 10px 16px;
+
+  a {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: min(var(--radius), 16px);
+  }
+
+  [data-style='soft'] & a {
+    min-height: 50px;
+  }
+}
+
+.topbar {
+  display: flex;
+  background: var(--nav);
+
+  app-menu {
+    min-width: 0;
+    overflow-x: auto;
+  }
+}
+
+.menu-top {
+  height: 100%;
+
+  a {
+    min-height: 48px;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+
+  .mat-icon {
+    display: none;
+  }
+}
+
+.menu-bottom {
+  background: var(--pan);
+  border-top: 1px solid var(--line);
+
+  a {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    min-width: 0;
+    min-height: 58px;
+    padding: 5px 2px calc(5px + env(safe-area-inset-bottom));
+    font-size: 12.5px;
+    color: var(--mut);
+
+    &.active {
+      color: var(--pri);
+      background: none;
+    }
+  }
+}
+
+.header {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 68px;
+  padding: 0 16px 0 24px;
+  border-bottom: 1px solid var(--line);
+
+  h1 {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .language {
+    flex: none;
+  }
+
+  [data-style='ledger'] & {
+    min-height: 48px;
+    padding: 0 8px 0 16px;
+  }
+
+  [data-style='soft'] & {
+    border-bottom: 0;
+  }
+}
+
+.page {
+  padding: var(--pad);
+
+  // The page's own element lays out its parts one under the other.
+  > :not(router-outlet) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+}
+
+.account-name {
+  display: grid;
+  padding: 8px 16px 12px;
+
+  span {
+    font-size: 13.5px;
+    color: var(--mut);
+  }
+}
+
+.mat-mdc-menu-content hr {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.hello {
+  margin: 0;
+  font-size: 17px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--gap);
+}
+
+.tile {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+
+  &:hover {
+    border-color: var(--pri);
+  }
+
+  span {
+    font-size: 13.5px;
+    color: var(--mut);
+  }
+}
+
+@media (width >= 720px) {
+  .phone-only {
+    display: none !important;
+  }
+}
+
+@media (width < 720px) {
+  .header,
+  [data-style='ledger'] .header {
+    min-height: 56px;
+    padding: 0 4px;
+  }
+
+  .page {
+    padding: 14px;
+  }
+}

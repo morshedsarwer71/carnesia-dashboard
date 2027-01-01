@@ -1,0 +1,25 @@
+main {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 16px;
+}
+
+form {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 380px);
+}
+
+h1 {
+  margin: 0 0 12px;
+}
+
+.problem {
+  margin: 0;
+  color: var(--c3);
+
+  &:empty {
+    display: none;
+  }
+}

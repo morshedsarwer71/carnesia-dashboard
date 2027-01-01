@@ -1,0 +1,224 @@
+// Parts that every module shares: cards, tables, toolbars, state pills and empty pages.
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font: 15px/1.45 var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1 {
+  font-size: var(--h1);
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--mut);
+}
+
+.fill {
+  flex: 1;
+}
+
+.boot {
+  display: grid;
+  gap: 12px;
+  place-content: center;
+  min-height: 100dvh;
+  margin: 0;
+  text-align: center;
+}
+
+.card {
+  display: grid;
+  gap: var(--gap);
+  padding: var(--pad);
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+
+  [data-style='soft'] & {
+    border-color: transparent;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+
+  .search {
+    flex: 0 1 280px;
+  }
+
+  mat-form-field:not(.search) {
+    width: 175px;
+  }
+
+  // Without a label over the line, the white behind the field shows where it ends.
+  .mat-mdc-text-field-wrapper {
+    background: var(--pan);
+    border-radius: var(--mat-sys-corner-extra-small);
+  }
+}
+
+.table-box {
+  overflow-x: auto;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: opacity 0.15s 0.2s;
+
+  &.loading {
+    opacity: 0.55;
+  }
+
+  [data-style='soft'] & {
+    border-color: transparent;
+  }
+}
+
+.table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+
+  th,
+  td {
+    height: var(--row);
+    padding: var(--cell);
+    text-align: start;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th {
+    height: 42px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--mut);
+    white-space: nowrap;
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .number {
+    text-align: end;
+  }
+
+  .actions {
+    width: 1px;
+    padding-inline: 0 4px;
+  }
+
+  [data-style='ledger'] & {
+    th {
+      height: 34px;
+      background: var(--tile);
+    }
+
+    tbody tr:nth-child(even) {
+      background: color-mix(in srgb, var(--tile) 50%, transparent);
+    }
+
+    .mat-mdc-icon-button {
+      --mat-icon-button-state-layer-size: var(--control);
+
+      width: var(--control);
+      height: var(--control);
+      padding: calc((var(--control) - 24px) / 2);
+    }
+  }
+}
+
+// A page sets --k to the colour of the state.
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--k);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--k) 13%, transparent);
+  border-radius: min(var(--radius), 99px);
+}
+
+.empty {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 56px 20px;
+  color: var(--mut);
+  text-align: center;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+
+  .mat-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  p {
+    max-width: 44ch;
+    margin: 0;
+  }
+}
+
+@media (width < 980px) {
+  .desktop-only {
+    display: none;
+  }
+}
+
+@media (width < 720px) {
+  .wide-only {
+    display: none;
+  }
+
+  .toolbar {
+    .search {
+      flex: 1 0 100%;
+    }
+
+    mat-form-field:not(.search) {
+      flex: 1;
+      width: 0;
+    }
+
+    .fill {
+      display: none;
+    }
+
+    > .mdc-button {
+      flex: 1 0 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

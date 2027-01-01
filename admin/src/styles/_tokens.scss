@@ -1,0 +1,93 @@
+// The three styles. Every page uses these names only, so a page never knows which style is on.
+// Each colour is light-dark(light, dark).
+
+[data-style='clean'] {
+  --bg: light-dark(#fff, #111113);
+  --pan: light-dark(#fff, #111113);
+  --ink: light-dark(#18181b, #f4f4f5);
+  --mut: light-dark(#5f5f68, #a5a5ae);
+  --line: light-dark(#e4e4e7, #2d2d32);
+  --pri: light-dark(#18181b, #f4f4f5);
+  --on: light-dark(#fff, #18181b);
+  --nav: light-dark(#f7f7f8, #18181b);
+  --ni: light-dark(#3f3f46, #c4c4cc);
+  --na: light-dark(#e4e4e7, #2d2d32);
+  --nai: light-dark(#18181b, #fff);
+  --tile: light-dark(#f4f4f5, #222226);
+  --c1: light-dark(#1d4ed8, #8ab4ff);
+  --c2: light-dark(#a15c00, #f2b84b);
+  --c3: light-dark(#6b21a8, #cf9bff);
+  --c4: light-dark(#15703c, #6fd996);
+  --font: 'Inter Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif;
+  --radius: 8px;
+  --button-radius: 8px;
+  --pad: 20px 24px;
+  --gap: 16px;
+  --row: 53px;
+  --cell: 7px 12px;
+  --picture: 38px;
+  --control: 44px;
+  --h1: 23px;
+}
+
+[data-style='ledger'] {
+  --bg: light-dark(#fff, #191416);
+  --pan: light-dark(#fff, #191416);
+  --ink: light-dark(#211a1c, #f4eef0);
+  --mut: light-dark(#5f5357, #b5a7ab);
+  --line: light-dark(#cfc6c8, #3f3438);
+  --pri: light-dark(#7a1f3b, #f295b0);
+  --on: light-dark(#fff, #3a0a1a);
+  --nav: light-dark(#7a1f3b, #4c1023);
+  --ni: light-dark(#f8e3e9, #f4d9e1);
+  --na: light-dark(#fff, #191416);
+  --nai: light-dark(#7a1f3b, #f6b5c8);
+  --tile: light-dark(#f5eef0, #2b2226);
+  --c1: light-dark(#1d4f91, #93bdf5);
+  --c2: light-dark(#8a5200, #f0bb66);
+  --c3: light-dark(#7a1f3b, #f295b0);
+  --c4: light-dark(#1c6b3a, #86d9a2);
+  --font: 'IBM Plex Sans', 'Noto Sans Bengali Variable', system-ui, sans-serif;
+  --radius: 2px;
+  --button-radius: 2px;
+  --pad: 12px 16px;
+  --gap: 12px;
+  --row: 38px;
+  --cell: 3px 10px;
+  --picture: 28px;
+  --control: 44px;
+  --h1: 18px;
+
+  @media (pointer: fine) {
+    --control: 36px;
+  }
+}
+
+[data-style='soft'] {
+  --bg: light-dark(#cfeae3, #0d2422);
+  --pan: light-dark(#fff, #173431);
+  --ink: light-dark(#12312e, #ecf8f5);
+  --mut: light-dark(#48645f, #a5c3bd);
+  --line: light-dark(#dcebe7, #284a46);
+  --pri: light-dark(#0b5f59, #ffd45e);
+  --on: light-dark(#fff, #2b2000);
+  --nav: light-dark(#fff, #173431);
+  --ni: light-dark(#2d4f4a, #cbe3de);
+  --na: #ffd45e;
+  --nai: light-dark(#12312e, #2b2000);
+  --tile: light-dark(#e9f6f2, #21443f);
+  --c1: light-dark(#0b5b85, #8fd0f5);
+  --c2: light-dark(#8c5000, #ffcb78);
+  --c3: light-dark(#8a2c62, #f5abd2);
+  --c4: light-dark(#0f6b3d, #8ce0ae);
+  --font: 'Nunito Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif;
+  --radius: 22px;
+  --button-radius: 99px;
+  --pad: 20px 24px;
+  --gap: 18px;
+  --row: 60px;
+  --cell: 8px 16px;
+  --picture: 42px;
+  --control: 46px;
+  --h1: 24px;
+}
