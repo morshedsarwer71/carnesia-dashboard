@@ -1,0 +1,69 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+}
+
+p {
+  margin: 0;
+}
+
+.logo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.choose {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+  background: var(--tile);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+
+  &:focus-within {
+    outline: 3px solid var(--pri);
+  }
+}
+
+.wrong {
+  color: var(--c3);
+}
+
+// Paper is white in every theme.
+.paper {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  color: #000;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.lines {
+  display: grid;
+  gap: 10px;
+
+  i {
+    height: 8px;
+    background: #e4e4e4;
+  }
+
+  i:last-child {
+    width: 40%;
+    margin-inline-start: auto;
+  }
+}

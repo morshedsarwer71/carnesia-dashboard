@@ -19,6 +19,7 @@ export class Header {
   protected readonly settings = inject(SettingsService);
   protected readonly title = inject(PageTitle).key;
   protected readonly user = this.auth.user;
+  protected readonly isAdmin = this.auth.isAdmin;
   protected readonly styles = STYLES;
   protected readonly dark = computed(() => {
     const mode = this.settings.mode();

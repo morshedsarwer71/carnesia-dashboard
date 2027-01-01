@@ -19,14 +19,12 @@
   @for (invoice of invoices(); track invoice.trnCode) {
     <article>
       <div class="sides">
-        <div>
-          <h1>{{ invoice.sellerName }}</h1>
-          <p>{{ 'invoice.title' | translate }}</p>
-        </div>
+        <app-shop-head [shop]="shop()" />
         <div class="end">
           <svg [attr.viewBox]="'0 0 ' + invoice.bars.width + ' 1'" preserveAspectRatio="none">
             <path [attr.d]="invoice.bars.path" />
           </svg>
+          <p>{{ 'invoice.title' | translate }}</p>
           <p>
             <strong>{{ invoice.trnCode }}</strong>
           </p>
@@ -100,6 +98,10 @@
           </tr>
         </tfoot>
       </table>
+
+      @if (shop().footer) {
+        <p class="footer">{{ shop().footer }}</p>
+      }
     </article>
   } @empty {
     <p class="muted note">{{ 'invoice.none' | translate }}</p>

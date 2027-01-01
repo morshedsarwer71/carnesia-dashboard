@@ -66,6 +66,12 @@
       <mat-icon svgIcon="settings" />
       <span>{{ 'profile.title' | translate }}</span>
     </a>
+    @if (isAdmin()) {
+      <a mat-menu-item routerLink="/print-settings">
+        <mat-icon svgIcon="print" />
+        <span>{{ 'printing.title' | translate }}</span>
+      </a>
+    }
     <button mat-menu-item (click)="logout()">
       <mat-icon svgIcon="logout" />
       <span>{{ 'logout' | translate }}</span>

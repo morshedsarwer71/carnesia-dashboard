@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { loggedIn, loggedOut, needs } from '@core/guards';
+import { adminOnly, loggedIn, loggedOut, needs } from '@core/guards';
 import { COMING_SOON } from '@core/menu';
 
 export const routes: Routes = [
@@ -36,6 +36,12 @@ export const routes: Routes = [
         path: 'profile',
         title: 'profile.title',
         loadComponent: () => import('./routes/profile/profile').then(m => m.Profile),
+      },
+      {
+        path: 'print-settings',
+        canActivate: [adminOnly],
+        loadChildren: () =>
+          import('./routes/print-settings/print-settings.routes').then(m => m.routes),
       },
       {
         path: 'products',

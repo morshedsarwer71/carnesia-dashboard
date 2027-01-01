@@ -679,5 +679,24 @@
     "ask_cancel": "Cancel this return? Its pieces ({{count}}) go back to where they were.",
     "done_handover": "The pieces are handed over",
     "done_cancel": "The return is cancelled"
+  },
+  "printing": {
+    "title": "Print settings",
+    "about": "This stands on every invoice of your shop. What you leave empty is not printed.",
+    "add_logo": "Choose a logo",
+    "other_logo": "Choose another logo",
+    "no_logo": "No logo",
+    "shopName": "Shop name",
+    "shopName_hint": "As customers know it",
+    "phone": "Phone",
+    "phone_hint": "You can write more than one",
+    "address": "Address",
+    "extraLine": "One more line",
+    "extraLine_hint": "Such as the website or BIN",
+    "footer": "At the bottom",
+    "footer_hint": "Such as how long something can be returned",
+    "nameless": "Give a shop name or a logo.",
+    "preview": "This is how it looks",
+    "saved": "Saved. New prints show this."
   }
 }
