@@ -1,0 +1,25 @@
+mat-button-toggle-group {
+  flex-wrap: wrap;
+  justify-self: start;
+}
+
+.fields {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+}
+
+h2 {
+  margin: 0;
+}
+
+.owes {
+  font-size: 1.4em;
+  font-weight: 700;
+}
+
+.code {
+  display: block;
+  padding: 10px 0;
+  color: inherit;
+}

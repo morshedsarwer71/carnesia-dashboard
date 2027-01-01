@@ -23,6 +23,9 @@ interface PosRules {
   blocksExpired: boolean;
   /** Null: goods come back at any time. */
   returnDays: number | null;
+  creditSale: boolean;
+  /** In taka: what one customer may owe. */
+  creditLimit: number;
 }
 
 interface Person {
@@ -92,6 +95,7 @@ export class PosSettings {
   }
 
   protected numberIn = (box: HTMLInputElement) => box.valueAsNumber || 0;
+  protected amountIn = (box: HTMLInputElement) => Math.max(0, box.valueAsNumber || 0);
   protected daysIn = (box: HTMLInputElement) =>
     Math.min(3650, Math.max(0, Math.trunc(box.valueAsNumber) || 0));
 

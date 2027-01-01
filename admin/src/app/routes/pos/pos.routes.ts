@@ -11,6 +11,12 @@ export const routes: Routes = [
     loadComponent: () => import('./bills/bill').then(m => m.BillPage),
   },
   {
+    path: 'dues/:id',
+    title: 'due.title',
+    canActivate: [needs('pos.view')],
+    loadComponent: () => import('./dues/due').then(m => m.DuePage),
+  },
+  {
     path: '',
     loadComponent: () => import('./pos').then(m => m.Pos),
     children: [
@@ -30,6 +36,12 @@ export const routes: Routes = [
         title: 'bill.title',
         canActivate: [needs('pos.orders.view')],
         loadComponent: () => import('./bills/bill-list').then(m => m.BillList),
+      },
+      {
+        path: 'dues',
+        title: 'due.title',
+        canActivate: [needs('pos.orders.view')],
+        loadComponent: () => import('./dues/due-list').then(m => m.DueList),
       },
     ],
   },

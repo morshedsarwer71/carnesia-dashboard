@@ -133,13 +133,15 @@ export class Till {
   // The money
   protected readonly type = signal(CASH);
   protected readonly splits = signal(false);
+  /** The customer pays less now and the rest later. */
+  protected readonly onCredit = signal(false);
   /** Empty: exactly the total. */
   protected readonly received = signal<number | null>(null);
   protected readonly reference = signal('');
   protected readonly parts = signal<Record<string, number>>({});
   private readonly payments = computed<Payment[]>(() => {
     const total = this.sums().total;
-    if (this.splits())
+    if (this.splits() || this.onCredit())
       return Object.entries(this.parts())
         .filter(([, amount]) => amount > 0)
         .map(([type, amount]) => ({ type, amount, reference: null }));
@@ -148,6 +150,13 @@ export class Till {
       : [{ type: this.type(), amount: total, reference: this.reference().trim() || null }];
   });
   protected readonly settled = computed(() => settle(this.sums().total, this.payments()));
+  protected readonly due = computed(() => (this.onCredit() ? this.settled().left : 0));
+  /** How much this customer may still buy on credit. */
+  protected readonly room = computed(() => this.known()?.room ?? this.rules()?.creditLimit ?? 0);
+  protected readonly dueProblem = computed(() => {
+    if (!this.due()) return '';
+    return !this.draft().phone ? 'pos.due_phone' : this.due() > this.room() ? 'pos.due_room' : '';
+  });
 
   protected readonly busy = signal(false);
   /** The bill just sold, until the next customer. */
@@ -164,7 +173,8 @@ export class Till {
       !this.couponProblem() &&
       !this.tooHigh() &&
       !this.needsApproval() &&
-      this.settled().left === 0 &&
+      this.settled().left === this.due() &&
+      !this.dueProblem() &&
       !this.settled().tooMuch
   );
 
@@ -296,6 +306,7 @@ export class Till {
         approvalId: approval?.id ?? null,
         credit: creditUsed,
         agreedTotal: total,
+        due: this.due(),
         payments: this.payments().filter(x => x.amount > 0),
       });
       this.drafts.clear();
@@ -333,6 +344,7 @@ export class Till {
     this.usesCredit.set(false);
     this.type.set(CASH);
     this.splits.set(false);
+    this.onCredit.set(false);
     this.received.set(null);
     this.reference.set('');
     this.parts.set({});

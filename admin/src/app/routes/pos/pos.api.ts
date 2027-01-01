@@ -9,8 +9,11 @@ import {
   CounterCustomer,
   GoodsOnSale,
   NewBill,
+  Payment,
   Place,
   Refund,
+  Debtor,
+  DebtorLine,
 } from './pos.models';
 
 const API = '/api/v1/admin/pos';
@@ -86,4 +89,32 @@ export class PosApi {
       params: given(query()),
       context: ownError(),
     }));
+
+  /** Call it where a component is created, as `bills`. */
+  debtors = (query: Signal<Query>) =>
+    httpResource<DebtorLine[]>(() => ({
+      url: `${API}/dues/list`,
+      params: given(query()),
+      context: ownError(),
+    }));
+
+  debtor = (id: string) =>
+    firstValueFrom(
+      this.http.get<Debtor>(`${API}/dues/${encodeURIComponent(id)}`, { context: ownError() })
+    );
+
+  receiveDue = (id: string, payment: Payment) =>
+    firstValueFrom(
+      this.http.post<number>(`${API}/dues/${encodeURIComponent(id)}/payments`, payment)
+    );
+
+  /** Null: as for everybody. */
+  setDueLimit = (id: string, limit: number | null) =>
+    firstValueFrom(
+      this.http.put(
+        `${API}/dues/${encodeURIComponent(id)}/limit`,
+        { limit },
+        { responseType: 'text' }
+      )
+    );
 }

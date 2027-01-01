@@ -769,7 +769,12 @@
     "combo_add": "Make it a combo",
     "combo_on": "Sell as the combo {{name}}",
     "combo_off": "Take the combo {{name}} apart",
-    "combo_saves": "As a combo {{amount}} less"
+    "combo_saves": "As a combo {{amount}} less",
+    "on_credit": "Pays a part later",
+    "due": "Left to pay later:",
+    "due_phone": "A sale on credit needs the customer's phone.",
+    "due_room": "This customer may buy for {{amount}} more on credit.",
+    "sell_due": "Sell, {{amount}} later"
   },
   "bill": {
     "title": "Bills",
@@ -790,7 +795,8 @@
     "take_back": "Take back",
     "done_back": "Taken back. {{amount}} paid back.",
     "item_discount": "The prices are {{amount}} lower by discounts on products",
-    "combo": "Combo"
+    "combo": "Combo",
+    "off_due": "{{amount}} comes off what the customer owes."
   },
   "labels": {
     "title": "Labels and scanning",
@@ -873,6 +879,31 @@
     "wrong_percent": "A percentage is between 0 and 100.",
     "wrong_limit": "What a seller gives alone cannot be more than the highest discount.",
     "wrong_people": "The same person cannot be in both lists.",
-    "saved": "The POS settings are saved"
+    "saved": "The POS settings are saved",
+    "credit": "Selling on credit",
+    "credit_sale": "Customers with a phone number may pay later",
+    "credit_limit": "One customer may owe",
+    "credit_limit_hint": "On the page Dues a customer can get a limit of their own."
+  },
+  "due": {
+    "title": "Dues",
+    "search": "Name or phone",
+    "none_found": "Nobody with this name or number owes anything.",
+    "none_yet": "Nobody owes anything.",
+    "bills": "Bills",
+    "since": "Since",
+    "owes": "Owes",
+    "now": "Still to pay",
+    "at_sale": "Due at the sale",
+    "limit": "May owe up to",
+    "receive": "Take a payment",
+    "amount": "Amount",
+    "oldest_first": "The oldest bills are settled first.",
+    "received": "The payment is saved",
+    "payments": "Payments",
+    "no_bills": "No bill on credit",
+    "own_limit": "A limit for this customer",
+    "own_limit_hint": "Empty: the limit in the POS settings.",
+    "limit_saved": "The limit is saved"
   }
 }

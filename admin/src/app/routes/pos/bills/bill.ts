@@ -84,15 +84,18 @@ export class BillPage {
         .reduce((sum, x) => sum + x.refundValue, 0)
     )
   );
+  /** What was never paid is not paid back. */
+  protected readonly offDue = computed(() => Math.min(this.refund(), this.bill()?.due ?? 0));
+  protected readonly payBack = computed(() => round(this.refund() - this.offDue()));
   protected readonly payments = computed(() =>
     (this.bill()?.payments ?? []).filter(x => x.canRefund > 0)
   );
   /** How the money goes back, by payment. It is proposed and can be changed. */
   protected readonly parts = linkedSignal<ReadonlyMap<number, number>>(() =>
-    spread(this.refund(), this.payments())
+    spread(this.payBack(), this.payments())
   );
   protected readonly differs = computed(
-    () => Math.abs([...this.parts().values()].reduce((a, b) => a + b, 0) - this.refund()) > 0.05
+    () => Math.abs([...this.parts().values()].reduce((a, b) => a + b, 0) - this.payBack()) > 0.05
   );
   protected readonly comment = signal('');
   protected readonly busy = signal(false);
@@ -132,7 +135,7 @@ export class BillPage {
     if (this.busy()) return;
     this.busy.set(true);
     const pieces = [...this.back()];
-    const params = { count: pieces.length, amount: new TakaPipe().transform(this.refund()) };
+    const params = { count: pieces.length, amount: new TakaPipe().transform(this.payBack()) };
     try {
       if (
         await firstValueFrom(

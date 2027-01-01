@@ -165,7 +165,14 @@
             @if (phoneWrong()) {
               <mat-hint class="wrong">{{ 'order.phone_wrong' | translate }}</mat-hint>
             } @else if (known(); as customer) {
-              <mat-hint>{{ customer.name }}</mat-hint>
+              <mat-hint>
+                {{ customer.name }}
+                @if (customer.owes) {
+                  <span class="wrong">
+                    · {{ 'due.title' | translate }} {{ customer.owes | taka }}
+                  </span>
+                }
+              </mat-hint>
             } @else if (!draft().phone) {
               <mat-hint>{{ 'pos.phone_hint' | translate }}</mat-hint>
             }
@@ -249,7 +256,7 @@
           <p class="change">{{ 'pos.approved' | translate }}</p>
         }
 
-        @if (splits()) {
+        @if (splits() || onCredit()) {
           <div class="parts">
             @for (kind of place.value()?.paymentTypes; track kind) {
               <label>
@@ -308,19 +315,36 @@
             </mat-form-field>
           }
         }
-        <mat-checkbox [checked]="splits()" (change)="splits.set($event.checked)">
-          {{ 'pos.split' | translate }}
-        </mat-checkbox>
+        @if (!onCredit()) {
+          <mat-checkbox [checked]="splits()" (change)="splits.set($event.checked)">
+            {{ 'pos.split' | translate }}
+          </mat-checkbox>
+        }
+        @if (rules()?.creditSale) {
+          <mat-checkbox [checked]="onCredit()" (change)="onCredit.set($event.checked)">
+            {{ 'pos.on_credit' | translate }}
+          </mat-checkbox>
+        }
 
         @if (settled().tooMuch) {
           <p class="wrong">{{ 'pos.too_much' | translate }}</p>
+        } @else if (due()) {
+          <p class="change">{{ 'pos.due' | translate }} {{ due() | taka }}</p>
+          @if (dueProblem()) {
+            <p class="wrong" role="alert">
+              {{ dueProblem() | translate: { amount: (room() | taka) } }}
+            </p>
+          }
         } @else if (settled().left) {
           <p class="wrong">{{ 'pos.left' | translate }} {{ settled().left | taka }}</p>
         } @else if (settled().change) {
           <p class="change">{{ 'pos.give_back' | translate }} {{ settled().change | taka }}</p>
         }
         <button matButton="filled" type="button" class="pay" [disabled]="!ready()" (click)="sell()">
-          {{ (busy() ? 'form.saving' : 'pos.take') | translate: { amount: (sums().total | taka) } }}
+          {{
+            (busy() ? 'form.saving' : due() ? 'pos.sell_due' : 'pos.take')
+              | translate: { amount: (due() || sums().total | taka) }
+          }}
         </button>
       </section>
     }

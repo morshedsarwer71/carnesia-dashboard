@@ -45,7 +45,16 @@
           <dd>
             {{ payment.amount | taka }}
             {{ payment.reference }}
+            @if (payment.paidLaterAt) {
+              <span class="muted sku">{{ payment.paidLaterAt | date: 'dd/MM/yyyy' }}</span>
+            }
           </dd>
+        </div>
+      }
+      @if (bill.due) {
+        <div>
+          <dt>{{ 'due.now' | translate }}</dt>
+          <dd class="wrong">{{ bill.due | taka }}</dd>
         </div>
       }
       @if (bill.change) {
@@ -161,8 +170,11 @@
         </div>
         @if (back().size) {
           <p>
-            <strong>{{ 'bill.pay_back' | translate }} {{ refund() | taka }}</strong>
+            <strong>{{ 'bill.pay_back' | translate }} {{ payBack() | taka }}</strong>
           </p>
+          @if (offDue()) {
+            <p>{{ 'bill.off_due' | translate: { amount: (offDue() | taka) } }}</p>
+          }
           <div class="parts">
             @for (payment of payments(); track payment.id) {
               <label>
@@ -181,7 +193,7 @@
             }
           </div>
           @if (differs()) {
-            <p class="wrong">{{ 'bill.differs' | translate: { amount: (refund() | taka) } }}</p>
+            <p class="wrong">{{ 'bill.differs' | translate: { amount: (payBack() | taka) } }}</p>
           }
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>{{ 'order.reason' | translate }}</mat-label>

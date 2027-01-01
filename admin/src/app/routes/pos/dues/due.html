@@ -1,0 +1,167 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (debtor(); as who) {
+  <div class="top">
+    <a matButton routerLink="/pos/dues">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'due.title' | translate }}
+    </a>
+  </div>
+
+  <section class="card">
+    <h2>{{ who.name }}</h2>
+    <dl>
+      <div>
+        <dt>{{ 'due.owes' | translate }}</dt>
+        <dd class="owes">{{ who.owes | taka }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'pos.phone' | translate }}</dt>
+        <dd>
+          <a [href]="'tel:' + who.phone">{{ who.phone }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'due.limit' | translate }}</dt>
+        <dd>{{ who.limit | taka }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  @if (who.owes && maySell) {
+    <section class="card">
+      <h2>{{ 'due.receive' | translate }}</h2>
+      <form class="fields" (submit)="$event.preventDefault(); receive()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'due.amount' | translate }}</mat-label>
+          <input
+            #box
+            matInput
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            [max]="who.owes"
+            [value]="amount() || ''"
+            (input)="amount.set(amountIn(box))"
+          />
+          <mat-hint>{{ 'due.oldest_first' | translate }}</mat-hint>
+        </mat-form-field>
+        <mat-button-toggle-group
+          hideSingleSelectionIndicator
+          [attr.aria-label]="'pos.how' | translate"
+          [value]="type()"
+          (change)="type.set($event.value)"
+        >
+          @for (kind of types(); track kind) {
+            <mat-button-toggle [value]="kind">
+              {{ 'pos.pay_' + kind | translate }}
+            </mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        @if (type() !== cash) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'pos.reference' | translate }}</mat-label>
+            <input
+              #ref
+              matInput
+              maxlength="100"
+              autocomplete="off"
+              [value]="reference()"
+              (input)="reference.set(ref.value)"
+            />
+          </mat-form-field>
+        }
+        <div>
+          <button matButton="filled" [disabled]="busy() || !amount() || amount() > who.owes">
+            {{ (busy() ? 'form.saving' : 'pos.take') | translate: { amount: (amount() | taka) } }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'bill.one' | translate }}</th>
+          <th class="wide-only">{{ 'stock.store' | translate }}</th>
+          <th class="number">{{ 'purchase.total' | translate }}</th>
+          <th class="wide-only number">{{ 'due.at_sale' | translate }}</th>
+          <th class="number">{{ 'due.now' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (bill of who.bills; track bill.code) {
+          <tr>
+            <td>
+              <a class="code" [routerLink]="['/pos/bills', bill.code]">
+                <strong>{{ bill.code }}</strong>
+                <br />
+                <span class="muted">{{ bill.soldAt | date: 'dd/MM/yyyy' }}</span>
+              </a>
+            </td>
+            <td class="wide-only">{{ bill.storeName }}</td>
+            <td class="number">{{ bill.total | taka }}</td>
+            <td class="wide-only number">{{ bill.dueAtSale | taka }}</td>
+            <td class="number">{{ bill.due | taka }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="muted">{{ 'due.no_bills' | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (who.payments.length) {
+    <section class="card">
+      <h2>{{ 'due.payments' | translate }}</h2>
+      <div>
+        @for (payment of who.payments; track payment.id) {
+          <div class="piece">
+            <span>
+              {{ payment.paidAt | date: 'dd/MM/yyyy, h:mm a' }}
+              <span class="muted sku">
+                {{ 'pos.pay_' + payment.type | translate }} {{ payment.reference }} ·
+                {{ payment.receivedBy }}
+              </span>
+            </span>
+            <strong>{{ payment.amount | taka }}</strong>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (isAdmin()) {
+    <section class="card">
+      <h2>{{ 'due.own_limit' | translate }}</h2>
+      <form class="fields" (submit)="$event.preventDefault(); saveLimit()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'due.limit' | translate }}</mat-label>
+          <input
+            #most
+            matInput
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            [value]="limit() ?? ''"
+            (input)="limit.set(limitIn(most))"
+          />
+          <mat-hint>{{ 'due.own_limit_hint' | translate }}</mat-hint>
+        </mat-form-field>
+        <div>
+          <button matButton="outlined" [disabled]="busy() || limit() === who.ownLimit">
+            {{ 'form.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}
