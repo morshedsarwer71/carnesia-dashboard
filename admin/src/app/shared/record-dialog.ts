@@ -20,6 +20,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { PictureInput } from './picture-input';
+import { PictureShape } from './shrink-picture';
 import { Column, ProductLine, ProductLines, linesFit } from './product-lines';
 
 export interface Field<T> {
@@ -49,6 +50,8 @@ export interface Field<T> {
   columns?: Column[];
   /** For a picture: where the one of now is. */
   path?: string | null;
+  /** For a picture: how large it may be, and whether it may move. */
+  shape?: PictureShape;
   /** Hidden unless this is true for what the form holds. */
   when?: (values: T) => boolean;
 }
@@ -96,6 +99,7 @@ export interface RecordForm<T> {
                   class="wide"
                   [label]="field.label"
                   [path]="field.path ?? null"
+                  [shape]="field.shape ?? 'own-shape'"
                   (chosen)="form.controls[field.key].setValue($event)"
                 />
                 @if (form.controls[field.key].touched && form.controls[field.key].invalid) {

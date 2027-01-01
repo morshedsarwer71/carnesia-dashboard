@@ -5,12 +5,12 @@ import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { problemOfResource } from '@shared/loaded';
 import { Records } from '@shared/record-dialog';
+import { SwitchListApi } from '@shared/switch-list.api';
 import { TakaPipe } from '@shared/taka.pipe';
 import { PromotionTable, Row } from './promotion-table';
 import {
   PERCENT_OR_TAKA,
   Promotion,
-  PromotionsApi,
   dhakaNow,
   momentOf,
   periodFields,
@@ -71,7 +71,7 @@ export const worthOf = (x: Worth, translate: TranslateService) => ({
   `,
 })
 export class Offers {
-  private readonly api = inject(PromotionsApi);
+  private readonly api = inject(SwitchListApi);
   private readonly records = inject(Records);
   private readonly messages = inject(MessageService);
   private readonly translate = inject(TranslateService);

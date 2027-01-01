@@ -3,7 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PictureUrlPipe } from './picture-url.pipe';
-import { shrinkPicture } from './shrink-picture';
+import { PictureShape, shrinkPicture } from './shrink-picture';
 
 /** Shows a picture and takes another one for it. */
 @Component({
@@ -60,7 +60,7 @@ export class PictureInput {
   readonly label = input.required<string>();
   /** Where the picture of now is. */
   readonly path = input<string | null>(null);
-  readonly shape = input<'square' | 'own-shape'>('own-shape');
+  readonly shape = input<PictureShape>('own-shape');
   /** The new picture in base64. */
   readonly chosen = output<string>();
   private readonly picture = signal('');
