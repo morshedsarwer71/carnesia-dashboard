@@ -64,27 +64,29 @@
               (change)="setQuantity(line.first, amount)"
             />
           }
-          @if (rules()?.itemDiscount && rules()!.discountCeiling) {
+          <span class="end">
+            @if (rules()?.itemDiscount && rules()!.discountCeiling) {
+              <button
+                matIconButton
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'pos.discount_on' | translate: { name: line.first.name }"
+                (click)="discountItem(line.first)"
+              >
+                <mat-icon svgIcon="sell" />
+              </button>
+            }
+            <strong>{{ line.total | taka }}</strong>
             <button
               matIconButton
               type="button"
               [disabled]="busy()"
-              [attr.aria-label]="'pos.discount_on' | translate: { name: line.first.name }"
-              (click)="discountItem(line.first)"
+              [attr.aria-label]="'pos.remove' | translate: { name: line.first.name }"
+              (click)="remove(lostOf(line.pieces) ?? line.pieces[line.pieces.length - 1])"
             >
-              <mat-icon svgIcon="sell" />
+              <mat-icon svgIcon="close" />
             </button>
-          }
-          <strong>{{ line.total | taka }}</strong>
-          <button
-            matIconButton
-            type="button"
-            [disabled]="busy()"
-            [attr.aria-label]="'pos.remove' | translate: { name: line.first.name }"
-            (click)="remove(lostOf(line.pieces) ?? line.pieces[line.pieces.length - 1])"
-          >
-            <mat-icon svgIcon="close" />
-          </button>
+          </span>
         </div>
       } @empty {
         <p class="muted">{{ 'pos.empty' | translate }}</p>

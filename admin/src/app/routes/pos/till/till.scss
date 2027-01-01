@@ -44,8 +44,14 @@ p {
     overflow-wrap: anywhere;
   }
 
-  strong {
+  .end {
+    display: flex;
+    gap: 6px;
+    align-items: center;
     margin-inline-start: auto;
+  }
+
+  strong {
     white-space: nowrap;
   }
 
