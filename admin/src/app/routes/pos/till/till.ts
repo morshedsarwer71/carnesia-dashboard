@@ -1,6 +1,7 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDialog } from '@angular/material/dialog';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,9 +14,12 @@ import { LoadProblem } from '@shared/load-problem';
 import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { ScanBox, ScanProblem } from '@shared/scan-box';
 import { TakaPipe } from '@shared/taka.pipe';
-import { linesOf, settle, sumsOf } from '../money';
+import { firstValueFrom } from 'rxjs';
+import { givenPercent, linesOf, offOf, reduced, settle, sumsOf } from '../money';
 import { PosApi } from '../pos.api';
-import { CASH, CartGoods, Payment } from '../pos.models';
+import { Approval, CASH, CartGoods, Off, Payment } from '../pos.models';
+import { ApprovalDialog } from './approval-dialog';
+import { DiscountDialog, DiscountQuestion } from './discount-dialog';
 import { Drafts } from './drafts';
 
 const PHONE = /^01\d{9}$/;
@@ -42,6 +46,7 @@ const PHONE = /^01\d{9}$/;
 })
 export class Till {
   private readonly api = inject(PosApi);
+  private readonly dialog = inject(MatDialog);
   private readonly messages = inject(MessageService);
   private readonly translate = inject(TranslateService);
   protected readonly drafts = inject(Drafts);
@@ -50,7 +55,9 @@ export class Till {
   protected readonly place = resource({ loader: () => this.api.place() });
   protected readonly problem = computed(() => this.textOf(this.place.error()));
   protected readonly draft = this.drafts.now;
-  protected readonly lines = computed(() => linesOf(this.draft().goods));
+  /** With the discounts of single products. */
+  private readonly goods = computed(() => reduced(this.draft().goods, this.draft().itemOff));
+  protected readonly lines = computed(() => linesOf(this.goods()));
 
   // The customer
   protected readonly phoneWrong = computed(
@@ -73,17 +80,35 @@ export class Till {
     params: () => {
       const { coupon, phone, goods } = this.draft();
       if (!coupon || !goods.length) return undefined;
-      const amount = sumsOf(goods, 0, 0, 0).subtotal;
+      const amount = this.subtotal();
       return { coupon, amount, phone: PHONE.test(phone) ? phone : '' };
     },
     loader: ({ params }) => this.api.couponValue(params.coupon, params.amount, params.phone),
   });
   protected readonly couponProblem = computed(() => this.textOf(this.coupon.error()));
 
+  // What the seller gives
+  private readonly subtotal = computed(() => sumsOf(this.goods(), 0, 0, 0).subtotal);
+  protected readonly rules = computed(() =>
+    this.place.hasValue() ? this.place.value().rules : null
+  );
+  private readonly given = computed(() => {
+    const { goods, itemOff, billOff } = this.draft();
+    return givenPercent(goods, itemOff, billOff);
+  });
+  protected readonly tooHigh = computed(
+    () => this.given() > (this.rules()?.discountCeiling ?? 0) + 0.05
+  );
+  protected readonly needsApproval = computed(() => {
+    const free = Math.max(this.rules()?.discountLimit ?? 0, this.draft().approval?.percent ?? 0);
+    return !this.tooHigh() && this.given() > free + 0.05;
+  });
+
   protected readonly sums = computed(() =>
     sumsOf(
-      this.draft().goods,
-      this.coupon.hasValue() ? this.coupon.value() : 0,
+      this.goods(),
+      (this.coupon.hasValue() ? this.coupon.value() : 0) +
+        offOf(this.draft().billOff, this.subtotal()),
       this.usesCredit() ? (this.known()?.credit ?? 0) : 0,
       this.place.hasValue() ? this.place.value().vatPercent : 0
     )
@@ -121,6 +146,8 @@ export class Till {
       !this.customer.isLoading() &&
       !this.coupon.isLoading() &&
       !this.couponProblem() &&
+      !this.tooHigh() &&
+      !this.needsApproval() &&
       this.settled().left === 0 &&
       !this.settled().tooMuch
   );
@@ -142,6 +169,45 @@ export class Till {
 
   private refusal = (key: string, params?: Record<string, number>) =>
     new ScanProblem(this.translate.instant(key, params));
+
+  protected async discountItem(goods: CartGoods) {
+    const { itemOff } = this.draft();
+    const price = this.draft().goods.find(x => x.code === goods.code)!.price;
+    const off = await this.askDiscount(goods.name, price, itemOff[goods.productCode] ?? null);
+    if (off === undefined) return;
+    const all = Object.entries(itemOff).filter(([code]) => code !== goods.productCode);
+    if (off) all.push([goods.productCode, off]);
+    this.drafts.change({ itemOff: Object.fromEntries(all) });
+  }
+
+  protected async discountBill() {
+    const title = this.translate.instant('pos.discount_bill');
+    const billOff = await this.askDiscount(title, this.subtotal(), this.draft().billOff);
+    if (billOff !== undefined) this.drafts.change({ billOff });
+  }
+
+  /** Undefined when the seller changes nothing. */
+  private askDiscount(title: string, price: number, off: Off | null) {
+    const data = { title, price, off, rules: this.rules()! };
+    return firstValueFrom(
+      this.dialog
+        .open<DiscountDialog, DiscountQuestion, Off | null>(DiscountDialog, {
+          data,
+          width: '360px',
+        })
+        .afterClosed()
+    );
+  }
+
+  protected async askApproval() {
+    const data = this.given();
+    const approval = await firstValueFrom(
+      this.dialog
+        .open<ApprovalDialog, number, Approval>(ApprovalDialog, { data, width: '360px' })
+        .afterClosed()
+    );
+    if (approval) this.drafts.change({ approval });
+  }
 
   protected remove(goods: CartGoods) {
     this.drafts.change({ goods: this.draft().goods.filter(x => x.code !== goods.code) });
@@ -176,7 +242,8 @@ export class Till {
   protected async sell() {
     if (!this.ready()) return;
     this.busy.set(true);
-    const { goods, phone, name, coupon } = this.draft();
+    const { goods, phone, name, coupon, itemOff, billOff, approval } = this.draft();
+    const sold = new Set(goods.map(x => x.productCode));
     const { total, creditUsed } = this.sums();
     const change = this.settled().change;
     try {
@@ -185,6 +252,11 @@ export class Till {
         customerName: name.trim() || null,
         goods: goods.map(({ code, quantity }) => ({ code, quantity })),
         coupon: coupon || null,
+        itemDiscounts: Object.entries(itemOff)
+          .filter(([productCode]) => sold.has(productCode))
+          .map(([productCode, off]) => ({ productCode, ...off })),
+        billDiscount: billOff,
+        approvalId: approval?.id ?? null,
         credit: creditUsed,
         agreedTotal: total,
         payments: this.payments().filter(x => x.amount > 0),
@@ -194,6 +266,8 @@ export class Till {
       this.sold.set({ code, change });
     } catch {
       // The interceptor has shown the reason, such as a new price or a piece sold at another till.
+      // An approval may have run out, so it is asked again.
+      this.drafts.change({ approval: null });
       await this.readAgain();
     }
     this.busy.set(false);

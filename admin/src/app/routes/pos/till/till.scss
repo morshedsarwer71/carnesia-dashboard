@@ -24,7 +24,8 @@ p {
 
 .item {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   align-items: center;
   padding-top: 8px;
   border-top: 1px solid var(--line);
@@ -38,9 +39,16 @@ p {
   }
 
   .what {
-    flex: 1;
+    flex: 1 1 130px;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  .end {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-inline-start: auto;
   }
 
   strong {

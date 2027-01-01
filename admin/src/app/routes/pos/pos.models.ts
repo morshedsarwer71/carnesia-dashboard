@@ -8,6 +8,29 @@ export interface Place {
   /** 0 when this store charges no VAT. */
   vatPercent: number;
   paymentTypes: string[];
+  rules: SellerRules;
+}
+
+/** What this seller may do. Discounts are in percent. */
+export interface SellerRules {
+  itemDiscount: boolean;
+  billDiscount: boolean;
+  /** Without asking anybody. */
+  discountLimit: number;
+  /** With an approval. */
+  discountCeiling: number;
+}
+
+/** An amount in taka or a percentage. */
+export interface Off {
+  value: number;
+  isPercent: boolean;
+}
+
+/** A discount up to this percentage that somebody allowed with their password, for one bill. */
+export interface Approval {
+  id: number;
+  percent: number;
 }
 
 /** What a scanned label costs. */
@@ -48,6 +71,9 @@ export interface NewBill {
   customerName: string | null;
   goods: { code: string; quantity: number }[];
   coupon: string | null;
+  itemDiscounts: (Off & { productCode: string })[];
+  billDiscount: Off | null;
+  approvalId: number | null;
   credit: number;
   agreedTotal: number;
   payments: Payment[];
@@ -99,7 +125,10 @@ export interface Bill extends BillLine {
   storeAddress: string;
   storePhone: string;
   vatNumber: string | null;
+  /** Off the whole bill. */
   discount: number;
+  /** Off single products. Their prices are already without it. */
+  itemDiscount: number;
   couponCode: string | null;
   creditUsed: number;
   vatPercent: number;

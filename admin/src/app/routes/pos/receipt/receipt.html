@@ -60,6 +60,13 @@
         }
       </tbody>
       <tfoot>
+        @if (bill.itemDiscount) {
+          <tr>
+            <td colspan="2">
+              {{ 'pos.saved' | translate: { amount: (bill.itemDiscount | taka) } }}
+            </td>
+          </tr>
+        }
         @if (bill.discount) {
           <tr>
             <td>{{ 'order.discount' | translate }}</td>

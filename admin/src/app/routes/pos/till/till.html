@@ -40,7 +40,13 @@
           }
           <span class="what">
             {{ line.first.name }}
-            <small class="muted">{{ line.quantity }} × {{ line.first.price | taka }}</small>
+            <small class="muted">
+              {{ line.quantity }} ×
+              @if (line.first.before) {
+                <s>{{ line.first.before | taka }}</s>
+              }
+              {{ line.first.price | taka }}
+            </small>
             @if (lostOf(line.pieces); as piece) {
               <small class="wrong">{{ piece.code }}: {{ lost()[piece.code] }}</small>
             }
@@ -58,16 +64,29 @@
               (change)="setQuantity(line.first, amount)"
             />
           }
-          <strong>{{ line.total | taka }}</strong>
-          <button
-            matIconButton
-            type="button"
-            [disabled]="busy()"
-            [attr.aria-label]="'pos.remove' | translate: { name: line.first.name }"
-            (click)="remove(lostOf(line.pieces) ?? line.pieces[line.pieces.length - 1])"
-          >
-            <mat-icon svgIcon="close" />
-          </button>
+          <span class="end">
+            @if (rules()?.itemDiscount && rules()!.discountCeiling) {
+              <button
+                matIconButton
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="'pos.discount_on' | translate: { name: line.first.name }"
+                (click)="discountItem(line.first)"
+              >
+                <mat-icon svgIcon="sell" />
+              </button>
+            }
+            <strong>{{ line.total | taka }}</strong>
+            <button
+              matIconButton
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'pos.remove' | translate: { name: line.first.name }"
+              (click)="remove(lostOf(line.pieces) ?? line.pieces[line.pieces.length - 1])"
+            >
+              <mat-icon svgIcon="close" />
+            </button>
+          </span>
         </div>
       } @empty {
         <p class="muted">{{ 'pos.empty' | translate }}</p>
@@ -139,6 +158,15 @@
           </mat-checkbox>
         }
 
+        @if (rules()?.billDiscount && rules()!.discountCeiling) {
+          <div>
+            <button matButton="outlined" type="button" [disabled]="busy()" (click)="discountBill()">
+              <mat-icon svgIcon="sell" />
+              {{ 'pos.discount_bill' | translate }}
+            </button>
+          </div>
+        }
+
         <dl>
           <dt>{{ 'order.subtotal' | translate }}</dt>
           <dd>{{ sums().subtotal | taka }}</dd>
@@ -157,6 +185,23 @@
           <dt class="sum">{{ 'purchase.total' | translate }}</dt>
           <dd class="sum">{{ sums().total | taka }}</dd>
         </dl>
+
+        @if (tooHigh()) {
+          <p class="wrong" role="alert">
+            {{ 'pos.discount_most' | translate: { percent: rules()?.discountCeiling ?? 0 } }}
+          </p>
+        } @else if (needsApproval()) {
+          <div class="buttons">
+            <span class="wrong">
+              {{ 'pos.discount_over' | translate: { percent: rules()?.discountLimit ?? 0 } }}
+            </span>
+            <button matButton="outlined" type="button" (click)="askApproval()">
+              {{ 'pos.get_approval' | translate }}
+            </button>
+          </div>
+        } @else if (draft().approval) {
+          <p class="change">{{ 'pos.approved' | translate }}</p>
+        }
 
         @if (splits()) {
           <div class="parts">
