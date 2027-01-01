@@ -35,8 +35,13 @@ import { CourierForm } from './courier-form';
         <mat-form-field appearance="outline">
           <mat-label>{{ 'courier.one' | translate }}</mat-label>
           <mat-select formControlName="courierId" (valueChange)="fill($event)">
-            @for (courier of couriers.value(); track courier.id) {
-              <mat-option [value]="courier.id">{{ courier.name }}</mat-option>
+            @for (courier of open(); track courier.id) {
+              <mat-option [value]="courier.id">
+                {{ courier.name }}
+                @if (courier.staffId) {
+                  ({{ 'courier.our_own' | translate }})
+                }
+              </mat-option>
             }
           </mat-select>
           <mat-error>{{ 'form.required' | translate }}</mat-error>
@@ -45,7 +50,7 @@ import { CourierForm } from './courier-form';
           <button matButton type="button" (click)="edit(null)">
             {{ 'courier.add' | translate }}
           </button>
-          @if (chosen(); as courier) {
+          @if (!own() && chosen(); as courier) {
             <button matButton type="button" (click)="edit(courier)">
               {{ 'courier.edit' | translate }}
             </button>
@@ -62,8 +67,8 @@ import { CourierForm } from './courier-form';
           <mat-error>{{ 'form.required' | translate }}</mat-error>
         </mat-form-field>
 
-        <p>{{ 'courier.tracking_hint' | translate }}</p>
-        <div formArrayName="tracking">
+        <p>{{ (own() ? 'courier.own_hint' : 'courier.tracking_hint') | translate }}</p>
+        <div formArrayName="tracking" [hidden]="own()">
           @for (order of orders; track order.code; let i = $index) {
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>{{ order.code }} · {{ order.customerName }}</mat-label>
@@ -102,6 +107,10 @@ import { CourierForm } from './courier-form';
       margin: -8px 0 16px;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     [formArrayName] {
       display: grid;
       gap: 12px;
@@ -116,6 +125,9 @@ export class DispatchForm {
   protected readonly orders = inject<Pick<OrderLine, 'code' | 'customerName'>[]>(MAT_DIALOG_DATA);
 
   protected readonly couriers = resource({ defaultValue: [], loader: () => this.api.couriers() });
+  protected readonly open = computed(() =>
+    this.couriers.hasValue() ? this.couriers.value().filter(x => !x.isClosed) : []
+  );
   protected readonly saving = signal(false);
   private readonly courierId = signal(0);
   protected readonly chosen = computed(() =>
@@ -123,6 +135,8 @@ export class DispatchForm {
       ? this.couriers.value().find(x => x.id === this.courierId())
       : undefined
   );
+
+  protected readonly own = computed(() => !!this.chosen()?.staffId);
 
   private readonly filled = [Validators.required, Validators.pattern(/\S/)];
   protected readonly form = this.build.group({
@@ -165,7 +179,7 @@ export class DispatchForm {
         ...value,
         orders: this.orders.map((x, i) => ({
           code: x.code,
-          trackingCode: tracking[i].trim() || null,
+          trackingCode: (!this.own() && tracking[i].trim()) || null,
         })),
       });
       this.self.close(true);

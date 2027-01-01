@@ -53,6 +53,12 @@ const MENU: MenuItem[] = [
     onPhoneBar: true,
   },
   {
+    route: '/deliveries',
+    name: 'deliveries',
+    icon: 'local_shipping',
+    permissions: ['orders.dispatch', 'deliveries.own'],
+  },
+  {
     route: '/marketing',
     name: 'marketing',
     icon: 'campaign',
@@ -87,5 +93,9 @@ export class MenuService {
   private readonly auth = inject(AuthService);
 
   readonly items = computed(() => MENU.filter(x => this.auth.can(...x.permissions)));
-  readonly phoneBar = computed(() => this.items().filter(x => x.onPhoneBar));
+  /** Those who hold none of the four see what they have. */
+  readonly phoneBar = computed(() => {
+    const usual = this.items().filter(x => x.onPhoneBar);
+    return usual.length ? usual : this.items().slice(0, 4);
+  });
 }

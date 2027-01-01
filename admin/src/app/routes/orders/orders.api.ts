@@ -25,6 +25,7 @@ import {
   QuoteRequest,
   ReturnedPiece,
   Sellable,
+  StaffChoice,
 } from './orders.models';
 import { TakenGoods } from '../warehouse/warehouse.models';
 
@@ -105,6 +106,7 @@ export class OrdersApi {
   unpackAll = (code: string) => this.send('delete', `orders/${code}/parcel`);
   finishParcel = (code: string) => this.send('post', `orders/${code}/parcel/finish`);
 
+  staffChoices = () => this.get<StaffChoice[]>('couriers/staff-choices');
   couriers = () => this.get<Courier[]>('couriers/list');
   addCourier = async (courier: CourierFields) =>
     Number(await this.send('post', 'couriers/new', courier));
