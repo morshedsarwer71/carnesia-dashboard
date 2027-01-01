@@ -86,7 +86,9 @@ export const routes: Routes = [
       },
       {
         path: 'products',
-        canActivate: [needs('products.manage')],
+        canActivate: [
+          needs('products.manage', 'categories.manage', 'brands.edit', 'products.price.approve'),
+        ],
         loadChildren: () => import('./routes/products/products.routes').then(m => m.routes),
       },
       {

@@ -1,0 +1,88 @@
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-icon matPrefix svgIcon="search" />
+    <input
+      #box
+      matInput
+      type="search"
+      [attr.aria-label]="'brand.search' | translate"
+      [placeholder]="'brand.search' | translate"
+      (input)="text.set(box.value)"
+    />
+  </mat-form-field>
+  <span class="fill"></span>
+  <button matButton="filled" type="button" (click)="edit(null)">
+    <mat-icon svgIcon="add" />
+    {{ 'brand.add' | translate }}
+  </button>
+</div>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="brands.reload()" />
+} @else if (!brands.hasValue()) {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+} @else if (found().length === 0) {
+  <div class="empty">
+    <mat-icon svgIcon="sell" />
+    <p>{{ (text() ? 'brand.none_found' : 'brand.none_yet') | translate }}</p>
+  </div>
+} @else {
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'brand.name' | translate }}</th>
+          <th class="number">{{ 'menu.products' | translate }}</th>
+          <th>
+            <span class="cdk-visually-hidden">{{ 'product.actions' | translate }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (brand of found(); track brand.id) {
+          <tr>
+            <td>
+              <span class="name">
+                @if (brand.logoUrl || brand.imageUrl; as picture) {
+                  <img [src]="picture | pictureUrl" alt="" width="38" height="38" loading="lazy" />
+                }
+                <span>
+                  {{ brand.name }}
+                  @if (!brand.isPublished) {
+                    <span class="hidden-mark">{{ 'product.hidden' | translate }}</span>
+                  }
+                  @if (brand.isTop) {
+                    <span class="hidden-mark">{{ 'brand.top_mark' | translate }}</span>
+                  }
+                </span>
+              </span>
+            </td>
+            <td class="number">{{ brand.products }}</td>
+            <td class="actions">
+              <span class="name">
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'edit_one' | translate: { name: brand.name }"
+                  (click)="edit(brand)"
+                >
+                  <mat-icon svgIcon="edit" />
+                </button>
+                @if (!brand.products) {
+                  <button
+                    matIconButton
+                    type="button"
+                    [attr.aria-label]="'delete_one' | translate: { name: brand.name }"
+                    (click)="remove(brand)"
+                  >
+                    <mat-icon svgIcon="delete" />
+                  </button>
+                }
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
