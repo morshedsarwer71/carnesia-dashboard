@@ -92,6 +92,11 @@ export const routes: Routes = [
         loadChildren: () => import('./routes/products/products.routes').then(m => m.routes),
       },
       {
+        path: 'marketing',
+        canActivate: [needs('vouchers.manage', 'combos.manage', 'campaigns.manage')],
+        loadChildren: () => import('./routes/marketing/marketing.routes').then(m => m.routes),
+      },
+      {
         path: 'warehouse',
         canActivate: [needs('bins.lookup', 'purchase-orders.view', 'vendors.list')],
         loadChildren: () => import('./routes/warehouse/warehouse.routes').then(m => m.routes),
