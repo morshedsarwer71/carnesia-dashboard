@@ -79,14 +79,17 @@
           <summary>
             {{ 'transfer.picked_pieces' | translate: { count: onTheWay().length } }}
           </summary>
-          @for (piece of onTheWay(); track piece.uid) {
+          @for (group of groups(); track group.key) {
             <div class="piece">
               <span>
-                {{ piece.name }}
-                <span class="muted sku">{{ piece.uid }}</span>
+                {{ group.first.name }}
+                <span class="muted sku">
+                  {{ group.first.label
+                  }}{{ group.pieces.length > 1 ? ' × ' + group.pieces.length : '' }}
+                </span>
               </span>
-              <button matButton type="button" [disabled]="busy()" (click)="putBack(piece.uid)">
-                {{ 'transfer.back' | translate }}
+              <button matButton type="button" [disabled]="busy()" (click)="putBack(group.first)">
+                {{ (group.pieces.length > 1 ? 'transfer.back_one' : 'transfer.back') | translate }}
               </button>
             </div>
           }
@@ -134,11 +137,14 @@
       @if (onTheWay().length) {
         <details>
           <summary>{{ 'transfer.to_come' | translate: { count: onTheWay().length } }}</summary>
-          @for (piece of onTheWay(); track piece.uid) {
+          @for (group of groups(); track group.key) {
             <div class="piece">
               <span>
-                {{ piece.name }}
-                <span class="muted sku">{{ piece.uid }}</span>
+                {{ group.first.name }}
+                <span class="muted sku">
+                  {{ group.first.label
+                  }}{{ group.pieces.length > 1 ? ' × ' + group.pieces.length : '' }}
+                </span>
               </span>
             </div>
           }

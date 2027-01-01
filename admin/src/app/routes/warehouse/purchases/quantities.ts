@@ -1,3 +1,4 @@
+import { ScanBy } from '@shared/labels';
 import { PurchaseItem } from '../warehouse.models';
 
 /** What a number field holds. Null when it is empty or not a number. */
@@ -32,6 +33,9 @@ export interface StepLine {
   damaged: number | null;
   /** As a date field writes it. Empty: none. */
   expiry: string;
+  /** The batch or lot number of the maker. */
+  lot: string;
+  scanBy: ScanBy;
 }
 
 /** One line for each product that waits, filled in with all that is left. */
@@ -46,6 +50,8 @@ export const linesFor = (items: PurchaseItem[], step: Step): StepLine[] =>
       amount: waiting[step](x),
       damaged: 0,
       expiry: '',
+      lot: '',
+      scanBy: x.scanBy,
     }));
 
 export const isWrong = (x: StepLine) =>

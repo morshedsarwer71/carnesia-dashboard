@@ -1,6 +1,7 @@
 import { HttpClient, HttpContext, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Service, Signal, inject } from '@angular/core';
 import { SHOWS_OWN_ERROR } from '@core/api.interceptors';
+import { ScanBy } from '@shared/labels';
 import { catchError, firstValueFrom, of, throwError } from 'rxjs';
 import {
   Brand,
@@ -68,7 +69,8 @@ export class ProductsApi {
     about: { name: string; parentId: number | null; parent: ProductParent },
     prodCategories: CategoryPick[],
     images: Picture[],
-    variants: NewVariant[]
+    variants: NewVariant[],
+    scanBy: ScanBy
   ) =>
     firstValueFrom(
       this.http.post<number>(`${API}/products/with-variants`, {
@@ -81,6 +83,7 @@ export class ProductsApi {
         prodCategories,
         images,
         variants,
+        scanBy,
       })
     );
 
@@ -100,20 +103,22 @@ export class ProductsApi {
 
   changeParent = (id: number, parent: ProductParent) => this.put(`product-parents/${id}`, parent);
 
-  add = (product: ProductFields, categories: CategoryPick[], images: Picture[]) =>
+  add = (product: ProductFields, categories: CategoryPick[], images: Picture[], scanBy: ScanBy) =>
     this.post('products', {
       productDTO: product,
       freeProducts: [],
       prodCategories: categories,
       images,
+      scanBy,
     });
 
   /** Null leaves the free products as they are. */
-  change = (id: number, product: ProductFields, categories: CategoryPick[]) =>
+  change = (id: number, product: ProductFields, categories: CategoryPick[], scanBy: ScanBy) =>
     this.put(`products/${id}`, {
       updateProductDTO: product,
       updateFreeProducts: null,
       updateProdCategories: categories,
+      scanBy,
     });
 
   addPictures = (id: number, images: Picture[]) => this.post(`products/${id}/images`, { images });

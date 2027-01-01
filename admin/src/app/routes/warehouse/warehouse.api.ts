@@ -10,6 +10,7 @@ import {
   CountedBin,
   CountedBinDetails,
   Delivery,
+  Goods,
   LabelSet,
   MissingPiece,
   NewPurchase,
@@ -17,9 +18,11 @@ import {
   Piece,
   PurchaseLine,
   PurchaseProgress,
+  Scan,
   StockLine,
   StockPlace,
   Store,
+  TakenGoods,
   TransferItemFields,
   TransferLine,
   TransferProgress,
@@ -78,9 +81,16 @@ export class WarehouseApi {
   /** Gives the ids of the label sets. */
   makeLabels = (
     code: string,
-    labels: { productCode: string; quantity: number; expiryDate: string | null }[]
+    labels: {
+      productCode: string;
+      quantity: number;
+      expiryDate: string | null;
+      lotNumber: string | null;
+    }[]
   ) => firstValueFrom(this.http.post<number[]>(`${API}/purchase-orders/${code}/labels`, labels));
   labelsOf = (code: string) => this.get<LabelSet[]>(`purchase-orders/${code}/labels`);
+  /** New labels for what lies on the shelves of the user's store. */
+  labelsOfStock = (productCode: string) => this.get<LabelSet[]>(`stock/${productCode}/labels`);
   labelSet = (id: number) => this.get<LabelSet>(`label-profiles/${id}/labels`);
 
   putAway = (code: string, binId: number, productCode: string, quantity: number) =>
@@ -104,22 +114,25 @@ export class WarehouseApi {
     this.send('post', `transfers/${code}/arrivals`, { binId });
 
   // Whoever scans looks at the scan box, so these show their errors there.
-  pick = (code: string, uid: string) =>
-    this.scan(`transfers/${code}/picking/${encodeURIComponent(uid)}`);
-  receivePiece = (code: string, uid: string, binId: number) =>
-    this.scan(`transfers/${code}/arrivals`, { uid, binId });
-  /** True when the piece was lost before and is stock again. */
-  countPiece = async (code: string, binId: number, uid: string) =>
-    (await this.scan(`stock-counts/${code}/shelves/${binId}/pieces/${encodeURIComponent(uid)}`)) ===
-    'true';
-  piece = (uid: string) =>
+  pick = (code: string, scan: Scan) =>
+    this.scan<TakenGoods>(`transfers/${code}/picking/pieces`, scan);
+  receiveScanned = (code: string, scan: Scan, binId: number) =>
+    this.scan<number>(`transfers/${code}/arrivals`, { ...scan, binId });
+  /** Gives how many were lost before and are stock again. */
+  countScanned = (code: string, binId: number, scan: Scan) =>
+    this.scan<number>(`stock-counts/${code}/shelves/${binId}/pieces`, scan);
+  /** What a label names: one piece, or goods that share it. */
+  look = (code: string) =>
     firstValueFrom(
-      this.http.get<Piece>(`${API}/pieces/${encodeURIComponent(uid)}`, { context: ownError() })
+      this.http.get<{ piece: Piece | null; goods: Goods | null }>(`${API}/scans`, {
+        params: { code },
+        context: ownError(),
+      })
     );
 
-  /** Puts a piece on a shelf: one that had none, or one from another shelf. */
-  shelvePiece = (uid: string, how: 'put-away' | 'move', binId: number) =>
-    this.send('post', `pieces/${encodeURIComponent(uid)}/${how}/${binId}`);
+  /** Puts pieces on a shelf: those that had none, or those from another shelf. */
+  shelve = (how: 'put-away' | 'move', scan: Scan & { binId: number; fromBinId?: number | null }) =>
+    this.send('post', `scans/${how}`, scan);
 
   counts = (query: Signal<Query>) => this.list<CountLine>('stock-counts/list', query);
   count = (code: string) => this.get<CountLine>(`stock-counts/${code}/summary`);
@@ -142,8 +155,8 @@ export class WarehouseApi {
   /** Gives the code of the new return. */
   addVendorReturn = (vendorId: number, reason: string) =>
     this.send('post', 'vendor-returns/new', { vendorId, reason });
-  /** Gives the name of the product. */
-  returnPiece = (code: string, uid: string) => this.scan(`vendor-returns/${code}/pieces`, { uid });
+  returnScanned = (code: string, scan: Scan) =>
+    this.scan<TakenGoods>(`vendor-returns/${code}/pieces`, scan);
   keepPiece = (code: string, uid: string) =>
     this.send('delete', `vendor-returns/${code}/pieces/${encodeURIComponent(uid)}`);
   handOver = (code: string) => this.send('post', `vendor-returns/${code}/handover`);
@@ -168,8 +181,6 @@ export class WarehouseApi {
   private send = (method: 'post' | 'put' | 'delete', path: string, body: unknown = null) =>
     firstValueFrom(this.http.request(method, `${API}/${path}`, { body, responseType: 'text' }));
 
-  private scan = (path: string, body: unknown = null) =>
-    firstValueFrom(
-      this.http.post(`${API}/${path}`, body, { context: ownError(), responseType: 'text' })
-    );
+  private scan = <T>(path: string, body: unknown) =>
+    firstValueFrom(this.http.post<T>(`${API}/${path}`, body, { context: ownError() }));
 }

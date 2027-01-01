@@ -291,7 +291,7 @@
   "label": {
     "title": "Labels",
     "make": "Make labels",
-    "hint": "Each piece gets a barcode of its own.",
+    "hint": "The barcode carries what was chosen for the product.",
     "left": "{{count}} without a label",
     "count": "Labels",
     "expiry": "Expiry date",
@@ -301,7 +301,9 @@
     "back": "Back to the purchase",
     "with_importer": "Name and address of the importer",
     "paper": "For a label roll 3.5 inches wide, two labels side by side.",
-    "none": "There are no labels to print."
+    "none": "There are no labels to print.",
+    "lot": "Batch or lot no.",
+    "by_shelf": "In the order of the shelves:"
   },
   "shelf": {
     "title": "Put on a shelf",
@@ -315,10 +317,11 @@
     "saved": "{{count}} pieces are in {{bin}}"
   },
   "scan": {
-    "label": "Number of the piece",
+    "label": "Code on the label",
     "go": "Enter",
-    "hint": "Scan the barcode, or type the number below it.",
-    "code": "Code"
+    "hint": "Scan the barcode, or type the code below it.",
+    "code": "Code",
+    "amount": "How many"
   },
   "transfer": {
     "title": "Transfers",
@@ -361,7 +364,6 @@
     "finish": "Finish receiving",
     "to_come": "{{count}} pieces are not here yet",
     "lies_on": "On",
-    "scanned_out": "{{uid}} is picked",
     "scanned_in": "{{uid}} is in {{bin}}",
     "ask_stop": "Stop picking? The {{count}} picked pieces go back to their shelves, and the products can be changed again.",
     "ask_cancel": "Cancel this transfer? All pieces stay in the sending store.",
@@ -373,7 +375,10 @@
     "done_send": "The pieces are on their way",
     "done_cancel": "The transfer is cancelled",
     "done_finish": "The receiving is finished",
-    "done_back": "{{uid}} is back on its shelf"
+    "done_back": "{{uid}} is back on its shelf",
+    "taken": "{{productName}} × {{quantity}}, from {{shelves}}",
+    "taken_loose": "{{productName}} × {{quantity}}",
+    "back_one": "Put one back"
   },
   "piece": {
     "title": "Scan",
@@ -398,7 +403,10 @@
     "status_other": "Other",
     "status_33": "Came back damaged",
     "status_19": "Going back to the vendor",
-    "status_22": "Back with the vendor"
+    "status_22": "Back with the vendor",
+    "waiting": "Waits for a shelf",
+    "from": "Take from",
+    "none_here": "None of it is in your store."
   },
   "count": {
     "title": "Stock counts",
@@ -433,7 +441,7 @@
     "done_finish": "The shelf is counted",
     "is_done": "This shelf is counted.",
     "ok": "{{uid}} found",
-    "back_again": "{{uid}} was missing before and is stock again"
+    "back_again": "{{uid}} found. {{count}} of them was missing before and is stock again"
   },
   "order": {
     "one": "Order",
@@ -598,7 +606,7 @@
     "title": "Pack",
     "packed_of": "Packed",
     "no_shelf": "Not on any shelf",
-    "scanned": "{{product}} is in the parcel",
+    "scanned": "{{productName}} × {{quantity}} is in the parcel, from {{shelves}}",
     "left": "Pieces left: {{count}}",
     "finish": "Parcel is complete",
     "done_finish": "{{code}} is packed",
@@ -633,7 +641,7 @@
     "needs_shelf": "Put it on a shelf",
     "is_back": "Came back",
     "shelf_hint": "What came back is stock again once you scan it onto a shelf: Warehouse, Scan.",
-    "not_here": "not in this order, or already back",
+    "not_here": "not in this order, already back, or not so many",
     "scanned": "{{product}} came back",
     "take": "Take back ({{count}})",
     "ask": "Take back the chosen pieces of {{code}} ({{count}})? This cannot be undone.",
@@ -668,7 +676,6 @@
     "scan_title": "Scan what goes back",
     "scan_hint": "Only pieces that were bought from this vendor. Each scan takes the piece out of the stock.",
     "other_store": "Only the staff of {{store}} can change this return.",
-    "added": "{{uid}}: {{name}}",
     "empty": "Nothing scanned yet.",
     "damaged": "Damaged",
     "back": "Take out",
@@ -678,6 +685,99 @@
     "ask_handover": "Has {{vendor}} taken the pieces ({{count}})? This cannot be undone.",
     "ask_cancel": "Cancel this return? Its pieces ({{count}}) go back to where they were.",
     "done_handover": "The pieces are handed over",
-    "done_cancel": "The return is cancelled"
+    "done_cancel": "The return is cancelled",
+    "back_one": "Take one out"
+  },
+  "printing": {
+    "title": "Print settings",
+    "about": "This stands on every invoice of your shop. What you leave empty is not printed.",
+    "add_logo": "Choose a logo",
+    "other_logo": "Choose another logo",
+    "no_logo": "No logo",
+    "shopName": "Shop name",
+    "shopName_hint": "As customers know it",
+    "phone": "Phone",
+    "phone_hint": "You can write more than one",
+    "address": "Address",
+    "extraLine": "One more line",
+    "extraLine_hint": "Such as the website or BIN",
+    "footer": "At the bottom",
+    "footer_hint": "Such as how long something can be returned",
+    "nameless": "Give a shop name or a logo.",
+    "preview": "This is how it looks",
+    "saved": "Saved. New prints show this."
+  },
+  "pos": {
+    "title": "Sell",
+    "empty": "Scan the first product.",
+    "scanned_before": "is on this bill already",
+    "remove": "Take {{name}} off",
+    "hold": "Put aside",
+    "clear": "Empty the bill",
+    "held": "Put aside:",
+    "unnamed": "Walk-in customer",
+    "phone": "Customer's phone",
+    "phone_hint": "Can stay empty",
+    "new_name": "New customer's name",
+    "use_credit": "Use the customer's {{amount}} credit",
+    "credit": "Customer's credit",
+    "vat": "VAT",
+    "vat_number": "VAT no.",
+    "how": "How the customer pays",
+    "pay_Cash": "Cash",
+    "pay_Card": "Card",
+    "pay_bKash": "bKash",
+    "pay_Nagad": "Nagad",
+    "pay_Rocket": "Rocket",
+    "received": "Cash received",
+    "reference": "Transaction number",
+    "split": "Pays in more than one way",
+    "too_much": "Only cash can be more than the total.",
+    "left": "Still to pay:",
+    "give_back": "Give back:",
+    "change": "Change",
+    "take": "Take {{amount}}",
+    "sold": "Sold: {{code}}",
+    "receipt": "Receipt",
+    "print": "Print",
+    "next": "Next customer",
+    "one_by_one": "each piece has a number of its own, scan them one by one",
+    "only_left": "only {{count}} can be sold here"
+  },
+  "bill": {
+    "title": "Bills",
+    "one": "Bill",
+    "search": "Number, name or phone",
+    "status_23": "Sold",
+    "status_25": "Partly returned",
+    "status_16": "Returned",
+    "status_other": "Other",
+    "none_found": "No bill matches.",
+    "none_yet": "Nothing has been sold here yet.",
+    "sold_by": "Sold by",
+    "refunded": "Paid back",
+    "not_here": "is not on this bill, came back already, or not so many were sold",
+    "pay_back": "Pay back:",
+    "differs": "These must add up to {{amount}}.",
+    "ask_back": "Take back {{count}} and pay back {{amount}}? This cannot be undone.",
+    "take_back": "Take back",
+    "done_back": "Taken back. {{amount}} paid back."
+  },
+  "labels": {
+    "title": "Labels and scanning",
+    "about": "What the label on your goods carries. Stock moves only by scanning that same code. New products start with your choice.",
+    "carries": "The label carries",
+    "kind_0": "UID: each piece its own number",
+    "kind_1": "Batch or lot: one number per batch",
+    "kind_2": "SKU: one code for the product",
+    "about_0": "For phones and other goods where each piece is followed. Every piece is scanned.",
+    "about_1": "For medicine, food and cosmetics. You see which batch lies where and when it expires.",
+    "about_2": "For clothes, groceries and the like. Scan once and enter how many.",
+    "all": "Also change all products that are there already",
+    "each": "Each product can have another choice. Change it on the page of the product.",
+    "ask_all": "Change the labels of all products? Old labels of another kind can no longer be scanned, so goods in stock need new ones.",
+    "saved": "Saved. New products start with this.",
+    "saved_all": "Saved. Pieces in stock that need a new label: {{count}}.",
+    "need_new": "The old labels can no longer be scanned. Print new ones for the {{count}} in stock: Inventory, Stock."
   }
 }

@@ -52,6 +52,9 @@ export class AuthService {
   readonly user = this.currentUser.asReadonly();
   readonly loggedIn = computed(() => this.currentUser() !== null);
 
+  /** The merchant's super admin, who alone may change what holds for the whole shop. */
+  readonly isAdmin = computed(() => this.currentUser()?.role === 'Admin');
+
   get hasSession() {
     return this.session !== null;
   }

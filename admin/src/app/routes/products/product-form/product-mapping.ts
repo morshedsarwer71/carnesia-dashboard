@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { ScanBy } from '@shared/labels';
 import { toBase64 } from '@shared/shrink-picture';
 import { CategoryBranch, CategoryPick, Product, ProductFields } from '../products.models';
 
@@ -21,6 +22,7 @@ export const EMPTY_FORM = {
   shelfLife: 0,
   points: 0,
   isNewArrival: false,
+  scanBy: ScanBy.Piece as ScanBy,
   description: '',
   details: '',
   metaTitle: '',
@@ -78,6 +80,7 @@ export function toForm(product: Product): FormValue {
     shelfLife: product.shelfLife ?? 0,
     points: product.productPoints ?? 0,
     isNewArrival: product.isNewArrival ?? false,
+    scanBy: product.scanBy,
     description: product.description ?? '',
     details: htmlToText(fromBase64(product.richDescription)),
     metaTitle: product.metaTitle ?? '',

@@ -275,7 +275,7 @@
           <div class="piece">
             <span>
               {{ piece.productName }}
-              <span class="muted sku">{{ piece.uid }}</span>
+              <span class="muted sku">{{ piece.label }}</span>
             </span>
             @if (stateOf(piece); as state) {
               <span [class.risk]="piece.isDamaged || piece.needsShelf">

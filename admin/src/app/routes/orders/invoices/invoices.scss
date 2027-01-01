@@ -27,21 +27,27 @@ article {
 
 .sides {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   justify-content: space-between;
 }
 
+app-shop-head {
+  flex: 1 1 280px;
+}
+
 .end {
+  flex: none;
+  margin-inline-start: auto;
   text-align: end;
 }
 
-h1,
 p {
   margin: 0;
 }
 
-h1 {
-  font-size: 22px;
+.footer {
+  white-space: pre-line;
 }
 
 svg {

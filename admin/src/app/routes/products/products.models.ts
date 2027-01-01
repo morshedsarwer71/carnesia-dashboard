@@ -1,3 +1,5 @@
+import { ScanBy } from '@shared/labels';
+
 /** One line of `GET products/list`. */
 export interface ProductListItem {
   productId: number;
@@ -18,6 +20,7 @@ export interface ProductListItem {
   stock: number;
   isPublish: boolean;
   isNewArrival: boolean;
+  scanBy: ScanBy;
 }
 
 export interface Brand {
@@ -86,6 +89,7 @@ export interface Product extends ProductFields {
   /** HTML in base64. */
   richDescription: string | null;
   prodCategories: CategoryPick[];
+  scanBy: ScanBy;
   images: { id: number; imageUrl: string; altImageName: string }[];
 }
 

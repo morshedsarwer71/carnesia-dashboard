@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { loggedIn, loggedOut, needs } from '@core/guards';
+import { adminOnly, loggedIn, loggedOut, needs } from '@core/guards';
 import { COMING_SOON } from '@core/menu';
 
 export const routes: Routes = [
@@ -16,10 +16,22 @@ export const routes: Routes = [
     loadComponent: () => import('./routes/warehouse/labels/labels').then(m => m.Labels),
   },
   {
+    path: 'print/stock-labels/:product',
+    title: 'label.title',
+    canActivate: [loggedIn, needs('labels.manage')],
+    loadComponent: () => import('./routes/warehouse/labels/labels').then(m => m.Labels),
+  },
+  {
     path: 'print/invoices/:kind/:code',
     title: 'invoice.title',
     canActivate: [loggedIn, needs('orders.view')],
     loadComponent: () => import('./routes/orders/invoices/invoices').then(m => m.Invoices),
+  },
+  {
+    path: 'print/receipt/:code',
+    title: 'pos.receipt',
+    canActivate: [loggedIn, needs('pos.view')],
+    loadComponent: () => import('./routes/pos/receipt/receipt').then(m => m.Receipt),
   },
   {
     path: '',
@@ -36,6 +48,24 @@ export const routes: Routes = [
         path: 'profile',
         title: 'profile.title',
         loadComponent: () => import('./routes/profile/profile').then(m => m.Profile),
+      },
+      {
+        path: 'pos',
+        canActivate: [needs('pos.sell', 'pos.orders.view')],
+        loadChildren: () => import('./routes/pos/pos.routes').then(m => m.routes),
+      },
+      {
+        path: 'print-settings',
+        canActivate: [adminOnly],
+        loadChildren: () =>
+          import('./routes/print-settings/print-settings.routes').then(m => m.routes),
+      },
+      {
+        path: 'label-settings',
+        title: 'labels.title',
+        canActivate: [adminOnly],
+        loadComponent: () =>
+          import('./routes/label-settings/label-settings').then(m => m.LabelSettings),
       },
       {
         path: 'products',

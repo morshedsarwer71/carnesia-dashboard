@@ -11,6 +11,10 @@ export const loggedIn: CanActivateFn = (_route, state) =>
 export const loggedOut: CanActivateFn = () =>
   !inject(AuthService).loggedIn() || inject(Router).createUrlTree(['/']);
 
+/** For the merchant's super admin. The API checks it again. */
+export const adminOnly: CanActivateFn = () =>
+  inject(AuthService).isAdmin() || inject(Router).createUrlTree(['/']);
+
 /** Keeps a page from those who hold none of these permissions. The API checks it again. */
 export const needs =
   (...anyOf: string[]): CanActivateFn =>

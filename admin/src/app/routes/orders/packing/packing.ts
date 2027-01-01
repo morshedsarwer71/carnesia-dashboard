@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Confirm } from '@shared/confirm';
+import { alike } from '@shared/labels';
 import { LoadProblem } from '@shared/load-problem';
 import { ScanBox } from '@shared/scan-box';
 import { firstValueFrom } from 'rxjs';
@@ -61,16 +62,18 @@ export class Packing {
   protected readonly packed = computed(() => this.order()?.statusId === OrderStatus.Packed);
   protected readonly busy = signal(false);
 
-  protected readonly scan = async (uid: string) => {
-    const product = await this.api.pack(this.code(), uid);
+  protected readonly inParcel = computed(() => alike(this.order()?.labels ?? []));
+
+  protected readonly scan = async (code: string, quantity: number) => {
+    const taken = await this.api.pack(this.code(), code, quantity);
     this.data.reload();
-    return this.translate.instant('pack.scanned', { product }) as string;
+    return this.translate.instant('pack.scanned', { ...taken }) as string;
   };
 
-  protected putBack(uid: string) {
+  protected putBack({ uid, label }: { uid: string; label: string }) {
     return this.run(async () => {
       await this.api.unpack(this.code(), uid);
-      this.messages.done('pack.done_back', { uid });
+      this.messages.done('pack.done_back', { uid: label });
     });
   }
 

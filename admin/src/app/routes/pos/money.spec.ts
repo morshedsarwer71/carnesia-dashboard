@@ -1,0 +1,53 @@
+import { linesOf, settle, spread, sumsOf } from './money';
+
+const shirt = { productCode: '1', price: 90 };
+const book = { productCode: '2', price: 33.33 };
+
+describe('money at the till', () => {
+  it('puts the pieces of one product on one line', () => {
+    expect(linesOf([shirt, book, shirt]).map(x => [x.pieces.length, x.total])).toEqual([
+      [2, 180],
+      [1, 33.33],
+    ]);
+  });
+
+  it('keeps goods with a shared label on a line of their own', () => {
+    const salt = { productCode: '3', price: 20, scanBy: 1 };
+    const cart = [
+      { ...salt, code: 'B-1', quantity: 3 },
+      { ...salt, code: 'B-2', quantity: 1 },
+    ];
+    expect(linesOf(cart).map(x => [x.quantity, x.total])).toEqual([
+      [3, 60],
+      [1, 20],
+    ]);
+    expect(sumsOf(cart, 0, 0, 5)).toMatchObject({ subtotal: 80, total: 84 });
+  });
+
+  it('takes coupon and credit off before the VAT', () => {
+    const sums = sumsOf([shirt, shirt], 30, 50, 5);
+    expect(sums).toEqual({ subtotal: 180, discount: 30, creditUsed: 50, vat: 5, total: 105 });
+  });
+
+  it('never goes below zero', () => {
+    expect(sumsOf([shirt], 200, 50, 5)).toMatchObject({ discount: 90, creditUsed: 0, total: 0 });
+  });
+
+  it('gives change for cash only', () => {
+    const cash = { type: 'Cash', amount: 100, reference: null };
+    expect(settle(90, [cash])).toEqual({ left: 0, change: 10, tooMuch: false });
+    expect(settle(90, [{ ...cash, type: 'bKash' }]).tooMuch).toBe(true);
+    expect(settle(190, [cash]).left).toBe(90);
+  });
+
+  it('spreads a refund over the payments', () => {
+    const payments = [
+      { id: 1, canRefund: 100 },
+      { id: 2, canRefund: 80 },
+    ];
+    expect([...spread(120, payments)]).toEqual([
+      [1, 100],
+      [2, 20],
+    ]);
+  });
+});

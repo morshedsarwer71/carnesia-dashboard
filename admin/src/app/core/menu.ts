@@ -21,8 +21,7 @@ const MENU: MenuItem[] = [
     route: '/pos',
     name: 'pos',
     icon: 'point_of_sale',
-    permissions: ['pos.view', 'pos.sell'],
-    soon: true,
+    permissions: ['pos.sell', 'pos.orders.view'],
     onPhoneBar: true,
   },
   {

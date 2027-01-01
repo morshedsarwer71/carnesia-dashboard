@@ -3,20 +3,25 @@ const MAX_BYTES = 50_000;
 
 /**
  * Makes a picture of any size into the 600 × 600 one of at most 50 KB that the website uses. The
- * whole picture stays visible, on white. Answers base64 without the `data:` part.
+ * whole picture stays visible, on white. With `own-shape`, as for a logo, nothing is added at the
+ * sides. Answers base64 without the `data:` part.
  */
-export async function shrinkPicture(file: Blob): Promise<string> {
+export async function shrinkPicture(
+  file: Blob,
+  shape: 'square' | 'own-shape' = 'square'
+): Promise<string> {
   const picture = await createImageBitmap(file);
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = SIDE;
   const scale = Math.min(SIDE / picture.width, SIDE / picture.height);
   const width = picture.width * scale;
   const height = picture.height * scale;
+  canvas.width = shape === 'square' ? SIDE : Math.max(1, Math.round(width));
+  canvas.height = shape === 'square' ? SIDE : Math.max(1, Math.round(height));
   const draw = canvas.getContext('2d')!;
   draw.fillStyle = '#fff';
-  draw.fillRect(0, 0, SIDE, SIDE);
+  draw.fillRect(0, 0, canvas.width, canvas.height);
   draw.imageSmoothingQuality = 'high';
-  draw.drawImage(picture, (SIDE - width) / 2, (SIDE - height) / 2, width, height);
+  draw.drawImage(picture, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
   picture.close();
 
   let small = await encode(canvas, 0.85);

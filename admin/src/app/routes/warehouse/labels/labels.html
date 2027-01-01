@@ -1,7 +1,7 @@
 <header>
-  <a matButton [routerLink]="['/warehouse/purchases', code()]">
+  <a matButton [routerLink]="product() ? '/warehouse/stock' : ['/warehouse/purchases', code()]">
     <mat-icon svgIcon="arrow_back" />
-    {{ 'label.back' | translate }}
+    {{ (product() ? 'stock.title' : 'label.back') | translate }}
   </a>
   @if (labels().length) {
     <mat-checkbox [checked]="withImporter()" (change)="withImporter.set($event.checked)">
@@ -22,8 +22,11 @@
   <p class="muted note">{{ 'label.none' | translate }}</p>
 } @else {
   <p class="muted note">{{ 'label.paper' | translate }}</p>
+  @if (product()) {
+    <p class="muted note">{{ 'label.by_shelf' | translate }} {{ shelves() }}</p>
+  }
   <div class="roll">
-    @for (label of labels(); track label.number) {
+    @for (label of labels(); track label.uidCode) {
       <article>
         <p>
           <strong>{{ label.sku }}</strong>
@@ -34,6 +37,9 @@
             <span>EXP {{ label.expDate }}</span>
           }
         </p>
+        @if (label.lotNumber) {
+          <p>LOT {{ label.lotNumber }}</p>
+        }
         <svg [attr.viewBox]="'0 0 ' + label.width + ' 1'" preserveAspectRatio="none">
           <path [attr.d]="label.path" />
         </svg>

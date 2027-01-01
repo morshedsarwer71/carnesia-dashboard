@@ -1,3 +1,18 @@
+import { ScanBy } from '@shared/labels';
+
+/** What was scanned, and how many pieces with that label. */
+export interface Scan {
+  code: string;
+  quantity: number;
+}
+
+/** What a scan took, and the shelves it came from, such as "A-1 (2), B-3 (1)". */
+export interface TakenGoods {
+  productName: string;
+  quantity: number;
+  shelves: string;
+}
+
 export interface StockLine {
   productId: number;
   productCode: string;
@@ -6,6 +21,7 @@ export interface StockLine {
   imageUrl: string | null;
   mrp: number;
   stock: number;
+  scanBy: ScanBy;
 }
 
 export interface StockPlace {
@@ -81,6 +97,7 @@ export interface PurchaseItem {
   damaged: number;
   labelled: number;
   putAway: number;
+  scanBy: ScanBy;
 }
 
 export interface Choice {
@@ -113,6 +130,11 @@ export interface LabelSet {
   vendor: string;
   addressOne: string;
   addressTwo: string | null;
+  /** The SKU or the number of the batch. Null when each label has a number of its own. */
+  code: string | null;
+  lotNumber: string | null;
+  /** The shelf where the pieces lie, for new labels on old stock. */
+  shelf: string | null;
   uid: { uidCode: string }[];
 }
 
@@ -171,8 +193,8 @@ export interface TransferItem {
   picked: number;
   received: number;
   bins: { binId: number; binName: string; stock: number }[];
-  /** The numbers of the pieces that are picked and have not arrived. */
-  onTheWay: string[];
+  /** The pieces that are picked and have not arrived. */
+  onTheWay: { uid: string; label: string }[];
 }
 
 export interface TransferItemFields {
@@ -203,6 +225,23 @@ export interface Piece {
   canMove: boolean;
   yourStoreId: number | null;
   history: PieceStep[];
+}
+
+/** Goods that share one label, in the store of the user. */
+export interface Goods {
+  code: string;
+  scanBy: ScanBy;
+  productName: string;
+  sku: string;
+  imageUrl: string | null;
+  mrp: number;
+  expiryDate: string | null;
+  lotNumber: string | null;
+  poCode: string | null;
+  /** Pieces that are on no shelf yet. */
+  waiting: number;
+  shelves: { binId: number; binName: string; stock: number }[];
+  yourStoreId: number | null;
 }
 
 export interface PieceStep {
@@ -253,6 +292,7 @@ export interface CountedBinDetails extends CountedBin {
 
 export interface MissingPiece {
   uid: string;
+  label: string;
   productName: string;
   sku: string;
   binName: string;
@@ -286,6 +326,7 @@ export interface VendorReturnDetails extends VendorReturnLine {
   canChange: boolean;
   items: {
     uid: string;
+    label: string;
     productCode: string;
     productName: string;
     sku: string;

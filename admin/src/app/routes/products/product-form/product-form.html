@@ -236,6 +236,24 @@
     </section>
 
     <section class="card">
+      <h2>{{ 'labels.title' | translate }}</h2>
+      <div class="fields">
+        <mat-form-field appearance="outline" class="whole" subscriptSizing="dynamic">
+          <mat-label>{{ 'labels.carries' | translate }}</mat-label>
+          <mat-select formControlName="scanBy">
+            @for (kind of labelKinds; track kind) {
+              <mat-option [value]="kind">{{ 'labels.kind_' + kind | translate }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'labels.about_' + form.controls.scanBy.value | translate }}</mat-hint>
+        </mat-form-field>
+      </div>
+      @if (oldLabels(); as count) {
+        <p class="waiting">{{ 'labels.need_new' | translate: { count } }}</p>
+      }
+    </section>
+
+    <section class="card">
       <h2>{{ 'product.on_website' | translate }}</h2>
       <div class="fields">
         <mat-form-field appearance="outline" class="whole">

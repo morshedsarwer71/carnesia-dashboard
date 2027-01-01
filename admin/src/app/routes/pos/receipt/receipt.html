@@ -1,0 +1,114 @@
+<header>
+  <a matButton routerLink="/pos">
+    <mat-icon svgIcon="arrow_back" />
+    {{ 'menu.pos' | translate }}
+  </a>
+  @if (data.hasValue()) {
+    <button matButton="filled" type="button" (click)="print()">
+      <mat-icon svgIcon="print" />
+      {{ 'pos.print' | translate }}
+    </button>
+  }
+</header>
+
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (data.hasValue()) {
+  @let bill = data.value().bill;
+  <article>
+    <app-shop-head [shop]="data.value().shop" />
+    <p>
+      {{ bill.storeName }}, {{ bill.storeAddress }}, {{ bill.storePhone }}
+      @if (bill.vatNumber) {
+        <br />
+        {{ 'pos.vat_number' | translate }} {{ bill.vatNumber }}
+      }
+    </p>
+    <p>
+      <strong>{{ bill.code }}</strong>
+      <br />
+      {{ bill.soldAt | date: 'dd/MM/yyyy, h:mm a' }}
+      @if (bill.soldBy) {
+        · {{ bill.soldBy }}
+      }
+      @if (bill.customerPhone) {
+        <br />
+        {{ bill.customerName }}, {{ bill.customerPhone }}
+      }
+    </p>
+    <table>
+      <tbody>
+        @for (line of data.value().lines; track line.key) {
+          <tr>
+            <td>
+              {{ line.first.name }}
+              <br />
+              {{ line.quantity }} × {{ line.first.price | taka }}
+            </td>
+            <td>{{ line.total | taka }}</td>
+          </tr>
+        }
+        @for (combo of bill.combos; track $index) {
+          <tr>
+            <td>
+              {{ combo.name }}
+              <br />
+              {{ combo.quantity }} × {{ combo.price | taka }}
+            </td>
+            <td>{{ combo.price * combo.quantity | taka }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        @if (bill.discount) {
+          <tr>
+            <td>{{ 'order.discount' | translate }}</td>
+            <td>−{{ bill.discount | taka }}</td>
+          </tr>
+        }
+        @if (bill.creditUsed) {
+          <tr>
+            <td>{{ 'pos.credit' | translate }}</td>
+            <td>−{{ bill.creditUsed | taka }}</td>
+          </tr>
+        }
+        @if (bill.vatAmount) {
+          <tr>
+            <td>{{ 'pos.vat' | translate }} {{ bill.vatPercent }}%</td>
+            <td>{{ bill.vatAmount | taka }}</td>
+          </tr>
+        }
+        <tr class="sum">
+          <td>{{ 'purchase.total' | translate }}</td>
+          <td>{{ bill.total | taka }}</td>
+        </tr>
+        @for (payment of bill.payments; track payment.id) {
+          <tr>
+            <td>{{ 'pos.pay_' + payment.type | translate }}</td>
+            <td>{{ payment.amount | taka }}</td>
+          </tr>
+        }
+        @if (bill.change) {
+          <tr>
+            <td>{{ 'pos.change' | translate }}</td>
+            <td>{{ bill.change | taka }}</td>
+          </tr>
+        }
+        @if (bill.refunded) {
+          <tr>
+            <td>{{ 'bill.refunded' | translate }}</td>
+            <td>−{{ bill.refunded | taka }}</td>
+          </tr>
+        }
+      </tfoot>
+    </table>
+    @if (data.value().shop.footer) {
+      <p class="footer">{{ data.value().shop.footer }}</p>
+    }
+    <svg [attr.viewBox]="'0 0 ' + data.value().bars.width + ' 1'" preserveAspectRatio="none">
+      <path [attr.d]="data.value().bars.path" />
+    </svg>
+  </article>
+} @else {
+  <p class="note" role="status">{{ 'loading' | translate }}</p>
+}

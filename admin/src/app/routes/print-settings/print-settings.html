@@ -1,0 +1,71 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="data.reload()" />
+} @else if (data.hasValue()) {
+  <form class="card" [formGroup]="form" (ngSubmit)="save()">
+    <p class="muted">{{ 'printing.about' | translate }}</p>
+
+    <div class="logo">
+      <label class="choose">
+        <mat-icon svgIcon="add_photo_alternate" />
+        {{ (logo() ? 'printing.other_logo' : 'printing.add_logo') | translate }}
+        <input
+          #file
+          type="file"
+          class="cdk-visually-hidden"
+          accept="image/*"
+          (change)="chooseLogo(file)"
+        />
+      </label>
+      @if (logo()) {
+        <button matButton type="button" (click)="dropLogo()">
+          {{ 'printing.no_logo' | translate }}
+        </button>
+      }
+    </div>
+
+    @for (field of fields; track field.key) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'printing.' + field.key | translate }}</mat-label>
+        @if (field.key === 'address' || field.key === 'footer') {
+          <textarea
+            matInput
+            rows="2"
+            [maxlength]="field.max"
+            [formControlName]="field.key"
+          ></textarea>
+        } @else {
+          <input matInput [maxlength]="field.max" [formControlName]="field.key" />
+        }
+        @if (field.key !== 'address') {
+          <mat-hint>{{ 'printing.' + field.key + '_hint' | translate }}</mat-hint>
+        }
+      </mat-form-field>
+    }
+
+    @if (nameless()) {
+      <p class="wrong" role="alert">{{ 'printing.nameless' | translate }}</p>
+    }
+    <div>
+      <button matButton="filled" type="submit" [disabled]="busy() || nameless()">
+        {{ (busy() ? 'form.saving' : 'form.save') | translate }}
+      </button>
+    </div>
+  </form>
+
+  <section class="card">
+    <h2>{{ 'printing.preview' | translate }}</h2>
+    <div class="paper">
+      <app-shop-head [shop]="preview()" />
+      <div class="lines" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      @if (preview().footer) {
+        <p>{{ preview().footer }}</p>
+      }
+    </div>
+  </section>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

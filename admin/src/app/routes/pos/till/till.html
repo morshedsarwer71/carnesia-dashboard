@@ -1,0 +1,237 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="place.reload()" />
+} @else {
+  @if (sold(); as bill) {
+    <section class="card done" role="status">
+      <h2>{{ 'pos.sold' | translate: { code: bill.code } }}</h2>
+      @if (bill.change) {
+        <p class="change">{{ 'pos.give_back' | translate }} {{ bill.change | taka }}</p>
+      }
+      <div class="buttons">
+        <a matButton="filled" [routerLink]="['/print/receipt', bill.code]">
+          <mat-icon svgIcon="print" />
+          {{ 'pos.receipt' | translate }}
+        </a>
+        <button matButton type="button" (click)="sold.set(null)">
+          {{ 'pos.next' | translate }}
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (drafts.held().length) {
+    <div class="held">
+      <span class="muted">{{ 'pos.held' | translate }}</span>
+      @for (bill of drafts.held(); track $index) {
+        <button matButton="outlined" type="button" [disabled]="busy()" (click)="resume($index)">
+          {{ bill.name || bill.phone || ('pos.unnamed' | translate) }} ({{ countOf(bill.goods) }})
+        </button>
+      }
+    </div>
+  }
+
+  <div class="till">
+    <section class="card">
+      <app-scan-box [work]="scan" [off]="busy()" />
+      @for (line of lines(); track line.key) {
+        <div class="item">
+          @if (line.first.imageUrl; as picture) {
+            <img [src]="picture | pictureUrl" alt="" />
+          }
+          <span class="what">
+            {{ line.first.name }}
+            <small class="muted">{{ line.quantity }} × {{ line.first.price | taka }}</small>
+            @if (lostOf(line.pieces); as piece) {
+              <small class="wrong">{{ piece.code }}: {{ lost()[piece.code] }}</small>
+            }
+          </span>
+          @if (line.first.scanBy) {
+            <input
+              #amount
+              type="number"
+              inputmode="numeric"
+              min="1"
+              [max]="line.first.available"
+              [disabled]="busy()"
+              [attr.aria-label]="'scan.amount' | translate"
+              [value]="line.quantity"
+              (change)="setQuantity(line.first, amount)"
+            />
+          }
+          <strong>{{ line.total | taka }}</strong>
+          <button
+            matIconButton
+            type="button"
+            [disabled]="busy()"
+            [attr.aria-label]="'pos.remove' | translate: { name: line.first.name }"
+            (click)="remove(lostOf(line.pieces) ?? line.pieces[line.pieces.length - 1])"
+          >
+            <mat-icon svgIcon="close" />
+          </button>
+        </div>
+      } @empty {
+        <p class="muted">{{ 'pos.empty' | translate }}</p>
+      }
+      @if (lines().length) {
+        <div class="buttons">
+          <button matButton type="button" [disabled]="busy()" (click)="hold()">
+            {{ 'pos.hold' | translate }}
+          </button>
+          <button matButton type="button" [disabled]="busy()" (click)="clear()">
+            {{ 'pos.clear' | translate }}
+          </button>
+        </div>
+      }
+    </section>
+
+    @if (lines().length) {
+      <section class="card">
+        <div class="fields">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'pos.phone' | translate }}</mat-label>
+            <input
+              #phone
+              matInput
+              type="tel"
+              autocomplete="off"
+              [value]="draft().phone"
+              (input)="setPhone(phone)"
+            />
+            @if (phoneWrong()) {
+              <mat-hint class="wrong">{{ 'order.phone_wrong' | translate }}</mat-hint>
+            } @else if (known(); as customer) {
+              <mat-hint>{{ customer.name }}</mat-hint>
+            } @else if (!draft().phone) {
+              <mat-hint>{{ 'pos.phone_hint' | translate }}</mat-hint>
+            }
+          </mat-form-field>
+          @if (isNew()) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'pos.new_name' | translate }}</mat-label>
+              <input
+                #name
+                matInput
+                maxlength="100"
+                autocomplete="off"
+                [value]="draft().name"
+                (input)="drafts.change({ name: name.value })"
+              />
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'order.coupon' | translate }}</mat-label>
+            <input
+              #code
+              matInput
+              maxlength="50"
+              autocomplete="off"
+              [value]="draft().coupon"
+              (change)="drafts.change({ coupon: code.value.trim() })"
+            />
+            @if (couponProblem()) {
+              <mat-hint class="wrong">{{ couponProblem() }}</mat-hint>
+            }
+          </mat-form-field>
+        </div>
+        @if (known()?.credit) {
+          <mat-checkbox [checked]="usesCredit()" (change)="usesCredit.set($event.checked)">
+            {{ 'pos.use_credit' | translate: { amount: (known()!.credit | taka) } }}
+          </mat-checkbox>
+        }
+
+        <dl>
+          <dt>{{ 'order.subtotal' | translate }}</dt>
+          <dd>{{ sums().subtotal | taka }}</dd>
+          @if (sums().discount) {
+            <dt>{{ 'order.discount' | translate }}</dt>
+            <dd>−{{ sums().discount | taka }}</dd>
+          }
+          @if (sums().creditUsed) {
+            <dt>{{ 'pos.credit' | translate }}</dt>
+            <dd>−{{ sums().creditUsed | taka }}</dd>
+          }
+          @if (sums().vat) {
+            <dt>{{ 'pos.vat' | translate }}</dt>
+            <dd>{{ sums().vat | taka }}</dd>
+          }
+          <dt class="sum">{{ 'purchase.total' | translate }}</dt>
+          <dd class="sum">{{ sums().total | taka }}</dd>
+        </dl>
+
+        @if (splits()) {
+          <div class="parts">
+            @for (kind of place.value()?.paymentTypes; track kind) {
+              <label>
+                {{ 'pos.pay_' + kind | translate }}
+                <input
+                  #part
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  [value]="parts()[kind] || ''"
+                  (input)="setPart(kind, part)"
+                />
+              </label>
+            }
+          </div>
+        } @else {
+          <mat-button-toggle-group
+            hideSingleSelectionIndicator
+            [attr.aria-label]="'pos.how' | translate"
+            [value]="type()"
+            (change)="type.set($event.value)"
+          >
+            @for (kind of place.value()?.paymentTypes; track kind) {
+              <mat-button-toggle [value]="kind">
+                {{ 'pos.pay_' + kind | translate }}
+              </mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+          @if (type() === cash) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'pos.received' | translate }}</mat-label>
+              <input
+                #received_
+                matInput
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="any"
+                [placeholder]="'' + sums().total"
+                [value]="received() ?? ''"
+                (input)="setReceived(received_)"
+              />
+            </mat-form-field>
+          } @else {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'pos.reference' | translate }}</mat-label>
+              <input
+                #ref
+                matInput
+                maxlength="100"
+                autocomplete="off"
+                [value]="reference()"
+                (input)="reference.set(ref.value)"
+              />
+            </mat-form-field>
+          }
+        }
+        <mat-checkbox [checked]="splits()" (change)="splits.set($event.checked)">
+          {{ 'pos.split' | translate }}
+        </mat-checkbox>
+
+        @if (settled().tooMuch) {
+          <p class="wrong">{{ 'pos.too_much' | translate }}</p>
+        } @else if (settled().left) {
+          <p class="wrong">{{ 'pos.left' | translate }} {{ settled().left | taka }}</p>
+        } @else if (settled().change) {
+          <p class="change">{{ 'pos.give_back' | translate }} {{ settled().change | taka }}</p>
+        }
+        <button matButton="filled" type="button" class="pay" [disabled]="!ready()" (click)="sell()">
+          {{ (busy() ? 'form.saving' : 'pos.take') | translate: { amount: (sums().total | taka) } }}
+        </button>
+      </section>
+    }
+  </div>
+}

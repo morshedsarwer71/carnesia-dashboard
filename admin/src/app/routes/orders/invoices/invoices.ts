@@ -7,6 +7,7 @@ import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { barcode } from '@shared/code128';
 import { LoadProblem } from '@shared/load-problem';
+import { PrintSettingsApi, ShopHead } from '@shared/print-settings';
 import { TakaPipe } from '@shared/taka.pipe';
 import { OrdersApi } from '../orders.api';
 
@@ -20,6 +21,7 @@ import { OrdersApi } from '../orders.api';
     MatIconModule,
     TranslatePipe,
     LoadProblem,
+    ShopHead,
     TakaPipe,
   ],
   templateUrl: './invoices.html',
@@ -27,6 +29,7 @@ import { OrdersApi } from '../orders.api';
 })
 export class Invoices {
   private readonly api = inject(OrdersApi);
+  private readonly settings = inject(PrintSettingsApi);
   private readonly messages = inject(MessageService);
 
   /** From the address: `order` or `pick-list`, and its number. */
@@ -38,8 +41,13 @@ export class Invoices {
   );
   protected readonly data = resource({
     params: () => ({ kind: this.kind(), code: this.code() }),
-    loader: async ({ params: { kind, code } }) =>
-      kind === 'order' ? [await this.api.invoice(code)] : this.api.invoicesOf(code),
+    loader: async ({ params: { kind, code } }) => {
+      const [shop, invoices] = await Promise.all([
+        this.settings.read(),
+        kind === 'order' ? this.api.invoice(code).then(x => [x]) : this.api.invoicesOf(code),
+      ]);
+      return { shop, invoices };
+    },
   });
   protected readonly problem = computed(() => {
     const error = this.data.error();
@@ -47,10 +55,12 @@ export class Invoices {
   });
   protected readonly invoices = computed(() =>
     // The API answers nothing for an order that does not exist.
-    (this.data.hasValue() ? this.data.value() : [])
+    (this.data.hasValue() ? this.data.value().invoices : [])
       .filter(x => x)
       .map(x => ({ ...x, bars: barcode(x.trnCode) }))
   );
+
+  protected readonly shop = computed(() => this.data.value()!.shop);
 
   protected print() {
     window.print();

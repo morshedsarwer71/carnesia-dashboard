@@ -8,6 +8,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Confirm } from '@shared/confirm';
+import { scanned } from '@shared/labels';
 import { LoadProblem } from '@shared/load-problem';
 import { ScanBox, ScanProblem } from '@shared/scan-box';
 import { firstValueFrom } from 'rxjs';
@@ -59,7 +60,7 @@ import { OrderStatus } from '../orders.models';
                   (change)="tick(piece.uid, $event.checked)"
                 >
                   {{ piece.productName }}
-                  <span class="muted sku">{{ piece.uid }}</span>
+                  <span class="muted sku">{{ piece.label }}</span>
                 </mat-checkbox>
                 @if (back().has(piece.uid)) {
                   <mat-checkbox
@@ -152,11 +153,12 @@ export class ReturnForm {
     );
   }
 
-  protected readonly scan = async (uid: string) => {
-    const piece = this.pieces().find(x => x.uid === uid);
-    if (!piece) throw new ScanProblem(this.say('back.not_here'));
-    if (!this.back().has(uid)) this.tick(uid, true);
-    return this.say('back.scanned', { product: piece.productName });
+  protected readonly scan = async (code: string, quantity: number) => {
+    const open = this.pieces().filter(x => !this.back().has(x.uid));
+    const pieces = scanned(open, code, quantity);
+    if (!pieces.length) throw new ScanProblem(this.say('back.not_here'));
+    for (const { uid } of pieces) this.tick(uid, true);
+    return this.say('back.scanned', { product: `${pieces[0].productName} × ${quantity}` });
   };
 
   protected async save() {

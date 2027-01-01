@@ -5,6 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LoadProblem } from '@shared/load-problem';
 import { PagedList, asNumber, asPage, asPageSize, asText } from '@shared/paged-list';
@@ -18,6 +20,7 @@ import { WarehouseApi } from '../warehouse.api';
 @Component({
   selector: 'app-stock-list',
   imports: [
+    RouterLink,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -57,6 +60,8 @@ export class StockList {
     this.size
   );
   protected readonly stores = resource({ loader: this.api.stores });
+
+  protected readonly mayLabel = inject(AuthService).can('labels.manage');
 
   /** The product whose shelves are shown. */
   protected readonly open = signal<string | undefined>(undefined);

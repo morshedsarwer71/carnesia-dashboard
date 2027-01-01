@@ -55,14 +55,17 @@
     <section class="card">
       <details>
         <summary>{{ 'pack.in_parcel' | translate: { count: order.labels.length } }}</summary>
-        @for (piece of order.labels; track piece.uid) {
+        @for (group of inParcel(); track group.key) {
           <div class="piece">
             <span>
-              {{ piece.productName }}
-              <span class="muted sku">{{ piece.uid }}</span>
+              {{ group.first.productName }}
+              <span class="muted sku">
+                {{ group.first.label
+                }}{{ group.pieces.length > 1 ? ' × ' + group.pieces.length : '' }}
+              </span>
             </span>
-            <button matButton type="button" [disabled]="busy()" (click)="putBack(piece.uid)">
-              {{ 'transfer.back' | translate }}
+            <button matButton type="button" [disabled]="busy()" (click)="putBack(group.first)">
+              {{ (group.pieces.length > 1 ? 'transfer.back_one' : 'transfer.back') | translate }}
             </button>
           </div>
         }

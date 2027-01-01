@@ -9,8 +9,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class ScanProblem extends Error {}
 
 /**
- * Takes the number of one piece after another. A barcode scanner types it and presses Enter; it can
- * also be typed by hand. The cursor stays in the box, and what came of the last scan stands below.
+ * Takes one label after another. A barcode scanner types it and presses Enter; it can also be typed
+ * by hand. Goods that share one label can be booked several at a time. The cursor stays in the box,
+ * and what came of the last scan stands below.
  */
 @Component({
   selector: 'app-scan-box',
@@ -29,6 +30,21 @@ export class ScanProblem extends Error {}
           [disabled]="off()"
         />
       </mat-form-field>
+      @if (counts()) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="amount">
+          <mat-label>{{ 'scan.amount' | translate }}</mat-label>
+          <input
+            #amount
+            matInput
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="1000"
+            value="1"
+            [disabled]="off()"
+          />
+        </mat-form-field>
+      }
       <button matButton="tonal" type="submit" [disabled]="off()">
         {{ 'scan.go' | translate }}
       </button>
@@ -43,12 +59,18 @@ export class ScanProblem extends Error {}
 
     form {
       display: flex;
+      /* On a phone the code gets a line of its own. */
+      flex-wrap: wrap;
       gap: 10px;
       align-items: center;
     }
 
     mat-form-field {
       flex: 0 1 340px;
+    }
+
+    .amount {
+      flex: 0 0 98px;
     }
 
     button {
@@ -71,8 +93,12 @@ export class ScanBox {
   private readonly messages = inject(MessageService);
   private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');
 
-  /** Books the piece and gives the line to show. When it fails, the reason of the API is shown. */
-  readonly work = input.required<(uid: string) => Promise<string>>();
+  private readonly amount = viewChild<ElementRef<HTMLInputElement>>('amount');
+
+  /** Books the goods and gives the line to show. When it fails, the reason of the API is shown. */
+  readonly work = input.required<(code: string, quantity: number) => Promise<string>>();
+  /** Several pieces with the same label can be booked at once. */
+  readonly counts = input(true);
   readonly off = input(false);
 
   protected readonly last = signal<{ text: string; bad: boolean } | null>(null);
@@ -81,18 +107,23 @@ export class ScanBox {
 
   protected scan() {
     const box = this.box().nativeElement;
-    const uid = box.value.trim();
+    const code = box.value.trim();
+    const amount = this.amount()?.nativeElement;
+    // A scanner that hits the small box types a whole number of a piece into it.
+    const quantity = Math.min(1000, Math.max(1, Math.trunc(amount?.valueAsNumber || 1)));
     box.value = '';
     box.focus();
-    if (uid) this.queue = this.queue.then(() => this.run(uid));
+    if (!code) return;
+    if (amount) amount.value = '1';
+    this.queue = this.queue.then(() => this.run(code, quantity));
   }
 
-  private async run(uid: string) {
+  private async run(code: string, quantity: number) {
     try {
-      this.last.set({ text: await this.work()(uid), bad: false });
+      this.last.set({ text: await this.work()(code, quantity), bad: false });
     } catch (err) {
       this.last.set({
-        text: `${uid}: ${err instanceof ScanProblem ? err.message : this.messages.textOf(err)}`,
+        text: `${code}: ${err instanceof ScanProblem ? err.message : this.messages.textOf(err)}`,
         bad: true,
       });
       // Felt on a phone when nobody looks at the screen.
