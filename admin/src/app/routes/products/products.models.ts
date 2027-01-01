@@ -78,6 +78,8 @@ export interface Product extends ProductFields {
   productParentName: string | null;
   productType: string;
   originId: string;
+  /** A new MRP that nobody has approved yet. Until then `mrp` stays in force. */
+  waitingMRP: number | null;
   /** HTML in base64. */
   richDescription: string | null;
   prodCategories: CategoryPick[];

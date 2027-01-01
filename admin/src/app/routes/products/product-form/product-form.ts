@@ -197,7 +197,11 @@ export class ProductForm implements HasChanges {
     try {
       await (this.product() ? this.change(this.product()!) : this.add());
       this.saved = true;
-      this.messages.done('product.saved', { name: form.name });
+      const before = this.product();
+      const newPrice = !!before && before.mrp !== form.mrp;
+      this.messages.done(newPrice ? 'product.saved_price_waits' : 'product.saved', {
+        name: form.name,
+      });
       await this.router.navigateByUrl('/products');
     } catch {
       // The interceptor has shown and logged the error. What was typed stays on the page.
