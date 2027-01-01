@@ -131,3 +131,130 @@ export interface VendorFields {
 export interface Vendor extends VendorFields {
   vendorId: number;
 }
+
+export enum TransferStatus {
+  Received = 6,
+  PartlyReceived = 7,
+  Picking = 9,
+  Open = 10,
+  Cancelled = 15,
+  OnTheWay = 24,
+}
+
+export interface TransferLine {
+  code: string;
+  createdAt: string;
+  statusId: TransferStatus;
+  fromStoreId: number;
+  fromStore: string;
+  toStoreId: number;
+  toStore: string;
+  quantity: number;
+  picked: number;
+  received: number;
+}
+
+export interface TransferProgress extends TransferLine {
+  reason: string | null;
+  createdBy: string | null;
+  /** The user works in the store that sends, or in the one that receives. */
+  youSend: boolean;
+  youReceive: boolean;
+  items: TransferItem[];
+}
+
+export interface TransferItem {
+  productCode: string;
+  productName: string;
+  sku: string;
+  quantity: number;
+  picked: number;
+  received: number;
+  bins: { binId: number; binName: string; stock: number }[];
+  /** The numbers of the pieces that are picked and have not arrived. */
+  onTheWay: string[];
+}
+
+export interface TransferItemFields {
+  productCode: string;
+  quantity: number;
+}
+
+export interface NewTransfer {
+  fromStoreId: number;
+  toStoreId: number;
+  reason: string;
+  items: TransferItemFields[];
+}
+
+/** One labelled piece. */
+export interface Piece {
+  uid: string;
+  productName: string;
+  sku: string;
+  imageUrl: string | null;
+  mrp: number;
+  expiryDate: string | null;
+  poCode: string;
+  statusId: number | null;
+  binName: string | null;
+  storeName: string | null;
+  needsShelf: boolean;
+  canMove: boolean;
+  yourStoreId: number | null;
+  history: PieceStep[];
+}
+
+export interface PieceStep {
+  at: string;
+  statusId: number;
+  by: string | null;
+  binName: string | null;
+  storeName: string | null;
+  orderCode: string | null;
+  transferCode: string | null;
+}
+
+export enum CountStatus {
+  Open = 10,
+  Closed = 30,
+}
+
+export interface CountLine {
+  code: string;
+  statusId: CountStatus;
+  storeId: number;
+  storeName: string;
+  createdAt: string;
+  createdBy: string;
+  closedAt: string | null;
+  binsCounted: number;
+  expected: number;
+  missing: number;
+}
+
+export interface CountedBin {
+  binId: number;
+  binName: string;
+  isDone: boolean;
+  expected: number;
+  found: number;
+}
+
+export interface CountedBinDetails extends CountedBin {
+  products: {
+    productCode: string;
+    productName: string;
+    sku: string;
+    expected: number;
+    found: number;
+  }[];
+}
+
+export interface MissingPiece {
+  uid: string;
+  productName: string;
+  sku: string;
+  binName: string;
+  mrp: number;
+}

@@ -12,11 +12,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HasChanges } from '@shared/ask-before-leaving';
 import { LoadProblem } from '@shared/load-problem';
 import { TakaPipe } from '@shared/taka.pipe';
+import { ProductPicker } from '../product-picker';
 import { WarehouseApi } from '../warehouse.api';
 import { StockLine } from '../warehouse.models';
 import { amountOf, isWhole, localDay } from './quantities';
-
-const SEARCH_DELAY = 300;
 
 interface Line {
   productCode: string;
@@ -39,10 +38,11 @@ interface Line {
     MatSelectModule,
     TranslatePipe,
     LoadProblem,
+    ProductPicker,
     TakaPipe,
   ],
   templateUrl: './purchase-form.html',
-  styleUrl: './purchases.scss',
+  styleUrl: '../lines.scss',
   host: { '(window:beforeunload)': 'warnBeforeClosing($event)' },
 })
 export class PurchaseForm implements HasChanges {
@@ -67,15 +67,8 @@ export class PurchaseForm implements HasChanges {
     note: [''],
   });
 
-  /** What is typed to find a product. */
-  protected readonly word = signal('');
-  protected readonly found = resource({
-    params: () => this.word() || undefined,
-    loader: ({ params }) => this.api.findProducts(params),
-  });
-  private typing?: ReturnType<typeof setTimeout>;
-
   protected readonly lines = signal<Line[]>([]);
+  protected readonly taken = computed(() => this.lines().map(x => x.productCode));
   protected readonly total = computed(() =>
     this.lines().reduce((sum, x) => sum + (x.quantity ?? 0) * (x.price ?? 0), 0)
   );
@@ -95,20 +88,11 @@ export class PurchaseForm implements HasChanges {
     if (this.hasChanges()) event.preventDefault();
   }
 
-  protected search(text: string) {
-    clearTimeout(this.typing);
-    this.typing = setTimeout(() => this.word.set(text.trim()), SEARCH_DELAY);
-  }
-
-  protected has = (product: StockLine) =>
-    this.lines().some(x => x.productCode === product.productCode);
-
   protected add({ productCode, productName, sku }: StockLine) {
     this.lines.update(all => [
       ...all,
       { productCode, name: productName, sku, quantity: null, price: null },
     ]);
-    this.word.set('');
   }
 
   protected change(productCode: string, change: Partial<Line>) {

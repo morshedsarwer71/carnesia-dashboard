@@ -44,7 +44,14 @@ const MENU: MenuItem[] = [
     route: '/warehouse',
     name: 'warehouse',
     icon: 'warehouse',
-    permissions: ['bins.lookup', 'purchase-orders.view', 'vendors.list'],
+    permissions: [
+      'bins.lookup',
+      'purchase-orders.view',
+      'transfers.view',
+      'stock.scan',
+      'cycle-counts.scan',
+      'vendors.list',
+    ],
     onPhoneBar: true,
   },
   {

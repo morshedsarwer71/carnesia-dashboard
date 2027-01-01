@@ -1,0 +1,180 @@
+@if (problem()) {
+  <app-load-problem [text]="problem()" (again)="reload()" />
+} @else if (transfer(); as transfer) {
+  @let may = can()!;
+  <div class="top">
+    <a matButton routerLink="/warehouse/transfers">
+      <mat-icon svgIcon="arrow_back" />
+      {{ 'transfer.all' | translate }}
+    </a>
+  </div>
+
+  <section class="card">
+    <div class="head">
+      <h2>{{ transfer.fromStore }} → {{ transfer.toStore }}</h2>
+      <app-transfer-status [status]="transfer.statusId" />
+    </div>
+    <dl>
+      <div>
+        <dt>{{ 'purchase.code' | translate }}</dt>
+        <dd>{{ transfer.code }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'transfer.date' | translate }}</dt>
+        <dd>{{ transfer.createdAt | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+      @if (transfer.createdBy) {
+        <div>
+          <dt>{{ 'purchase.created_by' | translate }}</dt>
+          <dd>{{ transfer.createdBy }}</dd>
+        </div>
+      }
+    </dl>
+    @if (transfer.reason) {
+      <p>{{ transfer.reason }}</p>
+    }
+    @if (waitsFor(); as next) {
+      <p class="muted">{{ next.text | translate: { store: next.store } }}</p>
+    }
+    @if (may.start || may.change || may.cancel) {
+      <div class="buttons">
+        @if (may.start) {
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="busy()"
+            (click)="act('start', false)"
+          >
+            {{ 'transfer.start' | translate }}
+          </button>
+        }
+        @if (may.change) {
+          <a
+            matButton="outlined"
+            [routerLink]="['/warehouse/transfers', transfer.code, 'products']"
+          >
+            {{ 'transfer.change' | translate }}
+          </a>
+        }
+        @if (may.pick) {
+          <button matButton type="button" [disabled]="busy()" (click)="act('stop', true)">
+            {{ 'transfer.stop' | translate }}
+          </button>
+        }
+        @if (may.cancel) {
+          <button matButton type="button" [disabled]="busy()" (click)="act('cancel', true)">
+            {{ 'transfer.cancel' | translate }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  @if (may.pick) {
+    <section class="card">
+      <h2>{{ 'transfer.pick_title' | translate }}</h2>
+      <app-scan-box [work]="pick" [off]="transfer.picked >= transfer.quantity" />
+      @if (onTheWay().length) {
+        <details>
+          <summary>
+            {{ 'transfer.picked_pieces' | translate: { count: onTheWay().length } }}
+          </summary>
+          @for (piece of onTheWay(); track piece.uid) {
+            <div class="piece">
+              <span>
+                {{ piece.name }}
+                <span class="muted sku">{{ piece.uid }}</span>
+              </span>
+              <button matButton type="button" [disabled]="busy()" (click)="putBack(piece.uid)">
+                {{ 'transfer.back' | translate }}
+              </button>
+            </div>
+          }
+        </details>
+      }
+      <div class="buttons">
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="busy() || transfer.picked === 0"
+          (click)="act('send', transfer.picked < transfer.quantity)"
+        >
+          {{ 'transfer.send_count' | translate: { count: transfer.picked } }}
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (may.receive) {
+    <section class="card">
+      <h2>{{ 'transfer.receive_title' | translate }}</h2>
+      <app-bin-select [storeId]="transfer.toStoreId" />
+      <app-scan-box [work]="receive" [off]="!bin()" />
+      @if (!bin()) {
+        <p class="muted">{{ 'transfer.shelf_first' | translate }}</p>
+      }
+      <div class="buttons">
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="busy() || !bin() || onTheWay().length === 0"
+          (click)="receiveAll()"
+        >
+          {{ 'transfer.receive_all' | translate: { count: onTheWay().length } }}
+        </button>
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="busy() || transfer.received === 0"
+          (click)="act('finish', onTheWay().length > 0)"
+        >
+          {{ 'transfer.finish' | translate }}
+        </button>
+      </div>
+      @if (onTheWay().length) {
+        <details>
+          <summary>{{ 'transfer.to_come' | translate: { count: onTheWay().length } }}</summary>
+          @for (piece of onTheWay(); track piece.uid) {
+            <div class="piece">
+              <span>
+                {{ piece.name }}
+                <span class="muted sku">{{ piece.uid }}</span>
+              </span>
+            </div>
+          }
+        </details>
+      }
+    </section>
+  }
+
+  <div class="table-box">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'product.product' | translate }}</th>
+          <th class="number">{{ 'purchase.quantity' | translate }}</th>
+          <th class="number">{{ 'transfer.picked' | translate }}</th>
+          <th class="number">{{ 'transfer.received' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of transfer.items; track item.productCode) {
+          <tr>
+            <td>
+              {{ item.productName }}
+              <span class="muted sku">{{ item.sku }}</span>
+              @if (item.bins.length) {
+                <span class="sku">{{ 'transfer.lies_on' | translate }} {{ placesOf(item) }}</span>
+              }
+            </td>
+            <td class="number">{{ item.quantity }}</td>
+            <td class="number">{{ item.picked }}</td>
+            <td class="number">{{ item.received }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

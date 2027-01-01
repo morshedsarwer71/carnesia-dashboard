@@ -6,14 +6,23 @@ import {
   BinFields,
   BinLine,
   Choice,
+  CountLine,
+  CountedBin,
+  CountedBinDetails,
   Delivery,
   LabelSet,
+  MissingPiece,
   NewPurchase,
+  NewTransfer,
+  Piece,
   PurchaseLine,
   PurchaseProgress,
   StockLine,
   StockPlace,
   Store,
+  TransferItemFields,
+  TransferLine,
+  TransferProgress,
   Vendor,
   VendorFields,
 } from './warehouse.models';
@@ -30,6 +39,8 @@ const given = (query: Query) =>
     )
   );
 
+const ownError = () => new HttpContext().set(SHOWS_OWN_ERROR, true);
+
 @Service()
 export class WarehouseApi {
   private readonly http = inject(HttpClient);
@@ -40,8 +51,9 @@ export class WarehouseApi {
 
   stores = () => this.get<Store[]>('stores');
   places = (productCode: string) => this.get<StockPlace[]>(`stock/${productCode}/places`);
-  findProducts = (text: string) =>
-    this.get<StockLine[]>('stock/list', { text, page: 1, pageSize: 12 });
+  /** With the stock of one store, or of all. */
+  findProducts = (text: string, storeId: number | null = null) =>
+    this.get<StockLine[]>('stock/list', { text, storeId, page: 1, pageSize: 12 });
 
   /** The shelves in use of a store that have room. */
   freeBins = async (storeId: number) => {
@@ -72,22 +84,76 @@ export class WarehouseApi {
   putAway = (code: string, binId: number, productCode: string, quantity: number) =>
     this.send('post', `purchase-orders/${code}/put-away`, { binId, productCode, quantity });
 
+  transfers = (query: Signal<Query>) => this.list<TransferLine>('transfers/list', query);
+  transfer = (code: string) => this.get<TransferProgress>(`transfers/${code}/progress`);
+  /** Gives the code of the new transfer. */
+  addTransfer = (transfer: NewTransfer) => this.send('post', 'transfers/new', transfer);
+  changeTransfer = (code: string, items: TransferItemFields[]) =>
+    this.send('put', `transfers/${code}/items`, items);
+  cancelTransfer = (code: string) => this.send('post', `transfers/${code}/cancel`);
+  startPicking = (code: string) => this.send('post', `transfers/${code}/picking`);
+  stopPicking = (code: string) => this.send('delete', `transfers/${code}/picking`);
+  putBack = (code: string, uid: string) =>
+    this.send('delete', `transfers/${code}/picking/${encodeURIComponent(uid)}`);
+  sendTransfer = (code: string) => this.send('post', `transfers/${code}/send`);
+  finishReceiving = (code: string) => this.send('post', `transfers/${code}/arrivals/finish`);
+  /** All pieces that are on the way, without scanning each. */
+  receiveAll = (code: string, binId: number) =>
+    this.send('post', `transfers/${code}/arrivals`, { binId });
+
+  // Whoever scans looks at the scan box, so these show their errors there.
+  pick = (code: string, uid: string) =>
+    this.scan(`transfers/${code}/picking/${encodeURIComponent(uid)}`);
+  receivePiece = (code: string, uid: string, binId: number) =>
+    this.scan(`transfers/${code}/arrivals`, { uid, binId });
+  /** True when the piece was lost before and is stock again. */
+  countPiece = async (code: string, binId: number, uid: string) =>
+    (await this.scan(`stock-counts/${code}/shelves/${binId}/pieces/${encodeURIComponent(uid)}`)) ===
+    'true';
+  piece = (uid: string) =>
+    firstValueFrom(
+      this.http.get<Piece>(`${API}/pieces/${encodeURIComponent(uid)}`, { context: ownError() })
+    );
+
+  /** Puts a piece on a shelf: one that had none, or one from another shelf. */
+  shelvePiece = (uid: string, how: 'put-away' | 'move', binId: number) =>
+    this.send('post', `pieces/${encodeURIComponent(uid)}/${how}/${binId}`);
+
+  counts = (query: Signal<Query>) => this.list<CountLine>('stock-counts/list', query);
+  count = (code: string) => this.get<CountLine>(`stock-counts/${code}/summary`);
+  /** Gives the code of the new count. */
+  addCount = (storeId: number) => this.send('post', 'stock-counts/new', { storeId });
+  closeCount = (code: string) => this.send('post', `stock-counts/${code}/finish`);
+  countedBins = (code: Signal<string>, query: Signal<Query>) =>
+    this.list<CountedBin>(() => `stock-counts/${code()}/shelves`, query);
+  countedBin = (code: string, binId: number) =>
+    this.get<CountedBinDetails>(`stock-counts/${code}/shelves/${binId}`);
+  finishBin = (code: string, binId: number, missing: number) =>
+    this.send('post', `stock-counts/${code}/shelves/${binId}/finish`, { missing });
+  missing = (code: string) =>
+    this.get<MissingPiece[]>(`stock-counts/${code}/missing`, { pageSize: 200 });
+
   vendors = () => this.get<Vendor[]>('vendors');
   addVendor = (vendor: VendorFields) => this.send('post', 'vendors', vendor);
   changeVendor = (id: number, vendor: VendorFields) => this.send('put', `vendors/${id}`, vendor);
 
   /** Call it where a component is created. It loads again whenever the query changes. */
-  private list<T>(path: string, query: Signal<Query>) {
+  private list<T>(path: string | (() => string), query: Signal<Query>) {
     return httpResource<T[]>(() => ({
-      url: `${API}/${path}`,
+      url: `${API}/${typeof path === 'string' ? path : path()}`,
       params: given(query()),
-      context: new HttpContext().set(SHOWS_OWN_ERROR, true),
+      context: ownError(),
     }));
   }
 
   private get = <T>(path: string, query: Query = {}) =>
     firstValueFrom(this.http.get<T>(`${API}/${path}`, { params: given(query) }));
 
-  private send = (method: 'post' | 'put', path: string, body: unknown = null) =>
-    firstValueFrom(this.http[method](`${API}/${path}`, body, { responseType: 'text' }));
+  private send = (method: 'post' | 'put' | 'delete', path: string, body: unknown = null) =>
+    firstValueFrom(this.http.request(method, `${API}/${path}`, { body, responseType: 'text' }));
+
+  private scan = (path: string, body: unknown = null) =>
+    firstValueFrom(
+      this.http.post(`${API}/${path}`, body, { context: ownError(), responseType: 'text' })
+    );
 }

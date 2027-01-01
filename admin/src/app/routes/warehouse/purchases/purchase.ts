@@ -35,7 +35,7 @@ import { sumOf } from './quantities';
     TakaPipe,
   ],
   templateUrl: './purchase.html',
-  styleUrl: './purchase.scss',
+  styleUrl: '../details.scss',
 })
 export class Purchase {
   private readonly api = inject(WarehouseApi);

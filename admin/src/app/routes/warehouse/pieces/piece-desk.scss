@@ -1,0 +1,27 @@
+.about {
+  display: flex;
+  gap: 14px;
+  align-items: start;
+}
+
+img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: min(var(--radius), 10px);
+}
+
+ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+li {
+  padding: 10px 0;
+
+  + li {
+    border-top: 1px solid var(--line);
+  }
+}

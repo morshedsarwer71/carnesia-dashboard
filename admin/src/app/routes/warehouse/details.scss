@@ -1,3 +1,5 @@
+// The page of one purchase, transfer, piece or count.
+
 .top,
 .head,
 .buttons {
@@ -35,4 +37,25 @@ p {
 .sku {
   display: block;
   font-size: 13.5px;
+}
+
+summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.piece {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.bin {
+  display: block;
+  white-space: nowrap;
+  padding: 12px 0;
+  color: inherit;
 }

@@ -1,0 +1,83 @@
+<section class="card">
+  <app-scan-box [work]="look" />
+</section>
+
+@if (piece(); as piece) {
+  <section class="card">
+    <div class="about">
+      @if (piece.imageUrl) {
+        <img alt="" [src]="piece.imageUrl | pictureUrl" />
+      }
+      <div>
+        <h2>{{ piece.productName }}</h2>
+        <span class="muted">{{ piece.sku }} · {{ piece.mrp | taka }}</span>
+      </div>
+    </div>
+    <dl>
+      <div>
+        <dt>{{ 'piece.now' | translate }}</dt>
+        <dd>
+          <strong>{{ nameOf(piece.statusId) | translate }}</strong>
+        </dd>
+      </div>
+      @if (piece.binName) {
+        <div>
+          <dt>{{ 'piece.place' | translate }}</dt>
+          <dd>
+            <strong>{{ piece.binName }}</strong>
+            · {{ piece.storeName }}
+          </dd>
+        </div>
+      }
+      @if (piece.expiryDate) {
+        <div>
+          <dt>{{ 'label.expiry' | translate }}</dt>
+          <dd>{{ piece.expiryDate | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'purchase.one' | translate }}</dt>
+        <dd>{{ piece.poCode }}</dd>
+      </div>
+    </dl>
+    @if (how(); as how) {
+      <app-bin-select [storeId]="piece.yourStoreId ?? undefined" />
+      <div class="buttons">
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="saving() || !bin() || bin()!.binName === piece.binName"
+          (click)="shelve()"
+        >
+          {{ 'piece.' + how | translate }}
+        </button>
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <h2>{{ 'piece.history' | translate }}</h2>
+    <ol>
+      @for (step of piece.history; track $index) {
+        <li>
+          <strong>{{ nameOf(step.statusId) | translate }}</strong>
+          @if (step.binName || step.storeName) {
+            · {{ step.binName }} {{ step.storeName }}
+          }
+          @if (step.transferCode) {
+            ·
+            <a [routerLink]="['/warehouse/transfers', step.transferCode]">
+              {{ step.transferCode }}
+            </a>
+          }
+          @if (step.orderCode) {
+            · {{ step.orderCode }}
+          }
+          <span class="muted sku">{{ step.at | date: 'dd/MM/yyyy, h:mm a' }} · {{ step.by }}</span>
+        </li>
+      } @empty {
+        <li class="muted">{{ 'piece.no_history' | translate }}</li>
+      }
+    </ol>
+  </section>
+}
