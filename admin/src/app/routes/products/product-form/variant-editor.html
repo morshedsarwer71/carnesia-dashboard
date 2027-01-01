@@ -1,0 +1,112 @@
+@let all = draft();
+<h3>{{ 'variant.colors' | translate }}</h3>
+@for (color of all.colors(); track color.id) {
+  <div class="color">
+    <input
+      type="color"
+      [attr.aria-label]="'variant.color_code' | translate"
+      [value]="color.code"
+      (input)="all.changeColor(color.id, { code: code.value })"
+      #code
+    />
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'variant.color_name' | translate }}</mat-label>
+      <input
+        matInput
+        #name
+        [value]="color.name"
+        (input)="all.changeColor(color.id, { name: name.value })"
+      />
+    </mat-form-field>
+    <button
+      matIconButton
+      type="button"
+      [attr.aria-label]="'variant.remove_color' | translate"
+      (click)="all.dropColor(color.id)"
+    >
+      <mat-icon svgIcon="close" />
+    </button>
+  </div>
+}
+<div>
+  <button matButton="outlined" type="button" (click)="all.addColor()">
+    <mat-icon svgIcon="add" />
+    {{ 'variant.add_color' | translate }}
+  </button>
+</div>
+
+<mat-form-field appearance="outline">
+  <mat-label>{{ 'variant.sizes' | translate }}</mat-label>
+  <input
+    matInput
+    #sizes
+    placeholder="S, M, L, XL"
+    [value]="all.sizes()"
+    (input)="all.sizes.set(sizes.value)"
+  />
+  <mat-hint>{{ 'variant.sizes_hint' | translate }}</mat-hint>
+</mat-form-field>
+
+@if (all.rows().length) {
+  <h3>{{ 'variant.count' | translate: { count: all.rows().length } }}</h3>
+  <ul>
+    @for (row of all.rows(); track row.key) {
+      <li>
+        <span class="label">
+          @if (row.color; as color) {
+            <span class="swatch" [style.background]="color.code"></span>
+          }
+          {{ row.label }}
+        </span>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sku">
+          <mat-label>{{ 'product.sku' | translate }}</mat-label>
+          <input
+            matInput
+            #sku
+            autocapitalize="characters"
+            [value]="row.sku"
+            [attr.aria-invalid]="row.skuWrong"
+            (input)="all.edit(row.key, { sku: sku.value })"
+          />
+          @if (row.skuWrong) {
+            <mat-hint class="wrong">{{ 'variant.sku_wrong' | translate }}</mat-hint>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mrp">
+          <mat-label>{{ 'product.mrp' | translate }}</mat-label>
+          <input
+            matInput
+            #mrp
+            type="number"
+            inputmode="decimal"
+            step="any"
+            [value]="row.mrp ?? ''"
+            [attr.aria-invalid]="tried() && row.mrpWrong"
+            (input)="all.edit(row.key, { mrp: price(mrp.value) })"
+          />
+          @if (tried() && row.mrpWrong) {
+            <mat-hint class="wrong">{{ 'variant.mrp_wrong' | translate }}</mat-hint>
+          }
+        </mat-form-field>
+        <button
+          matIconButton
+          type="button"
+          [attr.aria-label]="'variant.leave_out' | translate: { name: row.label }"
+          (click)="all.edit(row.key, { left: true })"
+        >
+          <mat-icon svgIcon="close" />
+        </button>
+      </li>
+    }
+  </ul>
+} @else if (tried()) {
+  <p class="wrong" role="alert">{{ 'variant.needed' | translate }}</p>
+}
+@if (all.leftOut(); as count) {
+  <p class="muted">
+    {{ 'variant.left_out' | translate: { count } }}
+    <button matButton type="button" (click)="all.bringBack()">
+      {{ 'variant.bring_back' | translate }}
+    </button>
+  </p>
+}

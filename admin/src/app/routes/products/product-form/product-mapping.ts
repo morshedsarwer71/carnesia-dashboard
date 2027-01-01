@@ -13,6 +13,8 @@ export const EMPTY_FORM = {
   isPercent: false,
   vat: 0,
   size: '',
+  colorName: '',
+  colorCode: '#888888',
   weight: null as number | null,
   uom: 'g',
   dimension: '',
@@ -68,6 +70,8 @@ export function toForm(product: Product): FormValue {
     isPercent: product.isPercent,
     vat: product.vatAmount ?? 0,
     size: product.sizeOrQty ?? '',
+    colorName: product.colorName ?? '',
+    colorCode: product.colorCode ?? EMPTY_FORM.colorCode,
     weight: product.weight,
     uom: product.uom ?? 'g',
     dimension: product.productDimension ?? '',
@@ -85,6 +89,9 @@ export function toForm(product: Product): FormValue {
 
 /** The API replaces every field, so what this form does not show is sent back as it was. */
 export function toFields(form: FormValue, parentId: number, before?: Product): ProductFields {
+  const size = form.size.trim();
+  const colorName = form.colorName.trim();
+  const same = size === (before?.sizeOrQty ?? '') && colorName === (before?.colorName ?? '');
   return {
     productName: form.name.trim(),
     productsku: form.sku.trim(),
@@ -98,10 +105,11 @@ export function toFields(form: FormValue, parentId: number, before?: Product): P
     productPoints: form.points ?? 0,
     shelfLife: form.shelfLife ?? 0,
     description: form.description.trim(),
-    isSize: before?.isSize ?? true,
-    sizeOrQty: form.size.trim(),
-    colorCode: before?.colorCode ?? null,
-    colorName: before?.colorName ?? null,
+    // The website shows the size when this is true, and the colour when it is not.
+    isSize: before && same ? before.isSize : !!size || !colorName,
+    sizeOrQty: size,
+    colorCode: colorName ? form.colorCode : same ? (before?.colorCode ?? null) : null,
+    colorName: colorName || (before?.colorName === '' ? '' : null),
     metaTitle: form.metaTitle.trim(),
     metaTags: form.metaTags.trim(),
     seachTags: form.searchTags.trim(),

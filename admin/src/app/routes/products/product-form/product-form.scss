@@ -79,6 +79,44 @@ form {
   border-color: var(--c3);
 }
 
+.pictures .one {
+  display: grid;
+  gap: 6px;
+  width: 116px;
+
+  select {
+    width: 100%;
+    min-height: 36px;
+    font: inherit;
+    font-size: 14px;
+    color: inherit;
+    background: var(--pan);
+    border: 1px solid var(--line);
+    border-radius: min(var(--radius), 8px);
+  }
+}
+
+.color {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+
+  mat-form-field {
+    flex: 1;
+  }
+
+  input[type='color'] {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    padding: 4px;
+    cursor: pointer;
+    background: var(--pan);
+    border: 1px solid var(--line);
+    border-radius: min(var(--radius), 10px);
+  }
+}
+
 details {
   margin-top: 12px;
 }

@@ -10,6 +10,14 @@
 } @else if (data.hasValue()) {
   @let lists = data.value();
   <form [formGroup]="form" (ngSubmit)="save()">
+    @if (product(); as open) {
+      <app-variant-list
+        class="card"
+        [variants]="lists.variants"
+        [current]="open.id"
+        (shown)="markShown($event)"
+      />
+    }
     <section class="card">
       <h2>{{ 'product.about' | translate }}</h2>
       <div class="fields">
@@ -19,7 +27,7 @@
           <mat-error>{{ 'form.required' | translate }}</mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'product.sku' | translate }}</mat-label>
+          <mat-label>{{ (several() ? 'variant.sku_start' : 'product.sku') | translate }}</mat-label>
           <input matInput formControlName="sku" autocapitalize="characters" />
           <mat-error>{{ 'form.required' | translate }}</mat-error>
         </mat-form-field>
@@ -52,13 +60,22 @@
           }
         </datalist>
       </div>
+      @if (likeName(); as name) {
+        <p class="muted">{{ 'variant.joins' | translate: { name } }}</p>
+      } @else if (!product()) {
+        <mat-checkbox [checked]="several()" (change)="several.set($event.checked)">
+          {{ 'variant.has' | translate }}
+        </mat-checkbox>
+      } @else if (lists.variants.length > 1) {
+        <p class="muted">{{ 'variant.shared' | translate }}</p>
+      }
     </section>
 
     <section class="card">
       <h2>{{ 'product.price' | translate }}</h2>
       <div class="fields">
         <mat-form-field appearance="outline">
-          <mat-label>{{ 'product.mrp' | translate }}</mat-label>
+          <mat-label>{{ (several() ? 'variant.mrp_all' : 'product.mrp') | translate }}</mat-label>
           <input matInput type="number" inputmode="decimal" step="any" formControlName="mrp" />
           <mat-error>{{ 'form.above_zero' | translate }}</mat-error>
         </mat-form-field>
@@ -92,6 +109,13 @@
       }
     </section>
 
+    @if (several()) {
+      <section class="card">
+        <h2>{{ 'variant.title' | translate }}</h2>
+        <app-variant-editor [draft]="draft" [tried]="tried()" />
+      </section>
+    }
+
     <section class="card">
       <h2>{{ 'product.pictures' | translate }}</h2>
       <div class="pictures">
@@ -108,21 +132,37 @@
             </button>
           </figure>
         }
-        @for (picture of added(); track $index) {
-          <figure>
-            <img
-              [src]="'data:image/webp;base64,' + picture"
-              [alt]="'product.new_picture' | translate"
-            />
-            <button
-              matIconButton
-              type="button"
-              [attr.aria-label]="'product.remove_picture' | translate"
-              (click)="dropNewPicture($index)"
-            >
-              <mat-icon svgIcon="close" />
-            </button>
-          </figure>
+        @for (picture of added(); track picture.data) {
+          <div class="one">
+            <figure>
+              <img
+                [src]="'data:image/webp;base64,' + picture.data"
+                [alt]="'product.new_picture' | translate"
+              />
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'product.remove_picture' | translate"
+                (click)="dropNewPicture($index)"
+              >
+                <mat-icon svgIcon="close" />
+              </button>
+            </figure>
+            @if (several() && draft.namedColors().length) {
+              <select
+                #color
+                [attr.aria-label]="'variant.picture_of' | translate"
+                (change)="setPictureColor($index, +color.value)"
+              >
+                <option value="0">{{ 'variant.all_colors' | translate }}</option>
+                @for (option of draft.namedColors(); track option.id) {
+                  <option [value]="option.id" [selected]="option.id === picture.colorId">
+                    {{ option.name }}
+                  </option>
+                }
+              </select>
+            }
+          </div>
         }
         <label class="add" [class.wrong]="pictureMissing()">
           <mat-icon svgIcon="add_photo_alternate" />
@@ -138,7 +178,9 @@
         </label>
       </div>
       @if (pictureMissing()) {
-        <p class="wrong" role="alert">{{ 'product.picture_needed' | translate }}</p>
+        <p class="wrong" role="alert">
+          {{ (several() ? 'variant.picture_needed' : 'product.picture_needed') | translate }}
+        </p>
       }
       <p class="muted">{{ 'product.picture_hint' | translate }}</p>
     </section>
@@ -146,10 +188,23 @@
     <section class="card">
       <h2>{{ 'product.size_and_weight' | translate }}</h2>
       <div class="fields">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'product.size' | translate }}</mat-label>
-          <input matInput formControlName="size" placeholder="50 ml" />
-        </mat-form-field>
+        @if (!several()) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'product.size' | translate }}</mat-label>
+            <input matInput formControlName="size" placeholder="50 ml" />
+          </mat-form-field>
+          <div class="color">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'variant.color_name' | translate }}</mat-label>
+              <input matInput formControlName="colorName" />
+            </mat-form-field>
+            <input
+              type="color"
+              formControlName="colorCode"
+              [attr.aria-label]="'variant.color_code' | translate"
+            />
+          </div>
+        }
         <mat-form-field appearance="outline">
           <mat-label>{{ 'product.weight' | translate }}</mat-label>
           <input matInput type="number" inputmode="decimal" step="any" formControlName="weight" />
@@ -223,7 +278,9 @@
     </section>
 
     @if (!product()) {
-      <p class="muted">{{ 'product.starts_hidden' | translate }}</p>
+      <p class="muted">
+        {{ (several() ? 'variant.starts_hidden' : 'product.starts_hidden') | translate }}
+      </p>
     }
     <div class="buttons">
       <button matButton="filled" type="submit" [disabled]="saving() || readingPictures()">

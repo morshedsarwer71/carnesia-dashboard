@@ -6,6 +6,7 @@ import {
   Brand,
   CategoryBranch,
   CategoryPick,
+  NewVariant,
   Picture,
   Product,
   ProductFields,
@@ -51,6 +52,43 @@ export class ProductsApi {
 
   /** Null when there is no such product. */
   get = (id: number) => firstValueFrom(this.http.get<Product | null>(`${API}/products/${id}`));
+
+  /** All products with this parent, the oldest first. */
+  variants = async (parentId: number) => {
+    const params = { parentId, page: 1, pageSize: 100 };
+    const found = await firstValueFrom(
+      this.http.get<ProductListItem[]>(`${API}/products/list`, { params })
+    );
+    return found.reverse();
+  };
+
+  /** Gives the id of the parent. With `parentId` the variants join a product that is there. */
+  addWithVariants = (
+    product: ProductFields,
+    about: { name: string; parentId: number | null; parent: ProductParent },
+    prodCategories: CategoryPick[],
+    images: Picture[],
+    variants: NewVariant[]
+  ) =>
+    firstValueFrom(
+      this.http.post<number>(`${API}/products/with-variants`, {
+        ...product,
+        name: about.name,
+        parentId: about.parentId,
+        brandId: about.parent.brandId,
+        originId: about.parent.originId,
+        richDescription: about.parent.description,
+        prodCategories,
+        images,
+        variants,
+      })
+    );
+
+  publish = (products: ProductListItem[]) =>
+    this.post(
+      'products/publish/bulk',
+      products.map(x => ({ productSku: x.sku, productCode: x.productCode, isPublish: 1 }))
+    );
 
   togglePublished = (id: number) => this.post(`products/${id}/toggle-published`, null);
 

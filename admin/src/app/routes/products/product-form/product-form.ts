@@ -1,5 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  resource,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,8 +24,11 @@ import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { shrinkPicture } from '@shared/shrink-picture';
 import { TakaPipe } from '@shared/taka.pipe';
 import { ProductsApi } from '../products.api';
-import { Product } from '../products.models';
+import { Product, ProductListItem } from '../products.models';
 import { HasChanges } from './ask-before-leaving';
+import { VariantEditor } from './variant-editor';
+import { VariantList } from './variant-list';
+import { VariantDraft, commonStart, variantKey } from './variants';
 import {
   EMPTY_FORM,
   categoryOptions,
@@ -35,7 +47,13 @@ const COUNTRIES = [
   ...['Turkey', 'United Arab Emirates', 'United Kingdom', 'United States', 'Vietnam'],
 ];
 
-/** Adds a simple product, or changes any product. */
+interface NewPicture {
+  data: string;
+  /** 0 for all colours. */
+  colorId: number;
+}
+
+/** Adds a product, with or without variants, or changes one. */
 @Component({
   selector: 'app-product-form',
   imports: [
@@ -50,6 +68,8 @@ const COUNTRIES = [
     TranslatePipe,
     PictureUrlPipe,
     TakaPipe,
+    VariantEditor,
+    VariantList,
   ],
   templateUrl: './product-form.html',
   styleUrl: './product-form.scss',
@@ -64,12 +84,14 @@ export class ProductForm implements HasChanges {
 
   /** From the address. Missing for a new product. */
   readonly id = input<string>();
+  /** From the address: the product that gets more colours or sizes. */
+  readonly like = input<string>();
 
   protected readonly countries = COUNTRIES;
   protected readonly units = ['mg', 'g', 'kg', 'ml', 'l'];
 
   protected readonly data = resource({
-    params: () => ({ id: this.id() }),
+    params: () => ({ id: this.id() ?? this.like() }),
     loader: async ({ params: { id } }) => {
       const [brands, tree, product] = await Promise.all([
         this.api.brands(),
@@ -77,7 +99,8 @@ export class ProductForm implements HasChanges {
         id ? this.api.get(Number(id)) : undefined,
       ]);
       if (product === null) throw new Error(this.translate.instant('product.not_found'));
-      return { brands, categories: categoryOptions(tree), product };
+      const variants = product ? await this.api.variants(product.productParentId) : [];
+      return { brands, categories: categoryOptions(tree), product, variants };
     },
   });
   protected readonly problem = computed(() => {
@@ -88,9 +111,17 @@ export class ProductForm implements HasChanges {
         ? this.messages.textOf(error)
         : error.message;
   });
+  private readonly found = computed(() => (this.data.hasValue() ? this.data.value() : undefined));
+  /** The product that is being changed. */
   protected readonly product = computed<Product | undefined>(() =>
-    this.data.hasValue() ? this.data.value().product : undefined
+    this.id() ? this.found()?.product : undefined
   );
+  /** The product that gets more variants. */
+  private readonly source = computed(() => (this.id() ? undefined : this.found()?.product));
+  protected readonly likeName = computed(() => {
+    const source = this.source();
+    return source && (source.productParentName || source.productName);
+  });
   protected readonly formatted = computed(() => {
     const product = this.product();
     return !!product && hasFormatting(product);
@@ -107,6 +138,8 @@ export class ProductForm implements HasChanges {
     isPercent: [EMPTY_FORM.isPercent],
     vat: [EMPTY_FORM.vat, Validators.min(0)],
     size: [EMPTY_FORM.size],
+    colorName: [EMPTY_FORM.colorName],
+    colorCode: [EMPTY_FORM.colorCode],
     weight: [EMPTY_FORM.weight, [Validators.required, Validators.min(0)]],
     uom: [EMPTY_FORM.uom, Validators.required],
     dimension: [EMPTY_FORM.dimension],
@@ -126,8 +159,26 @@ export class ProductForm implements HasChanges {
     return salesPrice(this.form.getRawValue());
   });
 
+  /** True while a product with several colours or sizes is being added. */
+  protected readonly several = signal(false);
+  protected readonly draft = new VariantDraft(
+    computed(() => {
+      this.value();
+      return this.form.controls.sku.value;
+    }),
+    computed(() => {
+      this.value();
+      return this.form.controls.mrp.value;
+    }),
+    computed(() => (this.found()?.variants ?? []).map(x => variantKey(x.colorName, x.size))),
+    mrp => {
+      this.value();
+      return salesPrice({ ...this.form.getRawValue(), mrp }) >= 0;
+    }
+  );
+
   /** New pictures in base64, sent when the form is saved. */
-  protected readonly added = signal<string[]>([]);
+  protected readonly added = signal<NewPicture[]>([]);
   private readonly removed = signal<number[]>([]);
   private readonly deleted = new Set<number>();
   protected readonly kept = computed(() =>
@@ -136,7 +187,10 @@ export class ProductForm implements HasChanges {
   private readonly pictureCount = computed(() => this.kept().length + this.added().length);
 
   protected readonly tried = signal(false);
-  protected readonly pictureMissing = computed(() => this.tried() && this.pictureCount() === 0);
+  private readonly needsPicture = computed(() =>
+    this.several() ? this.draft.withoutPicture(this.added()) : this.pictureCount() === 0
+  );
+  protected readonly pictureMissing = computed(() => this.tried() && this.needsPicture());
   protected readonly saving = signal(false);
   protected readonly readingPictures = signal(false);
   private saved = false;
@@ -146,12 +200,35 @@ export class ProductForm implements HasChanges {
   constructor() {
     effect(() => {
       const product = this.product();
-      if (product) this.form.reset(toForm(product));
+      if (!product) return;
+      this.form.reset(toForm(product));
+      this.added.set([]);
+      this.removed.set([]);
+      this.tried.set(false);
+    });
+    effect(() => {
+      const source = this.source();
+      if (!source) return;
+      const skus = untracked(() => this.found()!.variants.map(x => x.sku));
+      this.form.reset({
+        ...toForm(source),
+        name: untracked(() => this.likeName()!),
+        sku: commonStart(skus),
+      });
+      // These belong to the parent, so they are changed on the page of a variant.
+      for (const key of ['brandId', 'origin', 'details'] as const)
+        this.form.controls[key].disable();
+      this.several.set(true);
     });
   }
 
   hasChanges() {
-    return !this.saved && (this.form.dirty || this.added().length + this.removed().length > 0);
+    return (
+      !this.saved &&
+      (this.form.dirty ||
+        this.added().length + this.removed().length > 0 ||
+        (this.several() && this.draft.changed()))
+    );
   }
 
   protected warnBeforeClosing(event: BeforeUnloadEvent) {
@@ -165,13 +242,17 @@ export class ProductForm implements HasChanges {
     for (const file of files) {
       try {
         const small = await shrinkPicture(file);
-        this.added.update(all => [...all, small]);
+        this.added.update(all => [...all, { data: small, colorId: 0 }]);
       } catch (err) {
         console.error('A picture could not be read', err);
         this.messages.done('product.picture_unreadable', { name: file.name });
       }
     }
     this.readingPictures.set(false);
+  }
+
+  protected setPictureColor(index: number, colorId: number) {
+    this.added.update(all => all.map((x, i) => (i === index ? { ...x, colorId } : x)));
   }
 
   protected dropNewPicture(index: number) {
@@ -182,19 +263,28 @@ export class ProductForm implements HasChanges {
     this.removed.update(all => [...all, id]);
   }
 
+  protected markShown(ids: number[]) {
+    const now = (x: ProductListItem) => (ids.includes(x.productId) ? { ...x, isPublish: true } : x);
+    this.data.update(data => data && { ...data, variants: data.variants.map(now) });
+  }
+
   protected async save() {
     if (this.saving() || this.readingPictures()) return;
     this.tried.set(true);
     this.form.markAllAsTouched();
     const form = this.form.getRawValue();
     if (this.price() < 0) this.form.controls.discount.setErrors({ tooMuch: true });
-    if (this.form.invalid || this.pictureCount() === 0) {
+    if (this.form.invalid || this.needsPicture() || (this.several() && !this.draft.complete())) {
       this.messages.done('form.incomplete');
       return;
     }
 
     this.saving.set(true);
     try {
+      if (this.several()) {
+        await this.addSeveral();
+        return;
+      }
       await (this.product() ? this.change(this.product()!) : this.add());
       this.saved = true;
       const before = this.product();
@@ -208,6 +298,29 @@ export class ProductForm implements HasChanges {
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /** Opens the first new variant afterwards, where all can be put on the website at once. */
+  private async addSeveral() {
+    const form = this.form.getRawValue();
+    const source = this.source();
+    const variants = this.draft.toSend(this.added());
+    const parentId = await this.api.addWithVariants(
+      toFields(form, 0),
+      {
+        name: form.name.trim(),
+        parentId: source?.productParentId ?? null,
+        parent: this.parent('Compound', form.name.trim()),
+      },
+      form.categories.map(pickOf),
+      this.picturesToSend(),
+      variants
+    );
+    this.saved = true;
+    this.messages.done('variant.added', { name: form.name, count: variants.length });
+    const all = await this.api.variants(parentId);
+    const first = all.find(x => x.sku === variants[0].sku);
+    await this.router.navigateByUrl(first ? `/products/${first.productId}` : '/products');
   }
 
   private async add() {
@@ -257,6 +370,6 @@ export class ProductForm implements HasChanges {
 
   private picturesToSend() {
     const altImageName = this.form.getRawValue().name.trim();
-    return this.added().map(base64Attch => ({ base64Attch, altImageName }));
+    return this.added().map(({ data }) => ({ base64Attch: data, altImageName }));
   }
 }
