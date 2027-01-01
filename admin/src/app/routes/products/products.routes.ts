@@ -48,6 +48,13 @@ export const routes: Routes = [
         canActivate: [needs('products.manage')],
         loadComponent: () => import('./import/product-import').then(m => m.ProductImport),
       },
+      {
+        path: 'pictures',
+        title: 'product.many_pictures',
+        canActivate: [needs('products.manage')],
+        canDeactivate: [askBeforeLeaving],
+        loadComponent: () => import('./import/picture-import').then(m => m.PictureImport),
+      },
     ],
   },
   {

@@ -63,6 +63,12 @@ const MENU: MenuItem[] = [
     permissions: ['vouchers.manage', 'combos.manage', 'campaigns.manage'],
   },
   {
+    route: '/website',
+    name: 'website',
+    icon: 'web',
+    permissions: ['website.manage', 'website.home.edit', 'website.banners.edit', 'blog.manage'],
+  },
+  {
     route: '/customers',
     name: 'customers',
     icon: 'people',

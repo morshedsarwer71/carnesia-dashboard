@@ -6,16 +6,10 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { problemOfResource } from '@shared/loaded';
 import { Column, ProductLine } from '@shared/product-lines';
 import { Records } from '@shared/record-dialog';
+import { SwitchListApi } from '@shared/switch-list.api';
 import { TakaPipe } from '@shared/taka.pipe';
 import { PromotionTable, Row } from './promotion-table';
-import {
-  Promotion,
-  PromotionsApi,
-  dhakaNow,
-  momentOf,
-  periodFields,
-  wrongPeriod,
-} from './promotions';
+import { Promotion, dhakaNow, momentOf, periodFields, wrongPeriod } from './promotions';
 
 interface Combo extends Promotion {
   id: number;
@@ -60,7 +54,7 @@ const taka = new TakaPipe();
   `,
 })
 export class Combos {
-  private readonly api = inject(PromotionsApi);
+  private readonly api = inject(SwitchListApi);
   private readonly records = inject(Records);
   private readonly messages = inject(MessageService);
   private readonly translate = inject(TranslateService);

@@ -1,22 +1,33 @@
-const SIDE = 600;
-const MAX_BYTES = 50_000;
+export type PictureShape = 'square' | 'own-shape' | 'banner' | 'moving';
+
+/** The longest side and the most bytes. */
+const LIMITS = {
+  'square': { side: 600, bytes: 50_000 },
+  'own-shape': { side: 600, bytes: 50_000 },
+  'banner': { side: 1920, bytes: 250_000 },
+};
+const MAX_MOVING_BYTES = 3_000_000;
 
 /**
  * Makes a picture of any size into the 600 × 600 one of at most 50 KB that the website uses. The
  * whole picture stays visible, on white. With `own-shape`, as for a logo, nothing is added at the
- * sides. Answers base64 without the `data:` part.
+ * sides. A `banner` keeps its shape too and may be up to 1920 wide and 250 KB. A GIF for `moving`
+ * stays as it is, as it would stand still otherwise. Answers base64 without the `data:` part.
  */
-export async function shrinkPicture(
-  file: Blob,
-  shape: 'square' | 'own-shape' = 'square'
-): Promise<string> {
+export async function shrinkPicture(file: Blob, shape: PictureShape = 'square'): Promise<string> {
+  if (shape === 'moving' && file.type === 'image/gif') {
+    if (file.size > MAX_MOVING_BYTES) throw new Error('The moving picture is above 3 MB');
+    return toBase64(new Uint8Array(await file.arrayBuffer()));
+  }
+  const { side, bytes } = LIMITS[shape === 'moving' ? 'banner' : shape];
   const picture = await createImageBitmap(file);
   const canvas = document.createElement('canvas');
-  const scale = Math.min(SIDE / picture.width, SIDE / picture.height);
+  const fit = Math.min(side / picture.width, side / picture.height);
+  const scale = side === LIMITS.banner.side ? Math.min(1, fit) : fit;
   const width = picture.width * scale;
   const height = picture.height * scale;
-  canvas.width = shape === 'square' ? SIDE : Math.max(1, Math.round(width));
-  canvas.height = shape === 'square' ? SIDE : Math.max(1, Math.round(height));
+  canvas.width = shape === 'square' ? side : Math.max(1, Math.round(width));
+  canvas.height = shape === 'square' ? side : Math.max(1, Math.round(height));
   const draw = canvas.getContext('2d')!;
   draw.fillStyle = '#fff';
   draw.fillRect(0, 0, canvas.width, canvas.height);
@@ -26,7 +37,7 @@ export async function shrinkPicture(
 
   let small = await encode(canvas, 0.85);
   for (const quality of [0.7, 0.55, 0.4, 0.25]) {
-    if (small.size <= MAX_BYTES) break;
+    if (small.size <= bytes) break;
     small = await encode(canvas, quality);
   }
   return toBase64(new Uint8Array(await small.arrayBuffer()));

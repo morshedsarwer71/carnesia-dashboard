@@ -6,4 +6,5 @@ export const TABS: Tab[] = [
   { path: 'brands', name: 'brand.title', permissions: ['brands.edit'] },
   { path: 'prices', name: 'price.title', permissions: ['products.price.approve'] },
   { path: 'import', name: 'import.title', permissions: ['products.manage'] },
+  { path: 'pictures', name: 'product.many_pictures', permissions: ['products.manage'] },
 ];

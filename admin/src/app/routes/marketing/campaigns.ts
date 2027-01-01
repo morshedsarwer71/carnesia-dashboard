@@ -6,11 +6,11 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { problemOfResource } from '@shared/loaded';
 import { Column, ProductLine } from '@shared/product-lines';
 import { Records } from '@shared/record-dialog';
+import { SwitchListApi } from '@shared/switch-list.api';
 import { PromotionTable, Row } from './promotion-table';
 import {
   PERCENT_OR_TAKA,
   Promotion,
-  PromotionsApi,
   dhakaNow,
   momentOf,
   periodFields,
@@ -69,7 +69,7 @@ const COLUMNS: Column[] = [
   `,
 })
 export class Campaigns {
-  private readonly api = inject(PromotionsApi);
+  private readonly api = inject(SwitchListApi);
   private readonly records = inject(Records);
   private readonly messages = inject(MessageService);
   private readonly translate = inject(TranslateService);
@@ -115,6 +115,7 @@ export class Campaigns {
           key: 'picture',
           label: 'promo.picture',
           kind: 'picture',
+          shape: 'banner',
           required: true,
           path: campaign?.imageUrl,
         },
@@ -122,6 +123,7 @@ export class Campaigns {
           key: 'soonPicture',
           label: 'campaign.soon_picture',
           kind: 'picture',
+          shape: 'banner',
           path: old?.soonImageUrl,
         },
         { key: 'description', label: 'promo.description', kind: 'long', maxLength: 4000 },

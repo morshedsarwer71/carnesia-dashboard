@@ -10,12 +10,12 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { problemOfResource } from '@shared/loaded';
 import { ProductLine } from '@shared/product-lines';
 import { Records } from '@shared/record-dialog';
+import { SwitchListApi } from '@shared/switch-list.api';
 import { worthOf } from './offers';
 import { PromotionTable, Row } from './promotion-table';
 import {
   PERCENT_OR_TAKA,
   Promotion,
-  PromotionsApi,
   dhakaNow,
   momentOf,
   periodFields,
@@ -105,7 +105,7 @@ const choicesOf = (group: string, values: readonly string[]) =>
   `,
 })
 export class Coupons {
-  private readonly api = inject(PromotionsApi);
+  private readonly api = inject(SwitchListApi);
   private readonly records = inject(Records);
   private readonly messages = inject(MessageService);
   private readonly stores = inject(MyStoresService);
