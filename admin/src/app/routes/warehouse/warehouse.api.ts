@@ -136,6 +136,9 @@ export class WarehouseApi {
       })
     );
 
+  changeExpiry = (lotId: number, expDate: string | null) =>
+    this.send('put', `label-profiles/${lotId}`, { expDate });
+
   /** Puts pieces on a shelf: those that had none, or those from another shelf. */
   shelve = (how: 'put-away' | 'move', scan: Scan & { binId: number; fromBinId?: number | null }) =>
     this.send('post', `scans/${how}`, scan);

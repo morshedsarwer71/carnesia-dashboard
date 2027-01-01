@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -15,6 +16,7 @@ import { TakaPipe } from '@shared/taka.pipe';
 import { amountOf } from '../../warehouse/purchases/quantities';
 import { OrdersApi } from '../orders.api';
 import { STAFF_SOURCES, Sellable } from '../orders.models';
+import { OrderDraft, OrderDrafts } from './order-drafts';
 import { Line, contentsOf, isWrong, linesOf, mobileOf } from './order-lines';
 
 /** In the choice of addresses: a new one is typed. */
@@ -24,6 +26,7 @@ const NEW_ADDRESS = 0;
 @Component({
   selector: 'app-order-form',
   imports: [
+    DatePipe,
     RouterLink,
     MatButtonModule,
     MatFormFieldModule,
@@ -152,6 +155,9 @@ export class OrderForm implements HasChanges {
   protected readonly tried = signal(false);
   protected readonly saving = signal(false);
   private changed = false;
+  protected readonly drafts = inject(OrderDrafts);
+  /** The one that was taken up. It goes when the order is taken or put aside again. */
+  private draftTaken: number | null = null;
 
   protected readonly amountOf = amountOf;
   protected readonly wrong = isWrong;
@@ -187,6 +193,45 @@ export class OrderForm implements HasChanges {
   protected remove(productCode: string) {
     this.touch();
     this.lines.update(all => all.filter(x => x.productCode !== productCode));
+  }
+
+  protected keep() {
+    this.drafts.keep({
+      phone: this.phone(),
+      name: this.name(),
+      street: this.street(),
+      districtId: this.districtId(),
+      zoneId: this.zoneId(),
+      lines: this.lines(),
+      source: this.source(),
+      isExpress: this.isExpress(),
+      coupon: this.coupon(),
+      instructions: this.instructions(),
+    });
+    this.dropDraft();
+    this.changed = false;
+    this.messages.done('order.draft_kept');
+    void this.router.navigate(['/orders']);
+  }
+
+  protected takeUp(draft: OrderDraft) {
+    this.touch();
+    this.draftTaken = draft.keptAt;
+    this.phone.set(draft.phone);
+    this.name.set(draft.name);
+    this.street.set(draft.street);
+    this.districtId.set(draft.districtId);
+    this.zoneId.set(draft.zoneId);
+    this.lines.set(draft.lines);
+    this.source.set(draft.source);
+    this.isExpress.set(draft.isExpress);
+    this.coupon.set(draft.coupon);
+    this.instructions.set(draft.instructions);
+  }
+
+  private dropDraft() {
+    if (this.draftTaken !== null) this.drafts.remove(this.draftTaken);
+    this.draftTaken = null;
   }
 
   protected async save() {
@@ -228,6 +273,7 @@ export class OrderForm implements HasChanges {
         }));
       if (code) await this.api.change(code, change);
       this.changed = false;
+      this.dropDraft();
       this.messages.done(code ? 'order.changed' : 'order.taken', { code: saved });
       await this.router.navigate(['/orders', saved]);
     } catch {

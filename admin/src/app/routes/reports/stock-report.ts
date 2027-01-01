@@ -124,6 +124,13 @@ const DAYS = [7, 30, 90, 180];
                   @if (all.value !== null) {
                     <td class="number wide-only">
                       {{ row.cost === null ? '–' : (row.cost | taka) }}
+                      @if (row.lowestCost !== row.highestCost) {
+                        <br />
+                        <span class="muted">
+                          {{ row.lowestCost | taka }} – {{ row.highestCost | taka }},
+                          {{ 'report.last_cost' | translate }} {{ row.lastCost | taka }}
+                        </span>
+                      }
                     </td>
                     <td class="number">{{ row.value === null ? '–' : (row.value | taka) }}</td>
                   }
@@ -203,9 +210,12 @@ export class StockReportPage {
         [
           name('product.product'),
           'SKU',
-          ...['in_stock', 'sold', 'days_left', ...(costs ? ['cost_each', 'value'] : [])].map(x =>
-            name(`report.${x}`)
-          ),
+          ...[
+            'in_stock',
+            'sold',
+            'days_left',
+            ...(costs ? ['cost_each', 'lowest_cost', 'highest_cost', 'last_cost', 'value'] : []),
+          ].map(x => name(`report.${x}`)),
         ],
         ...all.rows.map(x => [
           x.name,
@@ -213,7 +223,9 @@ export class StockReportPage {
           x.stock,
           x.sold,
           x.daysLeft ?? '',
-          ...(costs ? [x.cost ?? '', x.value ?? ''] : []),
+          ...(costs
+            ? [x.cost, x.lowestCost, x.highestCost, x.lastCost, x.value].map(y => y ?? '')
+            : []),
         ]),
       ]);
     } catch {

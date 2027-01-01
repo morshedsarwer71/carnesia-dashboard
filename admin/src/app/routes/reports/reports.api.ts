@@ -40,6 +40,9 @@ export interface StockRow {
   sold: number;
   daysLeft: number | null;
   cost: number | null;
+  lowestCost: number | null;
+  highestCost: number | null;
+  lastCost: number | null;
   value: number | null;
 }
 

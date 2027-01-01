@@ -231,6 +231,7 @@ export interface Piece {
   imageUrl: string | null;
   mrp: number;
   expiryDate: string | null;
+  lotId: number;
   poCode: string;
   statusId: number | null;
   binName: string | null;
@@ -250,6 +251,8 @@ export interface Goods {
   imageUrl: string | null;
   mrp: number;
   expiryDate: string | null;
+  /** Only for a batch. */
+  lotId: number | null;
   lotNumber: string | null;
   poCode: string | null;
   /** Pieces that are on no shelf yet. */
