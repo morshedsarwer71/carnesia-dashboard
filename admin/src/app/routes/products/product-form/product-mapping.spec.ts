@@ -22,6 +22,7 @@ const product: Product = {
   productType: 'Simple',
   brandId: 2,
   originId: 'Bangladesh',
+  waitingMRP: null,
   weight: 50,
   uom: 'ml',
   productDimension: '5x5x12',

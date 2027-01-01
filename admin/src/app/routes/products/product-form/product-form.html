@@ -84,6 +84,12 @@
         {{ 'product.customer_pays' | translate }}
         <strong>{{ price() | taka }}</strong>
       </p>
+      @if (product()?.waitingMRP; as waiting) {
+        <p class="waiting">{{ 'product.price_waiting' | translate: { price: waiting | taka } }}</p>
+      }
+      @if (product()) {
+        <p class="muted">{{ 'product.price_needs_approval' | translate }}</p>
+      }
     </section>
 
     <section class="card">
