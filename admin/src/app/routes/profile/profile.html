@@ -13,6 +13,9 @@
       <dd>{{ person?.storeName }}</dd>
     }
   </dl>
+  <button matButton="outlined" type="button" (click)="changePassword()">
+    {{ 'profile.change_password' | translate }}
+  </button>
 </section>
 
 <section class="card">

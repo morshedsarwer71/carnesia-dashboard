@@ -1,0 +1,25 @@
+.card {
+  margin-bottom: var(--gap);
+}
+
+.card > button {
+  justify-self: start;
+  margin-top: 16px;
+}
+
+.notice {
+  border-left: 4px solid var(--c3);
+}
+
+.words {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.wrong {
+  color: var(--c3);
+}
+
+p {
+  margin-top: 0;
+}

@@ -78,10 +78,15 @@ export const routes: Routes = [
           import('./routes/approval-settings/approval-settings.routes').then(m => m.routes),
       },
       {
+        path: 'backup',
+        title: 'backup.title',
+        canActivate: [adminOnly],
+        loadComponent: () => import('./routes/backup/backup').then(m => m.Backup),
+      },
+      {
         path: 'staff',
-        title: 'menu.staff',
         canActivate: [needs('users.manage')],
-        loadComponent: () => import('./routes/staff/staff').then(m => m.Staff),
+        loadChildren: () => import('./routes/staff/staff.routes').then(m => m.routes),
       },
       {
         path: 'products',
