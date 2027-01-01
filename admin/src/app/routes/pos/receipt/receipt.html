@@ -95,6 +95,12 @@
             <td>{{ payment.amount | taka }}</td>
           </tr>
         }
+        @if (bill.due) {
+          <tr>
+            <td>{{ 'due.now' | translate }}</td>
+            <td>{{ bill.due | taka }}</td>
+          </tr>
+        }
         @if (bill.change) {
           <tr>
             <td>{{ 'pos.change' | translate }}</td>

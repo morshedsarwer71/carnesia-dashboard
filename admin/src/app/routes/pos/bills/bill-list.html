@@ -89,6 +89,10 @@
                 <br />
                 <span class="muted">−{{ row.refunded | taka }}</span>
               }
+              @if (row.due) {
+                <br />
+                <span class="due">{{ 'due.title' | translate }} {{ row.due | taka }}</span>
+              }
             </td>
             <td><app-bill-status [status]="row.statusId" /></td>
           </tr>

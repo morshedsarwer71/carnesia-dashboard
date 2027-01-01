@@ -27,6 +27,10 @@ export interface SellerRules {
   discountLimit: number;
   /** With an approval. */
   discountCeiling: number;
+  /** Customers may pay later. */
+  creditSale: boolean;
+  /** What a new customer may owe, in taka. */
+  creditLimit: number;
 }
 
 /** An amount in taka or a percentage. */
@@ -66,6 +70,10 @@ export interface CounterCustomer {
   phone: string;
   /** What the shop owes this customer. */
   credit: number;
+  /** For goods bought on credit. */
+  owes: number;
+  /** How much more they may buy on credit. */
+  room: number;
 }
 
 export interface Payment {
@@ -86,6 +94,8 @@ export interface NewBill {
   approvalId: number | null;
   credit: number;
   agreedTotal: number;
+  /** What the customer pays later. */
+  due: number;
   payments: Payment[];
 }
 
@@ -104,6 +114,8 @@ export interface BillLine {
   pieces: number;
   total: number;
   refunded: number;
+  /** What the customer still has to pay. */
+  due: number;
   soldBy: string | null;
 }
 
@@ -130,6 +142,8 @@ export interface BillPayment {
   amount: number;
   refunded: number;
   canRefund: number;
+  /** Null when it was paid with the sale. */
+  paidLaterAt: string | null;
 }
 
 export interface Bill extends BillLine {
@@ -150,6 +164,42 @@ export interface Bill extends BillLine {
   items: BillPiece[];
   combos: { name: string; price: number; quantity: number }[];
   payments: BillPayment[];
+}
+
+export interface DebtorLine {
+  customerId: number;
+  name: string;
+  phone: string | null;
+  owes: number;
+  bills: number;
+  since: string;
+}
+
+export interface Debtor {
+  customerId: number;
+  name: string;
+  phone: string | null;
+  owes: number;
+  limit: number;
+  /** Null: as for everybody. */
+  ownLimit: number | null;
+  bills: {
+    code: string;
+    soldAt: string;
+    storeName: string;
+    total: number;
+    dueAtSale: number;
+    due: number;
+  }[];
+  payments: {
+    id: number;
+    paidAt: string;
+    amount: number;
+    type: string;
+    reference: string | null;
+    storeName: string;
+    receivedBy: string | null;
+  }[];
 }
 
 export interface Refund {

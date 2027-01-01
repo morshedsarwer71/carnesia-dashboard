@@ -108,6 +108,30 @@
     }
   </section>
 
+  <section class="card">
+    <h2>{{ 'till.credit' | translate }}</h2>
+    <mat-slide-toggle [checked]="now.creditSale" (change)="change({ creditSale: $event.checked })">
+      {{ 'till.credit_sale' | translate }}
+    </mat-slide-toggle>
+    @if (now.creditSale) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="credit">
+        <mat-label>{{ 'till.credit_limit' | translate }}</mat-label>
+        <input
+          #most
+          matInput
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="any"
+          [value]="now.creditLimit"
+          (input)="change({ creditLimit: amountIn(most) })"
+        />
+        <span matTextPrefix>৳&nbsp;</span>
+        <mat-hint>{{ 'till.credit_limit_hint' | translate }}</mat-hint>
+      </mat-form-field>
+    }
+  </section>
+
   @if (wrong()) {
     <p class="wrong" role="alert">{{ wrong() | translate }}</p>
   }

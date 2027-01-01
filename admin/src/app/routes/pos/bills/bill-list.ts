@@ -39,6 +39,10 @@ import { BillStatusPill } from './bill-status';
       padding: 10px 0;
       color: inherit;
     }
+
+    .due {
+      color: var(--c3);
+    }
   `,
 })
 export class BillList {
