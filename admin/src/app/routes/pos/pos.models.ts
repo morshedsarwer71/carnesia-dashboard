@@ -11,6 +11,14 @@ export interface Place {
   rules: SellerRules;
 }
 
+/** Goods that cost less together. */
+export interface ComboOnSale {
+  code: string;
+  name: string;
+  price: number;
+  parts: { productCode: string; quantity: number }[];
+}
+
 /** What this seller may do. Discounts are in percent. */
 export interface SellerRules {
   itemDiscount: boolean;
@@ -70,6 +78,8 @@ export interface NewBill {
   customerPhone: string | null;
   customerName: string | null;
   goods: { code: string; quantity: number }[];
+  /** They take their pieces from the goods. */
+  combos: { code: string; quantity: number }[];
   coupon: string | null;
   itemDiscounts: (Off & { productCode: string })[];
   billDiscount: Off | null;
@@ -109,6 +119,8 @@ export interface BillPiece {
   refundValue: number;
   isReturned: boolean;
   isCombo: boolean;
+  /** Pieces with the same number were sold as one combo and come back only together. */
+  comboSet: number | null;
 }
 
 export interface BillPayment {

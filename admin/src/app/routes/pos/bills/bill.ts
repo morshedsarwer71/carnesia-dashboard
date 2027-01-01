@@ -17,6 +17,7 @@ import { TakaPipe } from '@shared/taka.pipe';
 import { firstValueFrom } from 'rxjs';
 import { round, spread } from '../money';
 import { PosApi } from '../pos.api';
+import { BillPiece } from '../pos.models';
 import { BillStatusPill } from './bill-status';
 
 /** One bill of the counter. Goods that come back are taken here. */
@@ -62,13 +63,13 @@ export class BillPage {
 
   /** Pieces that differ in nothing stand on one line. */
   protected readonly lines = computed(() =>
-    alike(this.bill()?.items ?? [], x => `${x.price} ${x.isReturned}`)
+    alike(this.bill()?.items ?? [], x => `${x.price} ${x.isReturned} ${x.comboSet}`)
   );
 
-  /** What can come back. The pieces of a combo cannot, one by one. */
+  /** What can come back. Combos do so as a whole; on old bills it is not known which pieces make one. */
   protected readonly open = computed(() =>
     this.auth.can('pos.return')
-      ? (this.bill()?.items ?? []).filter(x => !x.isReturned && !x.isCombo)
+      ? (this.bill()?.items ?? []).filter(x => !x.isReturned && (!x.isCombo || x.comboSet))
       : []
   );
   protected readonly taking = signal(false);
@@ -96,11 +97,15 @@ export class BillPage {
   protected readonly comment = signal('');
   protected readonly busy = signal(false);
 
-  protected tick(uid: string, isBack: boolean) {
+  protected tick({ uid, comboSet }: BillPiece, isBack: boolean) {
+    const together = this.open().filter(
+      x => x.uid === uid || (comboSet && x.comboSet === comboSet)
+    );
     this.back.update(before => {
       const now = new Set(before);
-      if (isBack) now.add(uid);
-      else now.delete(uid);
+      for (const x of together)
+        if (isBack) now.add(x.uid);
+        else now.delete(x.uid);
       return now;
     });
   }
@@ -108,8 +113,13 @@ export class BillPage {
   protected readonly scan = async (code: string, quantity: number) => {
     const open = this.open().filter(x => !this.back().has(x.uid));
     const pieces = scanned(open, code, quantity);
+    if (!pieces.length) {
+      // The rest of a combo, which the first scan of it ticked
+      const ticked = this.open().filter(x => this.back().has(x.uid) && x.comboSet);
+      pieces.push(...scanned(ticked, code, quantity));
+    }
     if (!pieces.length) throw new ScanProblem(this.translate.instant('bill.not_here'));
-    for (const { uid } of pieces) this.tick(uid, true);
+    for (const piece of pieces) this.tick(piece, true);
     const product = `${pieces[0].name} × ${quantity}`;
     return this.translate.instant('back.scanned', { product }) as string;
   };

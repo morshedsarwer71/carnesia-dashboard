@@ -765,7 +765,11 @@
     "approval_about": "Somebody who may approve types their own username and password.",
     "approve": "Approve",
     "approved": "The discount is approved",
-    "saved": "You save {{amount}} on the prices"
+    "saved": "You save {{amount}} on the prices",
+    "combo_add": "Make it a combo",
+    "combo_on": "Sell as the combo {{name}}",
+    "combo_off": "Take the combo {{name}} apart",
+    "combo_saves": "As a combo {{amount}} less"
   },
   "bill": {
     "title": "Bills",
@@ -785,7 +789,8 @@
     "ask_back": "Take back {{count}} and pay back {{amount}}? This cannot be undone.",
     "take_back": "Take back",
     "done_back": "Taken back. {{amount}} paid back.",
-    "item_discount": "The prices are {{amount}} lower by discounts on products"
+    "item_discount": "The prices are {{amount}} lower by discounts on products",
+    "combo": "Combo"
   },
   "labels": {
     "title": "Labels and scanning",

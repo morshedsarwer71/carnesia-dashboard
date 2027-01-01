@@ -2,7 +2,16 @@ import { HttpClient, HttpContext, httpResource } from '@angular/common/http';
 import { Service, Signal, inject } from '@angular/core';
 import { SHOWS_OWN_ERROR } from '@core/api.interceptors';
 import { firstValueFrom } from 'rxjs';
-import { Bill, BillLine, CounterCustomer, GoodsOnSale, NewBill, Place, Refund } from './pos.models';
+import {
+  Bill,
+  BillLine,
+  ComboOnSale,
+  CounterCustomer,
+  GoodsOnSale,
+  NewBill,
+  Place,
+  Refund,
+} from './pos.models';
 
 const API = '/api/v1/admin/pos';
 
@@ -29,6 +38,8 @@ export class PosApi {
     firstValueFrom(
       this.http.get<GoodsOnSale>(`${API}/goods`, { params: { code }, context: ownError() })
     );
+
+  combos = () => firstValueFrom(this.http.get<ComboOnSale[]>(`${API}/combos`));
 
   /** Null when nobody has this number yet. */
   customer = (phone: string) =>
