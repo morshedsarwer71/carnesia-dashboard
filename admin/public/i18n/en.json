@@ -298,7 +298,8 @@
     "done_approve": "The purchase is approved",
     "done_cancel": "The purchase is cancelled",
     "send_auto": "Save the purchase",
-    "saved_auto": "The purchase is saved and approved"
+    "saved_auto": "The purchase is saved and approved",
+    "print": "Print the purchase"
   },
   "receive": {
     "title": "Receive goods",
@@ -313,7 +314,7 @@
   },
   "label": {
     "title": "Labels",
-    "make": "Make labels",
+    "make": "Make UIDs and labels",
     "hint": "The barcode carries what was chosen for the product.",
     "left": "{{count}} without a label",
     "count": "Labels",
@@ -404,10 +405,13 @@
     "taken": "{{productName}} × {{quantity}}, from {{shelves}}",
     "taken_loose": "{{productName}} × {{quantity}}",
     "back_one": "Put one back",
-    "done_send_auto": "{{count}} pieces are now in the stock of {{store}}"
+    "done_send_auto": "{{count}} pieces are now in the stock of {{store}}",
+    "suggest": "Suggest what to send",
+    "suggested": "{{count}} products are added from the sales of the last {{days}} days",
+    "nothing_to_suggest": "The sales of the last {{days}} days show nothing to send"
   },
   "piece": {
-    "title": "Scan",
+    "title": "UID tracking",
     "now": "Now",
     "place": "Shelf",
     "history": "What happened to it",
@@ -432,7 +436,15 @@
     "status_22": "Back with the vendor",
     "waiting": "Waits for a shelf",
     "from": "Take from",
-    "none_here": "None of it is in your store."
+    "none_here": "None of it is in your store.",
+    "all": "All UIDs",
+    "search": "UID, product, SKU, purchase or order",
+    "none_found": "No UID matches.",
+    "none_yet": "There are no UIDs yet. They are made with the labels, after a purchase has arrived.",
+    "order": "Order or sale",
+    "made": "UID made on",
+    "changed": "Last change",
+    "changed_by": "Changed by"
   },
   "count": {
     "title": "Stock counts",
@@ -1249,7 +1261,13 @@
     "stock_about": "The value uses the average purchase price. Days left assumes that sales go on like this.",
     "last_cost": "last",
     "lowest_cost": "Lowest cost",
-    "highest_cost": "Highest cost"
+    "highest_cost": "Highest cost",
+    "purchase_title": "Purchases",
+    "find_purchase": "Product, vendor or code",
+    "received_pieces": "Arrived of ordered",
+    "received_value": "Value of what arrived",
+    "purchase_about": "One line for each product of a purchase, by the day it was ordered. Purchases of which nothing has arrived are left out.",
+    "not_arrived": "Not arrived"
   },
   "store": {
     "title": "Stores and VAT",
@@ -1602,5 +1620,28 @@
     "key_about": "Add this line on the other server to .ssh/authorized_keys of that user. No password is needed.",
     "key_later": "A key appears here about a minute after saving. Add it on the other server, then save again.",
     "passphrase": "The backup can only be opened with the BACKUP_PASSPHRASE of the server. Keep it in a password manager too, or the backup is useless when the server is lost."
+  },
+  "steps": {
+    "title": "The steps of this purchase",
+    "approve": "Approval",
+    "receive": "Receive the goods",
+    "labels": "Make UIDs and print labels",
+    "shelf": "Put on the shelf",
+    "track": "Track the UIDs",
+    "count": "{{done}} of {{of}} pieces",
+    "later": "After the step before",
+    "open": "Do it now",
+    "print": "Print again",
+    "open_track": "See the UIDs",
+    "no_uid": "These products have no UID. Their labels carry the SKU or the batch. An admin can change that:"
+  },
+  "sheet": {
+    "choose": "Add from Excel",
+    "no_columns": "The file needs the columns SKU and Quantity in its first line.",
+    "no_columns_price": "The file needs the columns SKU, Quantity and Price in its first line.",
+    "lines": "The file needs 1 to 1000 lines.",
+    "bad": "The number or the price is wrong: {{what}}. Nothing was added.",
+    "unknown": "There is no product with this SKU: {{what}}",
+    "added": "{{count}} products are added"
   }
 }

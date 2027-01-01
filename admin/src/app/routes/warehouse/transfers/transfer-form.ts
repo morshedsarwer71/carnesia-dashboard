@@ -11,9 +11,15 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HasChanges } from '@shared/ask-before-leaving';
 import { LoadProblem } from '@shared/load-problem';
 import { ProductPicker } from '@shared/product-picker';
+import { FoundLine, SheetLines } from '@shared/sheet-lines';
 import { amountOf, isWhole } from '../purchases/quantities';
 import { WarehouseApi } from '../warehouse.api';
 import { StockLine } from '../warehouse.models';
+
+/** How many days of sales a suggestion looks at. */
+const SALES_DAYS = 30;
+
+type Addable = Pick<StockLine, 'productCode' | 'productName' | 'sku' | 'stock'>;
 
 interface Line {
   productCode: string;
@@ -37,6 +43,7 @@ interface Line {
     TranslatePipe,
     LoadProblem,
     ProductPicker,
+    SheetLines,
   ],
   templateUrl: './transfer-form.html',
   styleUrl: '../../../shared/lines.scss',
@@ -115,12 +122,41 @@ export class TransferForm implements HasChanges {
     if (this.hasChanges()) event.preventDefault();
   }
 
-  protected add({ productCode, productName, sku, stock }: StockLine) {
+  protected add({ productCode, productName, sku, stock }: Addable) {
     this.changed = true;
     // What this transfer holds already is no longer in the stock that the store shows.
     const before = this.loaded()?.transfer?.items.find(x => x.productCode === productCode);
     const line = { productCode, name: productName, sku, quantity: null };
     this.lines.update(all => [...all, { ...line, stock: stock + (before?.quantity ?? 0) }]);
+  }
+
+  protected readonly findAll = (skus: string[]) => this.api.bySku(skus, this.from());
+
+  /** What is on the page already takes the new numbers. */
+  protected addAll(found: (Pick<FoundLine<StockLine>, 'quantity'> & { product: Addable })[]) {
+    for (const { product, quantity } of found) {
+      if (!this.taken().includes(product.productCode)) this.add(product);
+      this.change(product.productCode, quantity);
+    }
+  }
+
+  protected readonly suggesting = signal(false);
+  /** Adds what the receiving store sold in the last days and has too little of. */
+  protected async suggest() {
+    const [from, to] = [this.from(), this.to()];
+    if (!from || !to) return;
+    this.suggesting.set(true);
+    try {
+      const list = await this.api.suggestions(from, to, SALES_DAYS);
+      this.addAll(list.map(x => ({ product: x, quantity: x.quantity })));
+      this.messages.done(list.length ? 'transfer.suggested' : 'transfer.nothing_to_suggest', {
+        count: list.length,
+        days: SALES_DAYS,
+      });
+    } catch {
+      // The interceptor has shown and logged the error.
+    }
+    this.suggesting.set(false);
   }
 
   protected change(productCode: string, quantity: number | null) {

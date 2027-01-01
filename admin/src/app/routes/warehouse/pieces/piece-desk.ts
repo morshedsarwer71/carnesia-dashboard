@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -11,24 +12,28 @@ import { BinSelect } from '../bin-select';
 import { ScanBox } from '@shared/scan-box';
 import { WarehouseApi } from '../warehouse.api';
 import { ExpiryDate } from './expiry-date';
+import { PieceTable } from './piece-table';
+import { nameOfStatus } from './piece-status';
 import { GoodsDesk } from './goods-desk';
 import { Goods, Piece } from '../warehouse.models';
 
-/** The steps in the life of a piece that have a name here. The API can add others. */
-const NAMED = [6, 11, 16, 17, 18, 19, 22, 23, 25, 27, 28, 31, 33];
-
-/** Scan a label: what is it, where does it lie, where has it been? From here it can change shelves. */
+/**
+ * All UIDs, and behind each: what is it, where does it lie, where has it been? A scanned label opens
+ * it too. From here it can change shelves.
+ */
 @Component({
   selector: 'app-piece-desk',
   imports: [
     DatePipe,
     RouterLink,
     MatButtonModule,
+    MatIconModule,
     TranslatePipe,
     BinSelect,
     ExpiryDate,
     GoodsDesk,
     PictureUrlPipe,
+    PieceTable,
     ScanBox,
     TakaPipe,
   ],
@@ -40,6 +45,13 @@ export class PieceDesk {
   private readonly auth = inject(AuthService);
   private readonly messages = inject(MessageService);
 
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /** From the address: the piece to show. */
+  readonly uid = input<string>();
+
+  protected readonly maySeePurchase = this.auth.can('purchase-orders.view');
   protected readonly piece = signal<Piece | null>(null);
   protected readonly goods = signal<Goods | null>(null);
   protected readonly saving = signal(false);
@@ -53,9 +65,25 @@ export class PieceDesk {
     return piece?.canMove && this.auth.can('stock.relocate') ? 'move' : null;
   });
 
-  protected nameOf(status: number | null) {
-    if (status === null) return 'piece.status_none';
-    return `piece.status_${NAMED.includes(status) ? status : 'other'}`;
+  protected readonly nameOf = nameOfStatus;
+
+  constructor() {
+    effect(() => {
+      const uid = this.uid();
+      if (uid) this.look(uid).catch(err => this.messages.error(err));
+      else this.piece.set(null);
+    });
+  }
+
+  /** Back to the list, where it was. */
+  protected close() {
+    this.piece.set(null);
+    this.goods.set(null);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { uid: null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   protected readonly look = async (code: string) => {

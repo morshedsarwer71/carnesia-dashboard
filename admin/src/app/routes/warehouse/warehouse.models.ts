@@ -352,3 +352,34 @@ export interface VendorReturnDetails extends VendorReturnLine {
     isDamaged: boolean;
   }[];
 }
+
+/** One UID in the list of all. */
+export interface PieceLine {
+  id: number;
+  uid: string;
+  productName: string;
+  sku: string;
+  poCode: string;
+  expiryDate: string | null;
+  madeAt: string;
+  /** Null: never on a shelf. */
+  statusId: number | null;
+  changedAt: string | null;
+  changedBy: string | null;
+  binName: string | null;
+  storeName: string;
+  orderCode: string | null;
+  /** Null for those who may not see purchases. */
+  cost: number | null;
+}
+
+/** What a store sold lately and will run out of. */
+export interface TransferSuggestion {
+  productCode: string;
+  productName: string;
+  sku: string;
+  stock: number;
+  stockThere: number;
+  sold: number;
+  quantity: number;
+}

@@ -15,6 +15,13 @@ export const routes: Routes = [
     loadComponent: () => import('./routes/warehouse/labels/labels').then(m => m.Labels),
   },
   {
+    path: 'print/purchases/:code',
+    title: 'purchase.one',
+    canActivate: [loggedIn, needs('purchase-orders.view')],
+    loadComponent: () =>
+      import('./routes/warehouse/purchases/purchase-print').then(m => m.PurchasePrint),
+  },
+  {
     path: 'print/stock-labels/:product',
     title: 'label.title',
     canActivate: [loggedIn, needs('labels.manage')],

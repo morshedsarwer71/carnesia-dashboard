@@ -7,12 +7,10 @@
       <mat-icon svgIcon="arrow_back" />
       {{ 'purchase.all' | translate }}
     </a>
-    @if (may.print) {
-      <a matButton="outlined" [routerLink]="['/print/labels', order.poCode]">
-        <mat-icon svgIcon="print" />
-        {{ 'label.print_all' | translate }}
-      </a>
-    }
+    <a matButton="outlined" [routerLink]="['/print/purchases', order.poCode]">
+      <mat-icon svgIcon="print" />
+      {{ 'purchase.print' | translate }}
+    </a>
   </div>
 
   <section class="card">
@@ -58,7 +56,7 @@
       <p>{{ order.note }}</p>
     }
     @if (may.approve || may.cancel) {
-      <div class="buttons">
+      <div class="buttons" id="step-approve">
         @if (may.approve) {
           <button matButton="filled" type="button" [disabled]="busy()" (click)="approve()">
             {{ 'purchase.approve' | translate }}
@@ -70,6 +68,19 @@
       </div>
     }
   </section>
+
+  @if (order.statusId !== cancelled) {
+    <app-purchase-steps class="card" [order]="order" [can]="may" (opened)="show($event)" />
+  }
+  @if (may.receive) {
+    <app-receive-step class="card" id="step-receive" [order]="order" (changed)="reload()" />
+  }
+  @if (may.labels) {
+    <app-label-step class="card" id="step-labels" [order]="order" />
+  }
+  @if (may.shelf) {
+    <app-shelf-step class="card" id="step-shelf" [order]="order" (changed)="reload()" />
+  }
 
   <div class="table-box">
     <table class="table">
@@ -102,16 +113,6 @@
       </tbody>
     </table>
   </div>
-
-  @if (may.receive) {
-    <app-receive-step class="card" [order]="order" (changed)="reload()" />
-  }
-  @if (may.label) {
-    <app-label-step class="card" [order]="order" />
-  }
-  @if (may.shelve) {
-    <app-shelf-step class="card" [order]="order" (changed)="reload()" />
-  }
 } @else {
   <p class="muted" role="status">{{ 'loading' | translate }}</p>
 }

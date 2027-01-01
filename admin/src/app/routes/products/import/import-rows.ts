@@ -1,3 +1,5 @@
+import { numberOf } from '@shared/sheet-rows';
+
 /** The columns of the spreadsheet. The first name is the one in the sample file. */
 const COLUMNS = {
   name: ['Name', 'Product Name'],
@@ -54,12 +56,4 @@ export function rowsOf(sheet: string[][]): ImportRow[] | null {
       }
       return row;
     });
-}
-
-/** -1 for what is no number, so that the API names the line. Null for an empty cell. */
-function numberOf(text: string): number | null {
-  if (!text) return null;
-  const bangla = text.replace(/[০-৯]/g, x => String(x.charCodeAt(0) - 0x09e6));
-  const number = Number(bangla.replace(/[৳%,\s]/g, ''));
-  return Number.isFinite(number) ? number : -1;
 }
