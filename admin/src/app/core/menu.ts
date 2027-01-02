@@ -65,6 +65,12 @@ const MENU: MenuItem[] = [
     permissions: ['parcels.view', 'parcels.money'],
   },
   {
+    route: '/support',
+    name: 'support',
+    icon: 'chat',
+    permissions: ['support.answer', 'support.manage'],
+  },
+  {
     route: '/marketing',
     name: 'marketing',
     icon: 'campaign',

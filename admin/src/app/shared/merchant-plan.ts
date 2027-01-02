@@ -14,6 +14,7 @@ export const SHOP_MODULES = [
   'website',
   'accounts',
   'reports',
+  'support',
 ];
 /** As `UsageKinds` of the API. */
 export const USAGE_KINDS = ['orders', 'bills', 'parcels', 'photos'];

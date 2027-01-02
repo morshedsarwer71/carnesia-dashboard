@@ -42,6 +42,8 @@ export class OrdersApi {
       params: Object.fromEntries(Object.entries(query()).filter(x => x[1] !== '')),
       context: new HttpContext().set(SHOWS_OWN_ERROR, true),
     }));
+  /** The newest few orders of a phone number, or the one with this number. */
+  find = (text: string) => this.get<OrderLine[]>('orders/list', { text, page: 1, pageSize: 5 });
   counts = () => this.get<OrderCount[]>('orders/counts');
   order = (code: string) => this.get<OrderDetails>(`orders/${code}/overview`);
 
