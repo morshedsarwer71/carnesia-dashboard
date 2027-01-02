@@ -21,6 +21,7 @@ export class Header {
   protected readonly title = inject(PageTitle).key;
   protected readonly user = this.auth.user;
   protected readonly isAdmin = this.auth.isAdmin;
+  protected readonly isMaster = this.auth.isMaster;
   protected readonly stores = inject(MyStoresService);
   protected readonly styles = STYLES;
   protected readonly dark = computed(() => {

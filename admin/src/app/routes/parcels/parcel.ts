@@ -19,6 +19,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
@@ -30,6 +31,7 @@ import { Records } from '@shared/record-dialog';
 import { shrinkPicture } from '@shared/shrink-picture';
 import { TakaPipe } from '@shared/taka.pipe';
 import { firstValueFrom } from 'rxjs';
+import { CourierChoice, courierName } from './couriers';
 import { ParcelPhoto } from './parcel-photo';
 import { ParcelsApi } from './parcels.api';
 import { BY_HAND, Doubt, ParcelForm, ParcelStep, colourOf } from './parcels.models';
@@ -52,6 +54,7 @@ const isAmount = (control: AbstractControl<string>) =>
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatSelectModule,
     TranslatePipe,
     LoadProblem,
     TakaPipe,
@@ -67,6 +70,7 @@ export class ParcelPage {
   private readonly confirm = inject(Confirm);
   private readonly records = inject(Records);
   private readonly auth = inject(AuthService);
+  protected readonly couriers = inject(CourierChoice);
 
   /** From the address. `new` is one that is typed in. */
   readonly id = input.required<string>();
@@ -84,6 +88,7 @@ export class ParcelPage {
   protected readonly canSet = this.auth.can('parcels.status');
   protected readonly canMoney = this.auth.can('parcels.money');
   protected readonly colour = colourOf;
+  protected readonly nameOf = courierName;
   protected readonly busy = signal(false);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -164,13 +169,14 @@ export class ParcelPage {
   /** The one tap: what was compared is saved and goes to the courier. */
   protected async send() {
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    const courier = this.couriers.key();
+    if (this.form.invalid || !courier) return;
     await this.work(async () => {
       const wasNew = this.isNew();
       const id = await this.save();
       // From here on it is there, so a second tap must not make another one
       if (wasNew) await this.router.navigate(['/parcels/list', id], { replaceUrl: true });
-      let answer = await this.api.book(id, false);
+      let answer = await this.api.book(id, courier, false);
       if (answer.result === 'twice') {
         const twin = answer.twins[0];
         const sure = await this.sure('parcel.ask_twice', 'parcel.send_anyway', {
@@ -179,7 +185,7 @@ export class ParcelPage {
           number: twin.consignmentId ?? '—',
         });
         if (!sure) return;
-        answer = await this.api.book(id, true);
+        answer = await this.api.book(id, courier, true);
       }
       if (answer.result === 'booked')
         this.messages.done('parcel.sent', { number: answer.consignmentId });
@@ -214,7 +220,7 @@ export class ParcelPage {
   /** The answer of the courier was lost, and a person has looked in his panel. */
   protected async settle(isThere: boolean) {
     if (!isThere) {
-      if (await this.sure('parcel.ask_not_there', 'parcel.not_there'))
+      if (await this.sure('parcel.ask_not_there', 'parcel.not_there', this.names()))
         await this.work(() => this.api.settle(Number(this.id()), null));
       return;
     }
@@ -297,6 +303,8 @@ export class ParcelPage {
     });
     if (saved) this.data.reload();
   }
+
+  protected names = () => ({ courier: courierName(this.parcel()?.courier ?? null) });
 
   protected receiveBack = () =>
     this.work(async () => {

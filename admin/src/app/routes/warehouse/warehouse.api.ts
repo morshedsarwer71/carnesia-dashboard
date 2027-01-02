@@ -16,6 +16,7 @@ import {
   MissingPiece,
   NewPurchase,
   NewTransfer,
+  OpenPack,
   Piece,
   PieceLine,
   PurchaseLine,
@@ -81,6 +82,11 @@ export class WarehouseApi {
   purchase = (code: string) => this.get<PurchaseProgress>(`purchase-orders/${code}/progress`);
   approve = (code: string) => this.send('post', `purchase-orders/${code}/approve`);
   cancel = (code: string) => this.send('post', `purchase-orders/${code}/cancel`);
+  changeTerms = (code: string, terms: { type: string; payBy: string | null }) =>
+    this.send('put', `purchase-orders/${code}/terms`, terms);
+  purchaseRules = () => this.get<{ spreadDiscount: boolean }>('purchase-rules');
+  changePurchaseRules = (rules: { spreadDiscount: boolean }) =>
+    this.send('put', 'purchase-rules', rules);
   receive = (code: string, delivery: Delivery) =>
     firstValueFrom(
       this.http.post<DeliveryResult>(`${API}/purchase-orders/${code}/deliveries`, delivery)
@@ -164,6 +170,10 @@ export class WarehouseApi {
   /** Puts pieces on a shelf: those that had none, or those from another shelf. */
   shelve = (how: 'put-away' | 'move', scan: Scan & { binId: number; fromBinId?: number | null }) =>
     this.send('post', `scans/${how}`, scan);
+
+  openPacks = (query: Signal<Query>) => this.list<OpenPack>('open-packs/list', query);
+  correctPack = (id: number, values: { left: number; note: string }) =>
+    this.send('put', `open-packs/${id}`, values);
 
   counts = (query: Signal<Query>) => this.list<CountLine>('stock-counts/list', query);
   count = (code: string) => this.get<CountLine>(`stock-counts/${code}/summary`);

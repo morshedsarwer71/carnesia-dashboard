@@ -37,6 +37,18 @@ export interface User {
   role: string;
   storeName: string | null;
   permissions: ReadonlySet<string>;
+  /** False while the operator of the system has not let this shop in. Until then it can only be set up. */
+  isApproved: boolean;
+  /** Belongs to the shop of the operator, whose super admin sees all merchants. */
+  isMaster: boolean;
+}
+
+/** What `auth/permissions` answers. */
+interface Access {
+  role: string;
+  permissions: string[];
+  isApproved: boolean;
+  isMaster: boolean;
 }
 
 interface Profile {
@@ -69,6 +81,9 @@ export class AuthService {
 
   /** The merchant's super admin, who alone may change what holds for the whole shop. */
   readonly isAdmin = computed(() => this.currentUser()?.role === 'Admin');
+
+  /** Runs the system itself: lets merchants in, bills them and looks after the backup. */
+  readonly isMaster = computed(() => this.isAdmin() && !!this.currentUser()?.isMaster);
 
   get hasSession() {
     return this.session !== null;
@@ -118,10 +133,7 @@ export class AuthService {
     const { profile, access } = await firstValueFrom(
       forkJoin({
         profile: this.http.get<Profile>(this.url('staff-profile'), options),
-        access: this.http.get<{ role: string; permissions: string[] }>(
-          this.url('permissions'),
-          options
-        ),
+        access: this.http.get<Access>(this.url('permissions'), options),
       })
     ).catch(err => {
       if (err instanceof HttpErrorResponse && err.status === 401) this.forget();
@@ -135,6 +147,8 @@ export class AuthService {
       storeName: profile.storeName,
       role: access.role,
       permissions: new Set(access.permissions),
+      isApproved: access.isApproved,
+      isMaster: access.isMaster,
     });
   }
 

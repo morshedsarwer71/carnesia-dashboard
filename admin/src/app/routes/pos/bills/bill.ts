@@ -5,7 +5,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth.service';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -17,8 +17,12 @@ import { TakaPipe } from '@shared/taka.pipe';
 import { firstValueFrom } from 'rxjs';
 import { round, spread } from '../money';
 import { PosApi } from '../pos.api';
-import { BillPiece } from '../pos.models';
+import { BillLoose, BillPiece } from '../pos.models';
+import { Drafts } from '../till/drafts';
 import { BillStatusPill } from './bill-status';
+
+/** Amounts in parts go down to a gram. */
+const round3 = (amount: number) => Math.round(amount * 1000) / 1000;
 
 /** One bill of the counter. Goods that come back are taken here. */
 @Component({
@@ -46,6 +50,8 @@ export class BillPage {
   private readonly confirm = inject(Confirm);
   private readonly messages = inject(MessageService);
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
+  private readonly drafts = inject(Drafts);
 
   /** From the address. */
   readonly code = input.required<string>();
@@ -63,7 +69,7 @@ export class BillPage {
 
   /** Pieces that differ in nothing stand on one line. */
   protected readonly lines = computed(() =>
-    alike(this.bill()?.items ?? [], x => `${x.price} ${x.isReturned} ${x.comboSet}`)
+    alike(this.bill()?.items ?? [], x => `${x.price} ${x.isReturned} ${x.comboSet} ${x.serial}`)
   );
 
   /** What can come back. Combos do so as a whole; on old bills it is not known which pieces make one. */
@@ -72,16 +78,33 @@ export class BillPage {
       ? (this.bill()?.items ?? []).filter(x => !x.isReturned && (!x.isCombo || x.comboSet))
       : []
   );
+  protected readonly openLoose = computed(() =>
+    this.auth.can('pos.return')
+      ? (this.bill()?.loose ?? [])
+          .map(x => ({ ...x, left: round3(x.amount - x.returned) }))
+          .filter(x => x.left > 0)
+      : []
+  );
   protected readonly taking = signal(false);
   protected readonly back = linkedSignal<unknown, ReadonlySet<string>>({
     source: this.open,
     computation: () => new Set(),
   });
+  /** How much of the goods sold in parts comes back, by the line of the bill. */
+  protected readonly backLoose = linkedSignal<unknown, ReadonlyMap<number, number>>({
+    source: this.openLoose,
+    computation: () => new Map(),
+  });
+  protected readonly backCount = computed(() => this.back().size + this.backLoose().size);
   protected readonly refund = computed(() =>
     round(
       this.open()
         .filter(x => this.back().has(x.uid))
-        .reduce((sum, x) => sum + x.refundValue, 0)
+        .reduce((sum, x) => sum + x.refundValue, 0) +
+        this.openLoose().reduce(
+          (sum, x) => sum + (x.refundValue * (this.backLoose().get(x.id) ?? 0)) / x.amount,
+          0
+        )
     )
   );
   /** What was never paid is not paid back. */
@@ -96,6 +119,17 @@ export class BillPage {
   );
   protected readonly differs = computed(
     () => Math.abs([...this.parts().values()].reduce((a, b) => a + b, 0) - this.payBack()) > 0.05
+  );
+  // What the merchant allows. Without it the API still refuses what is switched off.
+  private readonly place = resource({ loader: () => this.api.place() });
+  private readonly rules = computed(() =>
+    this.place.hasValue() ? this.place.value().rules : undefined
+  );
+  protected readonly mayExchange = computed(
+    () => this.auth.can('pos.sell') && !!this.rules()?.exchange
+  );
+  protected readonly onlyExchange = computed(
+    () => !!this.rules()?.noMoneyBack && this.payBack() > 0
   );
   protected readonly comment = signal('');
   protected readonly busy = signal(false);
@@ -127,6 +161,34 @@ export class BillPage {
     return this.translate.instant('back.scanned', { product }) as string;
   };
 
+  protected setLoose({ id, left }: BillLoose & { left: number }, box: HTMLInputElement) {
+    const amount = Math.min(left, Math.max(0, round3(box.valueAsNumber || 0)));
+    box.value = amount ? `${amount}` : '';
+    this.backLoose.update(before => {
+      const now = new Map(before).set(id, amount);
+      if (!amount) now.delete(id);
+      return now;
+    });
+  }
+
+  private readonly looseToSend = computed(() =>
+    [...this.backLoose()].map(([id, amount]) => ({ id, amount }))
+  );
+
+  /** What comes back pays for other goods, which are scanned at the till. */
+  protected exchange() {
+    const { code, customerPhone } = this.bill()!;
+    const exchange = {
+      code,
+      pieces: [...this.back()],
+      loose: this.looseToSend(),
+      value: this.payBack(),
+      payments: this.payments().map(({ id, type, canRefund }) => ({ id, type, canRefund })),
+    };
+    this.drafts.exchange(exchange, customerPhone ?? '');
+    void this.router.navigateByUrl('/pos/sell');
+  }
+
   protected setPart(id: number, box: HTMLInputElement) {
     this.parts.update(before => new Map(before).set(id, Math.max(0, box.valueAsNumber || 0)));
   }
@@ -135,7 +197,7 @@ export class BillPage {
     if (this.busy()) return;
     this.busy.set(true);
     const pieces = [...this.back()];
-    const params = { count: pieces.length, amount: new TakaPipe().transform(this.payBack()) };
+    const params = { count: this.backCount(), amount: new TakaPipe().transform(this.payBack()) };
     try {
       if (
         await firstValueFrom(
@@ -145,7 +207,12 @@ export class BillPage {
         const refunds = [...this.parts()]
           .filter(([, amount]) => amount > 0)
           .map(([paymentId, amount]) => ({ paymentId, amount }));
-        await this.api.takeBack(this.code(), pieces, refunds, this.comment().trim() || null);
+        await this.api.takeBack(this.code(), {
+          pieces,
+          loose: this.looseToSend(),
+          refunds,
+          comment: this.comment().trim() || null,
+        });
         this.messages.done('bill.done_back', params);
         this.taking.set(false);
         this.comment.set('');

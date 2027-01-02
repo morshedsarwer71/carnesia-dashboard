@@ -73,6 +73,31 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
         }
       </div>
     }
+    @if (good() > 0) {
+      <div class="line">
+        <div class="what">{{ 'receive.discount' | translate }}</div>
+        <label>
+          {{ 'receive.discount_kind' | translate }}
+          <select #kind (change)="isPercent.set(kind.value === '%')">
+            <option value="৳" [selected]="!isPercent()">৳</option>
+            <option value="%" [selected]="isPercent()">%</option>
+          </select>
+        </label>
+        <label>
+          {{ 'money.amount' | translate }}
+          <input
+            #off
+            type="number"
+            inputmode="decimal"
+            step="any"
+            min="0"
+            [class.wrong]="discountWrong()"
+            [value]="discount()"
+            (input)="discount.set(amountOf(off.value))"
+          />
+        </label>
+      </div>
+    }
     @if (wrong()) {
       <p class="wrong-text" role="alert">{{ 'receive.wrong' | translate }}</p>
     } @else if (missing() > 0) {
@@ -84,7 +109,7 @@ import { StepLine, amountOf, isWrong, linesFor } from './quantities';
       <button
         matButton="filled"
         type="button"
-        [disabled]="saving() || wrong() || (count() === 0 && !closing())"
+        [disabled]="saving() || wrong() || discountWrong() || (count() === 0 && !closing())"
         (click)="save()"
       >
         {{ (saving() ? 'form.saving' : 'receive.save') | translate: { count: count() } }}
@@ -109,6 +134,21 @@ export class ReceiveStep {
   protected readonly count = computed(() =>
     this.lines().reduce((sum, x) => sum + (x.amount ?? 0) + (x.damaged ?? 0), 0)
   );
+  protected readonly good = computed(() =>
+    this.lines().reduce((sum, x) => sum + (x.amount ?? 0), 0)
+  );
+  /** What the vendor takes off this delivery as a whole. */
+  protected readonly discount = linkedSignal<number | null>(() => (this.order(), null));
+  protected readonly isPercent = signal(false);
+  protected readonly discountWrong = computed(() => {
+    const off = this.discount() ?? 0;
+    const prices = new Map(this.order().items.map(x => [x.productCode, x.price]));
+    const worth = this.lines().reduce(
+      (sum, x) => sum + (x.amount ?? 0) * (prices.get(x.code) ?? 0),
+      0
+    );
+    return !(off >= 0 && off <= (this.isPercent() ? 100 : worth));
+  });
   protected readonly missing = computed(
     () => this.lines().reduce((sum, x) => sum + x.left, 0) - this.count()
   );
@@ -138,6 +178,10 @@ export class ReceiveStep {
       const { shelved, binName } = await this.api.receive(this.order().poCode, {
         items,
         nothingMoreComes: this.closing(),
+        discount:
+          this.good() && this.discount()
+            ? { isPercent: this.isPercent(), value: this.discount()! }
+            : null,
       });
       this.messages.done(shelved ? 'receive.shelved' : 'receive.saved', {
         count: shelved,

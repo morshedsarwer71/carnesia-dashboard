@@ -15,6 +15,7 @@ import { Records } from '@shared/record-dialog';
 import { downloadSheet, readSheet } from '@shared/spreadsheet';
 import { TakaPipe } from '@shared/taka.pipe';
 import { SHEET_HEAD, billLines, netOf } from './bills';
+import { COURIERS, CourierChoice, courierName } from './couriers';
 import { ParcelsApi } from './parcels.api';
 import { BillLine, Invoice } from './parcels.models';
 
@@ -207,6 +208,7 @@ const MOST_LINES = 2000;
 })
 export class ParcelMoney {
   private readonly api = inject(ParcelsApi);
+  private readonly couriers = inject(CourierChoice);
   private readonly records = inject(Records);
   private readonly messages = inject(MessageService);
 
@@ -253,6 +255,13 @@ export class ParcelMoney {
       title: 'parcel.new_invoice',
       params: { count: bill.length },
       fields: [
+        {
+          key: 'courier',
+          label: 'courier.one',
+          kind: 'choice',
+          required: true,
+          choices: COURIERS.map(x => ({ value: x, name: courierName(x) })),
+        },
         { key: 'number', label: 'parcel.invoice_number', required: true, maxLength: 50 },
         { key: 'issuedOn', label: 'parcel.issued', kind: 'day' },
         {
@@ -264,11 +273,15 @@ export class ParcelMoney {
           max: 100_000_000,
         },
       ],
-      value: { number: '', issuedOn: '' as string, stated: null as number | null },
+      value: {
+        courier: this.couriers.key() ?? 'pathao',
+        number: '',
+        issuedOn: '' as string,
+        stated: null as number | null,
+      },
       save: async x => {
         const answer = await this.api.saveInvoice({
           ...x,
-          courier: 'pathao',
           issuedOn: x.issuedOn || null,
           lines: bill,
         });

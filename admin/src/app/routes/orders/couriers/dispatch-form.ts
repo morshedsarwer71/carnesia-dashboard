@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -10,11 +10,16 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { AuthService } from '@core/auth.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { OrdersApi } from '../orders.api';
+import { ParcelsApi } from '../../parcels/parcels.api';
 import { Courier, OrderLine } from '../orders.models';
 import { CourierForm } from './courier-form';
+
+/** A parcel that came back or never went says nothing about the next one. */
+const GONE = ['returned', 'cancelled', 'lost'];
 
 /** Hands packed orders to a courier. Closes with true when they are gone. */
 @Component({
@@ -119,6 +124,8 @@ import { CourierForm } from './courier-form';
 })
 export class DispatchForm {
   private readonly api = inject(OrdersApi);
+  private readonly parcels = inject(ParcelsApi);
+  private readonly auth = inject(AuthService);
   private readonly build = inject(NonNullableFormBuilder);
   private readonly dialog = inject(MatDialog);
   private readonly self = inject<MatDialogRef<DispatchForm, boolean>>(MatDialogRef);
@@ -145,6 +152,23 @@ export class DispatchForm {
     phoneNumber: ['', this.filled],
     tracking: this.build.array(this.orders.map(() => '')),
   });
+
+  /** What was booked at a courier company has its number already. */
+  private readonly booked = resource({
+    defaultValue: [],
+    params: () => (this.auth.can('parcels.view') ? this.orders.map(x => x.code) : undefined),
+    loader: ({ params }) => this.parcels.ofOrders(params),
+  });
+
+  constructor() {
+    effect(() => {
+      if (!this.booked.hasValue()) return;
+      for (const { code, consignmentId, status } of this.booked.value()) {
+        const box = this.form.controls.tracking.at(this.orders.findIndex(x => x.code === code));
+        if (consignmentId && !box.value && !GONE.includes(status)) box.setValue(consignmentId);
+      }
+    });
+  }
 
   /** The courier's own contact fetches the parcels most days. */
   protected fill(id: number) {

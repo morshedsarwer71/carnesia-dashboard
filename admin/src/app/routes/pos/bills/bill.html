@@ -43,7 +43,11 @@
         <div>
           <dt>{{ 'pos.pay_' + payment.type | translate }}</dt>
           <dd>
-            {{ payment.amount | taka }}
+            @if (payment.amount) {
+              {{ payment.amount | taka }}
+            } @else {
+              −{{ payment.refunded | taka }}
+            }
             {{ payment.reference }}
             @if (payment.paidLaterAt) {
               <span class="muted sku">{{ payment.paidLaterAt | date: 'dd/MM/yyyy' }}</span>
@@ -83,6 +87,15 @@
               <span class="muted sku">
                 {{ item.label }}{{ line.pieces.length > 1 ? ' × ' + line.pieces.length : '' }}
               </span>
+              @if (item.serial) {
+                <small>{{ 'pos.serial' | translate }}: {{ item.serial }}</small>
+              }
+              @if (item.warrantyUntil) {
+                <small>
+                  {{ 'pos.warranty_until' | translate }}
+                  {{ item.warrantyUntil | date: 'dd/MM/yyyy' }}
+                </small>
+              }
               @if (item.isCombo) {
                 <span class="pill">{{ 'bill.combo' | translate }} {{ item.comboSet }}</span>
               }
@@ -93,6 +106,22 @@
               }
             </td>
             <td class="number">{{ item.price * line.pieces.length | taka }}</td>
+          </tr>
+        }
+        @for (line of bill.loose; track line.id) {
+          <tr>
+            <td>
+              {{ line.name }}
+              <span class="muted sku">
+                {{ line.amount }} {{ line.unit }} × {{ line.price | taka }}
+              </span>
+              @if (line.returned) {
+                <span class="pill" style="--k: var(--c3)">
+                  {{ 'bill.status_16' | translate }} {{ line.returned }} {{ line.unit }}
+                </span>
+              }
+            </td>
+            <td class="number">{{ line.total | taka }}</td>
           </tr>
         }
       </tbody>
@@ -140,7 +169,7 @@
     </table>
   </div>
 
-  @if (open().length) {
+  @if (open().length || openLoose().length) {
     @if (!taking()) {
       <div class="buttons">
         <button matButton="outlined" type="button" (click)="taking.set(true)">
@@ -150,7 +179,9 @@
     } @else {
       <section class="card">
         <h2>{{ 'back.title' | translate }}</h2>
-        <app-scan-box [work]="scan" />
+        @if (open().length) {
+          <app-scan-box [work]="scan" />
+        }
         <div>
           @for (piece of open(); track piece.uid) {
             <div class="piece">
@@ -167,15 +198,39 @@
               <span>{{ piece.refundValue | taka }}</span>
             </div>
           }
+          @for (line of openLoose(); track line.id) {
+            <div class="piece">
+              <label class="loose">
+                {{ line.name }}
+                <span class="muted sku">
+                  {{ 'bill.loose_left' | translate: { amount: line.left, unit: line.unit } }}
+                </span>
+                <input
+                  #some
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  [max]="line.left"
+                  [value]="backLoose().get(line.id) ?? ''"
+                  (change)="setLoose(line, some)"
+                />
+              </label>
+              <span>{{ line.refundValue | taka }}</span>
+            </div>
+          }
         </div>
-        @if (back().size) {
+        @if (backCount()) {
           <p>
             <strong>{{ 'bill.pay_back' | translate }} {{ payBack() | taka }}</strong>
           </p>
           @if (offDue()) {
             <p>{{ 'bill.off_due' | translate: { amount: (offDue() | taka) } }}</p>
           }
-          <div class="parts">
+          @if (onlyExchange()) {
+            <p class="wrong">{{ 'bill.only_exchange' | translate }}</p>
+          }
+          <div class="parts" [hidden]="onlyExchange()">
             @for (payment of payments(); track payment.id) {
               <label>
                 {{ 'pos.pay_' + payment.type | translate }}
@@ -192,7 +247,7 @@
               </label>
             }
           </div>
-          @if (differs()) {
+          @if (differs() && !onlyExchange()) {
             <p class="wrong">{{ 'bill.differs' | translate: { amount: (payBack() | taka) } }}</p>
           }
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -210,11 +265,21 @@
           <button
             matButton="filled"
             type="button"
-            [disabled]="busy() || back().size === 0 || differs()"
+            [disabled]="busy() || !backCount() || differs() || onlyExchange()"
             (click)="takeBack()"
           >
-            {{ 'back.take' | translate: { count: back().size } }}
+            {{ 'back.take' | translate: { count: backCount() } }}
           </button>
+          @if (mayExchange()) {
+            <button
+              matButton="tonal"
+              type="button"
+              [disabled]="busy() || !backCount()"
+              (click)="exchange()"
+            >
+              {{ 'bill.exchange' | translate }}
+            </button>
+          }
           <button matButton type="button" [disabled]="busy()" (click)="taking.set(false)">
             {{ 'cancel' | translate }}
           </button>

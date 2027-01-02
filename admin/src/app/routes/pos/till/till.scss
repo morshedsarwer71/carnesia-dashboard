@@ -61,6 +61,23 @@ p {
   }
 }
 
+.switch {
+  margin-inline-start: -12px;
+  text-align: start;
+}
+
+.serials {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+
+  span {
+    grid-column: 1 / -1;
+  }
+}
+
 .offer small {
   color: var(--c4);
 }
@@ -117,6 +134,7 @@ mat-button-toggle-group {
 }
 
 .item input,
+.serials input,
 .parts input {
   height: var(--control);
   padding: 0 10px;

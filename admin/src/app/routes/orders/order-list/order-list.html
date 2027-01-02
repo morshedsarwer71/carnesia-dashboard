@@ -107,6 +107,16 @@
           ({{ chosen().size }})
         }
       </button>
+      @if (canBook()) {
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="busy() || chosen().size === 0"
+          (click)="book()"
+        >
+          {{ 'courier.book' | translate }}
+        </button>
+      }
     </div>
   }
   <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">

@@ -24,5 +24,6 @@ export class Pos {
     { path: 'sell', name: 'pos.title', permission: 'pos.sell' },
     { path: 'bills', name: 'bill.title', permission: 'pos.orders.view' },
     { path: 'dues', name: 'due.title', permission: 'pos.orders.view' },
+    { path: 'warranty', name: 'warranty.title', permission: 'pos.view' },
   ].filter(x => this.auth.can(x.permission));
 }

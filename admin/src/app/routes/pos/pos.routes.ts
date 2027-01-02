@@ -43,6 +43,12 @@ export const routes: Routes = [
         canActivate: [needs('pos.orders.view')],
         loadComponent: () => import('./dues/due-list').then(m => m.DueList),
       },
+      {
+        path: 'warranty',
+        title: 'warranty.title',
+        canActivate: [needs('pos.view')],
+        loadComponent: () => import('./bills/warranty').then(m => m.Warranty),
+      },
     ],
   },
 ];

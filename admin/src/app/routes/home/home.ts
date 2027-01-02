@@ -20,6 +20,13 @@ const short = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`;
   template: `
     <p class="hello">{{ 'home.hello' | translate: { name: user()?.name } }}</p>
 
+    @if (user() && !user()!.isApproved) {
+      <section class="card" role="status">
+        <h2>{{ 'home.not_open' | translate }}</h2>
+        <p>{{ 'home.not_open_about' | translate }}</p>
+      </section>
+    }
+
     @if (figures(); as all) {
       <dl class="tiles">
         @for (tile of all.tiles; track tile.name) {

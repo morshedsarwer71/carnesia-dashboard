@@ -44,6 +44,27 @@
               {{ line.first.name }}
               <br />
               {{ line.quantity }} × {{ line.first.price | taka }}
+              @for (piece of line.pieces; track piece.uid) {
+                @if (piece.serial) {
+                  <br />
+                  {{ 'pos.serial' | translate }}: {{ piece.serial }}
+                }
+              }
+              @if (line.first.warrantyUntil) {
+                <br />
+                {{ 'pos.warranty_until' | translate }}
+                {{ line.first.warrantyUntil | date: 'dd/MM/yyyy' }}
+              }
+            </td>
+            <td>{{ line.total | taka }}</td>
+          </tr>
+        }
+        @for (line of bill.loose; track line.id) {
+          <tr>
+            <td>
+              {{ line.name }}
+              <br />
+              {{ line.amount }} {{ line.unit }} × {{ line.price | taka }}
             </td>
             <td>{{ line.total | taka }}</td>
           </tr>
@@ -90,10 +111,12 @@
           <td>{{ bill.total | taka }}</td>
         </tr>
         @for (payment of bill.payments; track payment.id) {
-          <tr>
-            <td>{{ 'pos.pay_' + payment.type | translate }}</td>
-            <td>{{ payment.amount | taka }}</td>
-          </tr>
+          @if (payment.amount) {
+            <tr>
+              <td>{{ 'pos.pay_' + payment.type | translate }}</td>
+              <td>{{ payment.amount | taka }}</td>
+            </tr>
+          }
         }
         @if (bill.due) {
           <tr>

@@ -5,15 +5,16 @@ import { firstValueFrom } from 'rxjs';
 import {
   Bill,
   BillLine,
+  BillReturn,
   ComboOnSale,
   CounterCustomer,
   GoodsOnSale,
   NewBill,
   Payment,
   Place,
-  Refund,
   Debtor,
   DebtorLine,
+  WarrantyLine,
 } from './pos.models';
 
 const API = '/api/v1/admin/pos';
@@ -73,13 +74,27 @@ export class PosApi {
   bill = (code: string) =>
     firstValueFrom(this.http.get<Bill>(`${API}/bills/${encodeURIComponent(code)}`));
 
-  takeBack = (code: string, pieces: string[], refunds: Refund[], comment: string | null) =>
+  takeBack = (code: string, back: BillReturn) =>
+    firstValueFrom(
+      this.http.post(`${API}/bills/${encodeURIComponent(code)}/returns`, back, {
+        responseType: 'text',
+      })
+    );
+
+  /** Goods come back and others go out for them. Gives the number of the new bill. */
+  exchange = (code: string, back: BillReturn, bill: NewBill) =>
     firstValueFrom(
       this.http.post(
-        `${API}/bills/${encodeURIComponent(code)}/returns`,
-        { pieces, refunds, comment },
+        `${API}/bills/${encodeURIComponent(code)}/exchange`,
+        { back, bill },
         { responseType: 'text' }
       )
+    );
+
+  /** Call it where a component is created. Nothing is asked while the text is empty. */
+  warranties = (text: Signal<string>) =>
+    httpResource<WarrantyLine[]>(() =>
+      text() ? { url: `${API}/warranty`, params: { text: text() }, context: ownError() } : undefined
     );
 
   /** Call it where a component is created. It loads again whenever the query changes. */

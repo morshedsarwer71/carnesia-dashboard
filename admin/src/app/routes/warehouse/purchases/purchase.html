@@ -39,6 +39,32 @@
         <dt>{{ 'purchase.amount' | translate }}</dt>
         <dd>{{ order.amount | taka }}</dd>
       </div>
+      <div>
+        <dt>{{ 'purchase.type' | translate }}</dt>
+        <dd>
+          {{ 'purchase.type_' + order.poType | translate }}
+          @if (order.payBy) {
+            · {{ order.payBy | date: 'dd/MM/yyyy' }}
+          }
+          @if (may.terms) {
+            <button matButton type="button" (click)="changeTerms(order)">
+              {{ 'master.edit' | translate }}
+            </button>
+          }
+        </dd>
+      </div>
+      @if (order.receivedQty) {
+        <div>
+          <dt>{{ 'money.goods' | translate }}</dt>
+          <dd>{{ order.receivedAmount | taka }}</dd>
+        </div>
+      }
+      @if (order.discount) {
+        <div>
+          <dt>{{ 'receive.discount' | translate }}</dt>
+          <dd>{{ order.discount | taka }}</dd>
+        </div>
+      }
       @if (order.createdBy) {
         <div>
           <dt>{{ 'purchase.created_by' | translate }}</dt>

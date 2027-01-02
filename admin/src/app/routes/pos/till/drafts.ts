@@ -1,11 +1,16 @@
 import { Service, computed, effect, inject, signal } from '@angular/core';
 import { AuthService } from '@core/auth.service';
 import { readJson, writeJson } from '@core/storage';
-import { Approval, CartGoods, Off } from '../pos.models';
+import { Approval, CartGoods, CartLoose, ExchangeDraft, Off } from '../pos.models';
 
 /** A bill that is not paid yet. */
 export interface Draft {
   goods: CartGoods[];
+  /** Parts of packs, one line for each product. */
+  loose: CartLoose[];
+  /** The serial numbers of the pieces, by product code. */
+  serials: Record<string, string[]>;
+  exchange: ExchangeDraft | null;
   phone: string;
   name: string;
   coupon: string;
@@ -19,6 +24,9 @@ export interface Draft {
 
 export const EMPTY: Draft = {
   goods: [],
+  loose: [],
+  serials: {},
+  exchange: null,
   phone: '',
   name: '',
   coupon: '',
@@ -27,6 +35,8 @@ export const EMPTY: Draft = {
   billOff: null,
   approval: null,
 };
+
+const isEmpty = (x: Draft) => !x.goods.length && !x.loose.length && !x.exchange;
 
 interface Kept {
   now: Draft;
@@ -44,7 +54,8 @@ export class Drafts {
   private readonly kept = signal<Kept>(readJson<Kept>(this.key) ?? { now: EMPTY, held: [] });
 
   readonly now = computed<Draft>(() => ({ ...EMPTY, ...this.kept().now }));
-  readonly held = computed(() => this.kept().held);
+  readonly held = computed<Draft[]>(() => this.kept().held.map(x => ({ ...EMPTY, ...x })));
+  readonly empty = computed(() => isEmpty(this.now()));
 
   constructor() {
     effect(() => writeJson(this.key, this.kept()));
@@ -62,11 +73,18 @@ export class Drafts {
     this.kept.update(x => ({ now: EMPTY, held: [...x.held, x.now] }));
   }
 
+  /** What is at the till is put aside, and a bill begins that older goods pay for in part. */
+  exchange(exchange: ExchangeDraft, phone: string) {
+    if (!this.empty()) this.hold();
+    this.kept.update(x => ({ ...x, now: { ...EMPTY, exchange, phone } }));
+  }
+
   /** Takes a bill back to the till. The one that is there is put aside, unless it is empty. */
   resume(index: number) {
+    const empty = this.empty();
     this.kept.update(({ now, held }) => {
       const others = held.filter((_, i) => i !== index);
-      return { now: held[index], held: now.goods.length ? [...others, now] : others };
+      return { now: held[index], held: empty ? others : [...others, now] };
     });
   }
 }

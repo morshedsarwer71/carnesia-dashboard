@@ -44,11 +44,12 @@ import { AccountsApi } from './accounts.api';
       <mat-button-toggle-group
         hideSingleSelectionIndicator
         [attr.aria-label]="'report.show' | translate"
-        [value]="all()"
-        (valueChange)="list.filter({ all: $event || null })"
+        [value]="show()"
+        (valueChange)="list.filter({ show: $event || null })"
       >
-        <mat-button-toggle [value]="false">{{ 'money.unpaid' | translate }}</mat-button-toggle>
-        <mat-button-toggle [value]="true">{{ 'report.all' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="">{{ 'money.unpaid' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="due">{{ 'money.due' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="all">{{ 'report.all' | translate }}</mat-button-toggle>
       </mat-button-toggle-group>
     </div>
 
@@ -68,6 +69,7 @@ import { AccountsApi } from './accounts.api';
               <th class="wide-only number">{{ 'money.goods' | translate }}</th>
               <th class="wide-only number">{{ 'money.returned' | translate }}</th>
               <th class="wide-only number">{{ 'money.paid' | translate }}</th>
+              <th class="wide-only number">{{ 'money.due' | translate }}</th>
               <th class="number">{{ 'money.owed' | translate }}</th>
             </tr>
           </thead>
@@ -84,6 +86,7 @@ import { AccountsApi } from './accounts.api';
                 <td class="wide-only number">{{ row.received | taka }}</td>
                 <td class="wide-only number">{{ row.returned | taka }}</td>
                 <td class="wide-only number">{{ row.paid | taka }}</td>
+                <td class="wide-only number">{{ row.due ? (row.due | taka) : '' }}</td>
                 <td class="number">
                   <strong>{{ row.owes | taka }}</strong>
                   @if (row.owes < 0) {
@@ -111,8 +114,8 @@ export class VendorBalances {
   private readonly api = inject(AccountsApi);
 
   readonly text = input('', { transform: asText });
-  /** From the address: also those who are owed nothing. */
-  readonly all = input(false, { transform: (x?: unknown) => x === true || x === 'true' });
+  /** From the address: those who are to be paid by today, or also those who are owed nothing. */
+  readonly show = input('', { transform: (x?: string) => (x === 'due' || x === 'all' ? x : '') });
   readonly page = input(1, { transform: asPage });
   readonly size = input(25, { transform: asPageSize });
 
@@ -120,7 +123,8 @@ export class VendorBalances {
     this.api.vendors(
       computed(() => ({
         text: this.text(),
-        all: this.all(),
+        all: this.show() === 'all',
+        due: this.show() === 'due',
         page: this.page(),
         pageSize: this.size(),
       }))

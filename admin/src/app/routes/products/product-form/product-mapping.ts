@@ -23,6 +23,13 @@ export const EMPTY_FORM = {
   points: 0,
   isNewArrival: false,
   scanBy: ScanBy.Piece as ScanBy,
+  inParts: false,
+  looseUnit: '',
+  looseSize: null as number | null,
+  loosePrice: null as number | null,
+  looseFractions: false,
+  warrantyMonths: null as number | null,
+  asksSerial: false,
   description: '',
   details: '',
   metaTitle: '',
@@ -81,6 +88,13 @@ export function toForm(product: Product): FormValue {
     points: product.productPoints ?? 0,
     isNewArrival: product.isNewArrival ?? false,
     scanBy: product.scanBy,
+    inParts: !!product.till.looseUnit,
+    looseUnit: product.till.looseUnit ?? '',
+    looseSize: product.till.looseSize,
+    loosePrice: product.till.loosePrice,
+    looseFractions: product.till.looseFractions,
+    warrantyMonths: product.till.warrantyMonths,
+    asksSerial: product.till.asksSerial,
     description: product.description ?? '',
     details: htmlToText(fromBase64(product.richDescription)),
     metaTitle: product.metaTitle ?? '',
@@ -123,6 +137,14 @@ export function toFields(form: FormValue, parentId: number, before?: Product): P
     discount: form.discount ?? 0,
     upSells: before?.upSells ?? null,
     crossSells: before?.crossSells ?? null,
+    till: {
+      looseUnit: form.inParts ? form.looseUnit.trim() : null,
+      looseSize: form.inParts ? form.looseSize : null,
+      loosePrice: form.inParts ? form.loosePrice : null,
+      looseFractions: form.inParts && form.looseFractions,
+      warrantyMonths: form.warrantyMonths || null,
+      asksSerial: form.asksSerial,
+    },
   };
 }
 
@@ -140,6 +162,12 @@ export function detailsToSend(details: string, before?: Product): string {
 /** True when the text holds more than paragraphs, such as bold words, lists or pictures. */
 export function hasFormatting(product: Product): boolean {
   return /<(?!\/?(p|br|div)\s*\/?>)[a-z/]/i.test(fromBase64(product.richDescription));
+}
+
+/** For the fields that only goods sold in parts need. */
+export function neededInParts({ value, parent }: AbstractControl): ValidationErrors | null {
+  if (!parent?.get('inParts')?.value) return null;
+  return (typeof value === 'string' ? value.trim() : value > 0) ? null : { required: true };
 }
 
 /** The API keeps at most 5000 letters of base64. */

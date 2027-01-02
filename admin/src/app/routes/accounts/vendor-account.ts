@@ -13,6 +13,7 @@ import { Records } from '@shared/record-dialog';
 import { TakaPipe } from '@shared/taka.pipe';
 import { firstValueFrom } from 'rxjs';
 import { today } from '../reports/period';
+import { PURCHASE_TYPES } from '../warehouse/warehouse.models';
 import { AccountsApi, VendorPayment } from './accounts.api';
 
 /** What one vendor delivered and got paid. */
@@ -52,6 +53,20 @@ import { AccountsApi, VendorPayment } from './accounts.api';
               <strong>{{ abs(all.balance.owes) | taka }}</strong>
             </dd>
           </div>
+          @if (all.balance.due) {
+            <div>
+              <dt>{{ 'money.due' | translate }}</dt>
+              <dd>
+                <strong class="due">{{ all.balance.due | taka }}</strong>
+              </dd>
+            </div>
+          }
+          @if (all.balance.unsold) {
+            <div>
+              <dt>{{ 'money.unsold' | translate }}</dt>
+              <dd>{{ all.balance.unsold | taka }}</dd>
+            </div>
+          }
           <div>
             <dt>{{ 'money.goods' | translate }}</dt>
             <dd>{{ all.balance.received | taka }}</dd>
@@ -126,7 +141,8 @@ import { AccountsApi, VendorPayment } from './accounts.api';
               <tr>
                 <th>{{ 'purchase.one' | translate }}</th>
                 <th class="number">{{ 'money.goods' | translate }}</th>
-                <th class="number">{{ 'money.paid' | translate }}</th>
+                <th class="wide-only number">{{ 'money.paid' | translate }}</th>
+                <th class="number">{{ 'money.to_pay' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -135,10 +151,29 @@ import { AccountsApi, VendorPayment } from './accounts.api';
                   <td>
                     <strong>{{ purchase.code }}</strong>
                     <br />
-                    <span class="muted">{{ purchase.orderedAt | date: 'dd/MM/yyyy' }}</span>
+                    <span class="muted">
+                      {{ purchase.orderedAt | date: 'dd/MM/yyyy' }}
+                      @if (types.includes(purchase.type)) {
+                        · {{ 'purchase.type_' + purchase.type | translate }}
+                      }
+                    </span>
+                    @if (purchase.payBy && purchase.open) {
+                      <br />
+                      <span [class]="purchase.payBy <= day ? 'due' : 'muted'">
+                        {{ 'purchase.pay_by' | translate }}:
+                        {{ purchase.payBy | date: 'dd/MM/yyyy' }}
+                      </span>
+                    }
+                    @if (purchase.unsold) {
+                      <br />
+                      <span class="muted">
+                        {{ 'money.unsold' | translate }}: {{ purchase.unsold | taka }}
+                      </span>
+                    }
                   </td>
                   <td class="number">{{ purchase.received | taka }}</td>
-                  <td class="number">{{ purchase.paid | taka }}</td>
+                  <td class="wide-only number">{{ purchase.paid | taka }}</td>
+                  <td class="number">{{ purchase.open | taka }}</td>
                 </tr>
               }
             </tbody>
@@ -167,6 +202,11 @@ import { AccountsApi, VendorPayment } from './accounts.api';
     }
   `,
   styleUrl: '../../shared/details.scss',
+  styles: `
+    .due {
+      color: var(--c3);
+    }
+  `,
 })
 export class VendorAccountPage {
   private readonly api = inject(AccountsApi);
@@ -175,6 +215,8 @@ export class VendorAccountPage {
   private readonly messages = inject(MessageService);
   protected readonly mayPay = inject(AuthService).can('vendor-payments.edit');
   protected readonly abs = Math.abs;
+  protected readonly types = PURCHASE_TYPES;
+  protected readonly day = today();
 
   /** From the address. */
   readonly id = input.required<string>();

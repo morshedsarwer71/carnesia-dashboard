@@ -17,7 +17,11 @@ import { firstValueFrom } from 'rxjs';
 import { OrderStatusPill } from '../order-status';
 import { OrdersApi } from '../orders.api';
 import { OrderDetails, OrderPiece, OrderStatus, sourceText } from '../orders.models';
+import { BookForm } from '../couriers/book-form';
 import { DispatchForm } from '../couriers/dispatch-form';
+import { courierName } from '../../parcels/couriers';
+import { ParcelsApi } from '../../parcels/parcels.api';
+import { colourOf } from '../../parcels/parcels.models';
 import { ReasonForm, ReasonQuestion } from './reason-form';
 
 /** Every state that the history has words for. 9 is a pick list and 32 a change. */
@@ -31,6 +35,15 @@ const ASK_AGAIN: ReasonQuestion = {
   what: 'again',
   hint: 'again_hint',
   reasons: ['hold_no_answer', 'again_not_home', 'hold_later', 'hold_address'],
+};
+
+/** In these states there can be a parcel at a courier company. */
+const SHIPS = {
+  [OrderStatus.Packed]: 1,
+  [OrderStatus.WithCourier]: 1,
+  [OrderStatus.Delivered]: 1,
+  [OrderStatus.Returned]: 1,
+  [OrderStatus.PartlyReturned]: 1,
 };
 
 /** One order, with what can be done with it now. */
@@ -58,6 +71,7 @@ export class Order {
   private readonly confirm = inject(Confirm);
   private readonly dialog = inject(MatDialog);
   private readonly messages = inject(MessageService);
+  private readonly parcels = inject(ParcelsApi);
 
   readonly code = input.required<string>();
 
@@ -75,6 +89,24 @@ export class Order {
     computation: (now, before) =>
       now ?? (before?.value?.code === this.code() ? before.value : undefined),
   });
+  /** Its parcel at a courier company. Without it the order still shows. */
+  private readonly booked = resource({
+    params: () =>
+      this.auth.can('parcels.view') && (this.order()?.statusId ?? 0) in SHIPS
+        ? this.order()
+        : undefined,
+    loader: ({ params }) => this.parcels.ofOrders([params.code]),
+  });
+  protected readonly parcel = computed(() =>
+    this.booked.hasValue() ? this.booked.value().at(0) : undefined
+  );
+  /** The courier has it, so a second booking would be refused. */
+  protected readonly isBooked = computed(() => {
+    const parcel = this.parcel();
+    return !!parcel && !['draft', 'returned', 'cancelled', 'lost'].includes(parcel.status);
+  });
+  protected readonly nameOf = courierName;
+  protected readonly colourOfStep = colourOf;
   protected readonly busy = signal(false);
   protected readonly note = signal('');
 
@@ -98,6 +130,12 @@ export class Order {
       pack: verified && this.auth.can('orders.pack'),
       unpack: packed && this.auth.can('orders.pack'),
       give: packed && sends,
+      book:
+        packed &&
+        sends &&
+        !this.isBooked() &&
+        this.auth.can('parcels.book') &&
+        this.auth.can('parcels.view'),
       deliver: sent && sends,
       again: sent && sends,
       takeBack: (sent || has) && this.auth.can('returns.manage'),
@@ -164,6 +202,15 @@ export class Order {
     });
     if (await firstValueFrom(open.afterClosed()))
       this.messages.done('courier.done_give', { count: 1 });
+    this.reload();
+  }
+
+  /** At a courier company, without typing anything. */
+  protected async book() {
+    const { code, address } = this.order()!;
+    const data = [{ code, customerName: address.name }];
+    const open = this.dialog.open(BookForm, { data, width: '520px', disableClose: true });
+    await firstValueFrom(open.afterClosed());
     this.reload();
   }
 

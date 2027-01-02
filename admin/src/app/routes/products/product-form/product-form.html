@@ -54,6 +54,23 @@
           <input matInput formControlName="origin" list="countries" />
           <mat-error>{{ 'form.required' | translate }}</mat-error>
         </mat-form-field>
+        @if (!likeName() && lists.kinds.length) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'kind.kind' | translate }}</mat-label>
+            <mat-select [value]="kindId()" (selectionChange)="setKind($event.value)">
+              <mat-option [value]="null">{{ 'kind.none' | translate }}</mat-option>
+              @for (kind of lists.kinds; track kind.id) {
+                <mat-option [value]="kind.id">{{ kind.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <app-kind-fields
+            [fields]="kindFields()"
+            [values]="details()"
+            [tried]="tried()"
+            (changed)="setDetails($event)"
+          />
+        }
         <datalist id="countries">
           @for (country of countries; track country) {
             <option [value]="country"></option>
@@ -256,6 +273,63 @@
       @if (oldLabels(); as count) {
         <p class="waiting">{{ 'labels.need_new' | translate: { count } }}</p>
       }
+    </section>
+
+    <section class="card">
+      <h2>{{ 'product.at_till' | translate }}</h2>
+      <mat-checkbox formControlName="inParts" (change)="checkParts()">
+        {{ 'product.in_parts' | translate }}
+      </mat-checkbox>
+      @if (form.controls.inParts.value) {
+        <div class="fields">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'product.loose_unit' | translate }}</mat-label>
+            <input matInput formControlName="looseUnit" maxlength="20" list="parts" />
+            <mat-error>{{ 'form.required' | translate }}</mat-error>
+          </mat-form-field>
+          <datalist id="parts">
+            @for (unit of ('product.loose_units' | translate).split(', '); track unit) {
+              <option [value]="unit"></option>
+            }
+          </datalist>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'product.loose_size' | translate }}</mat-label>
+            <input
+              matInput
+              type="number"
+              inputmode="decimal"
+              step="any"
+              formControlName="looseSize"
+            />
+            <mat-error>{{ 'form.above_zero' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'product.loose_price' | translate }}</mat-label>
+            <input
+              matInput
+              type="number"
+              inputmode="decimal"
+              step="any"
+              formControlName="loosePrice"
+            />
+            <mat-error>{{ 'form.above_zero' | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+        <mat-checkbox formControlName="looseFractions">
+          {{ 'product.loose_fractions' | translate }}
+        </mat-checkbox>
+      }
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'product.warranty_months' | translate }}</mat-label>
+          <input matInput type="number" inputmode="numeric" formControlName="warrantyMonths" />
+          <mat-error>{{ 'form.whole_number' | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+      <mat-checkbox formControlName="asksSerial">
+        {{ 'product.asks_serial' | translate }}
+      </mat-checkbox>
+      <p class="muted">{{ 'product.till_hint' | translate }}</p>
     </section>
 
     <section class="card">

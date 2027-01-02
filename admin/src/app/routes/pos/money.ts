@@ -1,4 +1,4 @@
-import { CASH, CartGoods, ComboOnSale, Off, Payment } from './pos.models';
+import { CASH, CartGoods, CartLoose, ComboOnSale, Off, Payment } from './pos.models';
 
 export const round = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
 
@@ -26,6 +26,14 @@ export function linesOf<T extends Priced>(pieces: T[]) {
     return { key, first: all[0], pieces: all, quantity, total: round(quantity * all[0].price) };
   });
 }
+
+/** Parts of packs for the sums. Under a code of their own, so that no discount of a product reaches them. */
+export const pricedLoose = (loose: CartLoose[]) =>
+  loose.map(x => ({
+    productCode: `loose ${x.goods.productCode}`,
+    price: x.goods.loose.price,
+    quantity: x.amount,
+  }));
 
 /** What a discount takes off a price, in taka. */
 export const offOf = (off: Off | null | undefined, price: number) =>

@@ -1,3 +1,7 @@
+.parts[hidden] {
+  display: none;
+}
+
 .parts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -11,15 +15,35 @@
 
   input {
     width: 100%;
-    height: var(--control);
-    padding: 0 10px;
-    font: inherit;
-    font-size: 16px;
-    color: var(--ink);
-    background: var(--pan);
-    border: 1px solid var(--line);
-    border-radius: min(var(--radius), 8px);
   }
+}
+
+.loose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+
+  input {
+    width: 110px;
+  }
+}
+
+.parts input,
+.loose input {
+  height: var(--control);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: min(var(--radius), 8px);
+}
+
+td small {
+  display: block;
+  font-size: 13.5px;
 }
 
 .wrong {

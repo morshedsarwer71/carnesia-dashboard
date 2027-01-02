@@ -66,6 +66,9 @@ export enum PurchaseStatus {
   PartlyReceived = 7,
 }
 
+/** As `PurchaseTypes` of the API. */
+export const PURCHASE_TYPES = ['Cash', 'Credit', 'Consignment'];
+
 export interface PurchaseLine {
   poCode: string;
   orderDate: string;
@@ -81,6 +84,11 @@ export interface PurchaseProgress extends PurchaseLine {
   storeId: number;
   expectedDate: string;
   poType: string;
+  /** For credit, when a day was agreed. */
+  payBy: string | null;
+  /** What came, less the discounts. */
+  receivedAmount: number;
+  discount: number;
   note: string | null;
   createdBy: string | null;
   approvedBy: string | null;
@@ -108,6 +116,7 @@ export interface Choice {
 export interface NewPurchase {
   createPODTO: {
     poType: string;
+    payBy: string | null;
     receiveDate: string;
     vendorId: number;
     poRcvStoreId: number;
@@ -126,6 +135,8 @@ export interface Delivery {
     lotNumber?: string | null;
   }[];
   nothingMoreComes: boolean;
+  /** What the vendor takes off the whole. */
+  discount: { isPercent: boolean; value: number } | null;
 }
 
 export interface DeliveryResult {
@@ -382,4 +393,19 @@ export interface TransferSuggestion {
   stockThere: number;
   sold: number;
   quantity: number;
+}
+
+/** A pack that was opened at the till to sell parts of it. */
+export interface OpenPack {
+  id: number;
+  uid: string;
+  productName: string;
+  sku: string;
+  unit: string | null;
+  /** How many were in it. */
+  size: number;
+  left: number;
+  expiryDate: string | null;
+  openedAt: string;
+  note: string | null;
 }

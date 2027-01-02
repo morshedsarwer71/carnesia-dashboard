@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminOnly, loggedIn, loggedOut, needs } from '@core/guards';
+import { adminOnly, loggedIn, loggedOut, masterOnly, needs } from '@core/guards';
 
 export const routes: Routes = [
   {
@@ -105,8 +105,13 @@ export const routes: Routes = [
       {
         path: 'backup',
         title: 'backup.title',
-        canActivate: [adminOnly],
+        canActivate: [masterOnly],
         loadComponent: () => import('./routes/backup/backup').then(m => m.Backup),
+      },
+      {
+        path: 'master',
+        canActivate: [masterOnly],
+        loadChildren: () => import('./routes/master/master.routes').then(m => m.routes),
       },
       {
         path: 'staff',
@@ -134,6 +139,11 @@ export const routes: Routes = [
         path: 'parcels',
         canActivate: [needs('parcels.view', 'parcels.money')],
         loadChildren: () => import('./routes/parcels/parcels.routes').then(m => m.routes),
+      },
+      {
+        path: 'support',
+        canActivate: [needs('support.answer', 'support.manage')],
+        loadChildren: () => import('./routes/support/support.routes').then(m => m.routes),
       },
       {
         path: 'marketing',

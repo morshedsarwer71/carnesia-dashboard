@@ -2,6 +2,18 @@
   <app-load-problem [text]="problem()" (again)="data.reload()" />
 } @else if (rules(); as now) {
   <section class="card">
+    <h2>{{ 'till.shop_type' | translate }}</h2>
+    <p class="muted">{{ 'till.shop_type_hint' | translate }}</p>
+    <div class="types">
+      @for (type of shopTypes; track type) {
+        <button matButton="outlined" type="button" (click)="fillFor(type)">
+          {{ 'till.type_' + type | translate }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="card">
     <h2>{{ 'till.discounts' | translate }}</h2>
     <mat-slide-toggle
       [checked]="now.itemDiscount"
@@ -84,6 +96,16 @@
     >
       {{ 'till.expired' | translate }}
     </mat-slide-toggle>
+    <mat-slide-toggle [checked]="now.looseSale" (change)="change({ looseSale: $event.checked })">
+      {{ 'till.loose' | translate }}
+    </mat-slide-toggle>
+    <mat-slide-toggle [checked]="now.warranty" (change)="change({ warranty: $event.checked })">
+      {{ 'till.warranty' | translate }}
+    </mat-slide-toggle>
+  </section>
+
+  <section class="card">
+    <h2>{{ 'till.back' | translate }}</h2>
     <mat-slide-toggle
       [checked]="now.returnDays !== null"
       (change)="change({ returnDays: $event.checked ? 7 : null })"
@@ -105,6 +127,39 @@
         />
         <mat-hint>{{ 'till.days_hint' | translate }}</mat-hint>
       </mat-form-field>
+    }
+    <mat-slide-toggle [checked]="now.exchange" (change)="change({ exchange: $event.checked })">
+      {{ 'till.exchange' | translate }}
+    </mat-slide-toggle>
+    @if (now.exchange) {
+      <mat-slide-toggle
+        [checked]="now.exchangeDays !== null"
+        (change)="change({ exchangeDays: $event.checked ? 7 : null })"
+      >
+        {{ 'till.exchange_in_time' | translate }}
+      </mat-slide-toggle>
+      @if (now.exchangeDays !== null) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="days">
+          <mat-label>{{ 'till.days' | translate }}</mat-label>
+          <input
+            #exchangeDays
+            matInput
+            type="number"
+            inputmode="numeric"
+            min="0"
+            max="3650"
+            [value]="now.exchangeDays"
+            (change)="change({ exchangeDays: daysIn(exchangeDays) })"
+          />
+          <mat-hint>{{ 'till.days_hint' | translate }}</mat-hint>
+        </mat-form-field>
+      }
+      <mat-slide-toggle
+        [checked]="now.noMoneyBack"
+        (change)="change({ noMoneyBack: $event.checked })"
+      >
+        {{ 'till.no_money_back' | translate }}
+      </mat-slide-toggle>
     }
   </section>
 

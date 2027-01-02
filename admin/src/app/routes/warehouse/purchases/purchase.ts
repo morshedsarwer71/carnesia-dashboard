@@ -8,10 +8,11 @@ import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Confirm } from '@shared/confirm';
 import { LoadProblem } from '@shared/load-problem';
+import { Records } from '@shared/record-dialog';
 import { TakaPipe } from '@shared/taka.pipe';
 import { firstValueFrom } from 'rxjs';
 import { WarehouseApi } from '../warehouse.api';
-import { PurchaseStatus } from '../warehouse.models';
+import { PURCHASE_TYPES, PurchaseProgress, PurchaseStatus } from '../warehouse.models';
 import { PurchaseStatusPill } from './purchase-status';
 import { PurchaseSteps } from './purchase-steps';
 import { LabelStep } from './label-step';
@@ -43,6 +44,7 @@ export class Purchase {
   private readonly api = inject(WarehouseApi);
   private readonly auth = inject(AuthService);
   private readonly confirm = inject(Confirm);
+  private readonly records = inject(Records);
   private readonly messages = inject(MessageService);
 
   /** From the address. */
@@ -71,6 +73,7 @@ export class Purchase {
     return {
       approve: approver && is(Waiting),
       cancel: approver && is(Waiting, Approved),
+      terms: this.auth.can('purchase-orders.edit') && order.statusId !== PurchaseStatus.Cancelled,
       receive: this.auth.can('purchase-orders.receive') && is(Approved, PartlyReceived),
       labels: this.auth.can('labels.manage') && labels,
       shelf: this.auth.can('stock.scan') && shelf,
@@ -86,6 +89,40 @@ export class Purchase {
   protected readonly cancelled = PurchaseStatus.Cancelled;
 
   protected reload = () => this.data.reload();
+
+  /** The vendor gives more time, or the goods turn out to be on consignment. */
+  protected async changeTerms(order: PurchaseProgress) {
+    const saved = await this.records.edit({
+      title: 'purchase.type',
+      fields: [
+        {
+          key: 'type',
+          label: 'purchase.type',
+          kind: 'choice',
+          required: true,
+          choices: PURCHASE_TYPES.map(value => ({ value, label: `purchase.type_${value}` })),
+        },
+        {
+          key: 'payBy',
+          label: 'purchase.pay_by',
+          kind: 'day',
+          when: x => x.type === 'Credit',
+        },
+      ],
+      value: {
+        type: PURCHASE_TYPES.includes(order.poType) ? order.poType : 'Cash',
+        payBy: order.payBy ?? '',
+      },
+      save: x =>
+        this.api.changeTerms(order.poCode, {
+          type: x.type,
+          payBy: (x.type === 'Credit' && x.payBy) || null,
+        }),
+    });
+    if (!saved) return;
+    this.messages.done('courier.saved');
+    this.reload();
+  }
 
   protected approve = () => this.decide('approve');
   protected cancel = () => this.decide('cancel');

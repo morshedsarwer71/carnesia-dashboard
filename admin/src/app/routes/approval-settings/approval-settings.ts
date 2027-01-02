@@ -6,13 +6,21 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Approvals, ApprovalStep, AutomaticSteps, STEPS } from '@shared/approvals';
 import { LoadProblem } from '@shared/load-problem';
 import { ArrivalShelfForm } from './arrival-shelf-form';
+import { PurchaseRuleForm } from './purchase-rule-form';
 
 const all = (on: boolean) => Object.fromEntries(STEPS.map(x => [x, on])) as AutomaticSteps;
 
 /** The merchant's super admin decides which steps need a second person. */
 @Component({
   selector: 'app-approval-settings',
-  imports: [MatButtonModule, MatSlideToggleModule, TranslatePipe, ArrivalShelfForm, LoadProblem],
+  imports: [
+    MatButtonModule,
+    MatSlideToggleModule,
+    TranslatePipe,
+    ArrivalShelfForm,
+    PurchaseRuleForm,
+    LoadProblem,
+  ],
   template: `
     @if (problem()) {
       <app-load-problem [text]="problem()" (again)="data.reload()" />
@@ -49,13 +57,15 @@ const all = (on: boolean) => Object.fromEntries(STEPS.map(x => [x, on])) as Auto
         </div>
       </section>
       <app-arrival-shelf-form class="card" />
+      <app-purchase-rule-form class="card" />
     } @else {
       <p class="muted" role="status">{{ 'loading' | translate }}</p>
     }
   `,
   styles: `
     section,
-    app-arrival-shelf-form {
+    app-arrival-shelf-form,
+    app-purchase-rule-form {
       max-width: 720px;
     }
 

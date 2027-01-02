@@ -46,9 +46,19 @@ const product: Product = {
   discount: 20,
   upSells: 'X1',
   crossSells: 'X2',
+  till: {
+    looseUnit: 'strip',
+    looseSize: 10,
+    loosePrice: 28,
+    looseFractions: false,
+    warrantyMonths: null,
+    asksSerial: false,
+  },
   richDescription: html('<p>এক</p><p>two<br>three</p>'),
   prodCategories: [{ parentCatId: 1, childCatId: 4, gChildCatId: 0 }],
   scanBy: 2,
+  kindId: null,
+  details: null,
   images: [],
 };
 

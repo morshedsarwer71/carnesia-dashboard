@@ -31,6 +31,12 @@ export interface SellerRules {
   creditSale: boolean;
   /** What a new customer may owe, in taka. */
   creditLimit: number;
+  /** Parts of a pack may be sold. */
+  looseSale: boolean;
+  exchange: boolean;
+  /** Goods come back only for other goods. */
+  noMoneyBack: boolean;
+  warranty: boolean;
 }
 
 /** An amount in taka or a percentage. */
@@ -58,6 +64,45 @@ export interface GoodsOnSale {
   imageUrl: string | null;
   mrp: number;
   price: number;
+  /** Set when parts of a pack can be sold here. */
+  loose: LooseOnSale | null;
+  /** The bill needs the serial number of each piece. */
+  asksSerial: boolean;
+  warrantyMonths: number | null;
+}
+
+/** Parts of a pack, such as strips of a box or kilos of a sack. */
+export interface LooseOnSale {
+  unit: string;
+  /** How many are in one pack. */
+  size: number;
+  price: number;
+  /** Such as 1.25 kg. */
+  fractions: boolean;
+  /** In opened packs and in whole ones. */
+  available: number;
+}
+
+/** Parts of a pack on the bill. */
+export interface CartLoose {
+  goods: GoodsOnSale & { loose: LooseOnSale };
+  amount: number;
+}
+
+/** Goods of an older bill that pay for a part of this one. */
+export interface ExchangeDraft {
+  code: string;
+  pieces: string[];
+  loose: ReturnedLoose[];
+  /** What they are worth, after what the customer still owed for them. */
+  value: number;
+  payments: { id: number; type: string; canRefund: number }[];
+}
+
+export interface ReturnedLoose {
+  /** The line of the bill. */
+  id: number;
+  amount: number;
 }
 
 /** Goods on the bill. */
@@ -86,6 +131,9 @@ export interface NewBill {
   customerPhone: string | null;
   customerName: string | null;
   goods: { code: string; quantity: number }[];
+  loose: { productCode: string; amount: number }[];
+  /** One for each piece of a product that asks for them. */
+  serials: { productCode: string; serial: string }[];
   /** They take their pieces from the goods. */
   combos: { code: string; quantity: number }[];
   coupon: string | null;
@@ -133,6 +181,36 @@ export interface BillPiece {
   isCombo: boolean;
   /** Pieces with the same number were sold as one combo and come back only together. */
   comboSet: number | null;
+  serial: string | null;
+  warrantyUntil: string | null;
+}
+
+/** Parts of a pack on a bill. */
+export interface BillLoose {
+  id: number;
+  productCode: string;
+  name: string;
+  sku: string;
+  unit: string;
+  amount: number;
+  returned: number;
+  price: number;
+  total: number;
+  /** For the whole amount. */
+  refundValue: number;
+}
+
+/** A piece that was sold with a warranty or a serial number. */
+export interface WarrantyLine {
+  billCode: string;
+  soldAt: string;
+  productName: string;
+  uid: string;
+  serial: string | null;
+  warrantyUntil: string | null;
+  isReturned: boolean;
+  customerName: string | null;
+  customerPhone: string | null;
 }
 
 export interface BillPayment {
@@ -162,6 +240,7 @@ export interface Bill extends BillLine {
   change: number;
   comment: string | null;
   items: BillPiece[];
+  loose: BillLoose[];
   combos: { name: string; price: number; quantity: number }[];
   payments: BillPayment[];
 }
@@ -200,6 +279,14 @@ export interface Debtor {
     storeName: string;
     receivedBy: string | null;
   }[];
+}
+
+/** What comes back from a bill, and how its money is paid back. */
+export interface BillReturn {
+  pieces: string[];
+  loose: ReturnedLoose[];
+  refunds: Refund[];
+  comment: string | null;
 }
 
 export interface Refund {

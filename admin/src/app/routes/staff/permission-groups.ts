@@ -13,6 +13,7 @@ const GROUPS: [title: string, beginnings: string[]][] = [
   ['staff.vendors', ['vendors.', 'vendor-payments.']],
   ['menu.deliveries', ['deliveries.', 'zones.', 'divisions.']],
   ['menu.parcels', ['parcels.']],
+  ['menu.support', ['support.']],
   ['menu.customers', ['customers.']],
   ['menu.marketing', ['vouchers.', 'combos.', 'campaigns.']],
   ['menu.website', ['website.', 'blog.']],
