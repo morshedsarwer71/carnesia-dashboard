@@ -130,11 +130,28 @@
           </mat-form-field>
         </details>
 
+        @if (couriers.ready().length > 1) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'courier.one' | translate }}</mat-label>
+            <mat-select [value]="couriers.key()" (valueChange)="couriers.choose($event)">
+              @for (one of couriers.ready(); track one.key) {
+                <mat-option [value]="one.key">{{ one.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        } @else if (couriers.isKnown() && !couriers.key()) {
+          <p class="muted">{{ 'parcel.none_connected' | translate }}</p>
+        }
         <div class="buttons last">
-          <button matButton="filled" type="submit" [disabled]="busy()">
-            <mat-icon svgIcon="send" />
-            {{ (busy() ? 'parcel.working' : 'parcel.send') | translate }}
-          </button>
+          @if (couriers.key()) {
+            <button matButton="filled" type="submit" [disabled]="busy()">
+              <mat-icon svgIcon="send" />
+              {{
+                (busy() ? 'parcel.working' : 'parcel.send')
+                  | translate: { courier: couriers.name() }
+              }}
+            </button>
+          }
           <button matButton type="button" [disabled]="busy()" (click)="saveOnly()">
             {{ 'parcel.keep' | translate }}
           </button>
@@ -152,7 +169,7 @@
       @if (parcel(); as parcel) {
         <section class="card">
           @if (parcel.status === 'unknown') {
-            <p>{{ 'parcel.about_unknown' | translate }}</p>
+            <p>{{ 'parcel.about_unknown' | translate: names() }}</p>
             @if (canSet) {
               <div class="buttons">
                 <button matButton="filled" type="button" [disabled]="busy()" (click)="settle(true)">
@@ -189,7 +206,7 @@
             </div>
             <div>
               <dt>{{ 'parcel.consignment' | translate }}</dt>
-              <dd>{{ parcel.consignmentId ?? '—' }}</dd>
+              <dd>{{ nameOf(parcel.courier) }} {{ parcel.consignmentId ?? '—' }}</dd>
             </div>
             <div>
               <dt>{{ 'parcel.number' | translate }}</dt>
@@ -198,7 +215,13 @@
             @if (parcel.orderNumber) {
               <div>
                 <dt>{{ 'parcel.order_number' | translate }}</dt>
-                <dd>{{ parcel.orderNumber }}</dd>
+                <dd>
+                  @if (parcel.shopOrder) {
+                    <a [routerLink]="['/orders', parcel.shopOrder]">{{ parcel.orderNumber }}</a>
+                  } @else {
+                    {{ parcel.orderNumber }}
+                  }
+                </dd>
               </div>
             }
             @if (parcel.courierStatus) {

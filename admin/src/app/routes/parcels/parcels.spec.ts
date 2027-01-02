@@ -1,4 +1,5 @@
 import { billLines, netOf } from './bills';
+import { courierName, usualCourier } from './couriers';
 import { countOf } from './parcels.models';
 import { mobile, taka } from './phone';
 
@@ -48,4 +49,16 @@ it('counts the steps of a group', () => {
   const steps = { draft: 2, unknown: 1, booked: 5 };
   expect(countOf('todo', steps)).toBe(3);
   expect(countOf('all', steps)).toBe(8);
+});
+
+it('offers the courier of last time while it is connected', () => {
+  const ready = [{ key: 'pathao' }, { key: 'steadfast' }];
+  expect(usualCourier(ready, 'steadfast')).toBe('steadfast');
+  expect(usualCourier(ready, 'carrybee')).toBe('pathao');
+  expect(usualCourier([], 'pathao')).toBeNull();
+  expect([courierName('carrybee'), courierName('other'), courierName(null)]).toEqual([
+    'Carrybee',
+    'other',
+    '',
+  ]);
 });

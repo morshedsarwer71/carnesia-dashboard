@@ -66,6 +66,11 @@
             {{ 'courier.give' | translate }}
           </button>
         }
+        @if (may.book) {
+          <button matButton="outlined" type="button" [disabled]="busy()" (click)="book()">
+            {{ 'courier.book' | translate }}
+          </button>
+        }
         @if (may.deliver) {
           <button matButton="filled" type="button" [disabled]="busy()" (click)="deliver()">
             {{ 'order.deliver' | translate }}
@@ -158,6 +163,25 @@
       </div>
     </dl>
   </section>
+
+  @if (parcel(); as sent) {
+    <section class="card">
+      <div class="head">
+        <h2>{{ 'parcel.one' | translate }}</h2>
+        <span class="pill" [style.--k]="colourOfStep(sent.status)">
+          {{ 'parcel.step_' + sent.status | translate }}
+        </span>
+      </div>
+      <p>
+        <a [routerLink]="['/parcels/list', sent.id]">
+          {{ nameOf(sent.courier) }} {{ sent.consignmentId ?? 'P' + sent.id }}
+        </a>
+      </p>
+      @if (sent.problem) {
+        <p class="risk">{{ sent.problem }}</p>
+      }
+    </section>
+  }
 
   @if (order.trip; as trip) {
     <section class="card">

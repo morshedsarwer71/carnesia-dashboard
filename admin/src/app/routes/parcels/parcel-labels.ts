@@ -7,6 +7,7 @@ import { barcode } from '@shared/code128';
 import { LoadProblem } from '@shared/load-problem';
 import { problemOfResource } from '@shared/loaded';
 import { TakaPipe } from '@shared/taka.pipe';
+import { courierName } from './couriers';
 import { ParcelsApi } from './parcels.api';
 
 /** One label of 75 × 100 mm for each parcel. */
@@ -37,7 +38,7 @@ import { ParcelsApi } from './parcels.api';
     @for (label of labels(); track label.id) {
       <article>
         <div class="row">
-          <strong>{{ label.courier === 'pathao' ? 'Pathao' : label.courier }}</strong>
+          <strong>{{ nameOf(label.courier) }}</strong>
           <span>{{ label.storeName }}</span>
         </div>
         @if (label.bars; as bars) {
@@ -187,6 +188,7 @@ import { ParcelsApi } from './parcels.api';
   `,
 })
 export class ParcelLabels {
+  protected readonly nameOf = courierName;
   private readonly api = inject(ParcelsApi);
   /** From the address, such as 12,13. */
   readonly ids = input.required<string>();

@@ -13,6 +13,7 @@ import { LoadProblem } from '@shared/load-problem';
 import { PagedList, asPage, asPageSize, asText } from '@shared/paged-list';
 import { PaginatorTexts } from '@shared/paginator-texts';
 import { TakaPipe } from '@shared/taka.pipe';
+import { courierName } from './couriers';
 import { ParcelIntake } from './parcel-intake';
 import { ParcelsApi } from './parcels.api';
 import { GROUPS, GROUP_NAMES, Group, ParcelLine, colourOf, countOf } from './parcels.models';
@@ -163,7 +164,7 @@ const LOOK_AGAIN = 2500;
                   }
                   @if (line.consignmentId) {
                     <br />
-                    <span class="muted">{{ line.consignmentId }}</span>
+                    <span class="muted">{{ nameOf(line.courier) }} {{ line.consignmentId }}</span>
                   }
                   <br />
                   <span class="muted">
@@ -232,6 +233,7 @@ export class ParcelList {
   readonly size = input(25, { transform: asPageSize });
 
   protected readonly canBook = inject(AuthService).can('parcels.book');
+  protected readonly nameOf = courierName;
   protected readonly groups = GROUP_NAMES;
   protected readonly count = countOf;
   protected readonly colour = colourOf;

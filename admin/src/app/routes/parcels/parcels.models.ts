@@ -69,7 +69,7 @@ interface Basics {
   number: string;
   storeId: number;
   status: ParcelStep;
-  source: 'photo' | 'text' | 'typed';
+  source: 'photo' | 'text' | 'typed' | 'order';
   name: string;
   phoneNumber: string;
   address: string;
@@ -97,6 +97,8 @@ export interface Parcel extends Basics {
   amountSource: string | null;
   note: string | null;
   product: string | null;
+  /** The order that it was made from. */
+  shopOrder: string | null;
   quantity: number;
   weight: number;
   collectedAssumed: boolean;
@@ -134,6 +136,7 @@ export interface ParcelSummary {
 }
 
 export interface Booked {
+  id: number;
   result: 'booked' | 'incomplete' | 'refused' | 'unknown' | 'twice';
   consignmentId: string | null;
   message: string | null;
@@ -212,8 +215,25 @@ export interface BillLine {
   otherCharge?: number;
 }
 
+/** What to copy from the courier's own panel. */
+export type CourierKey = 'refreshToken' | 'clientId' | 'secret' | 'context';
+
+/** The latest parcel of an order. */
+export interface OrderParcel {
+  code: string;
+  id: number;
+  status: ParcelStep;
+  courier: string | null;
+  consignmentId: string | null;
+  problem: string | null;
+}
+
 export interface CourierState {
   key: string;
+  name: string;
+  needs: CourierKey[];
+  /** Each of our stores has to choose a place where parcels are fetched. */
+  hasStores: boolean;
   connected: boolean;
   loggedOut: boolean;
   defaultWeight: number;

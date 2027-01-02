@@ -18,6 +18,7 @@ import { PagedList, asPage, asPageSize, asText } from '@shared/paged-list';
 import { PaginatorTexts } from '@shared/paginator-texts';
 import { TakaPipe } from '@shared/taka.pipe';
 import { firstValueFrom } from 'rxjs';
+import { BookForm } from '../couriers/book-form';
 import { DispatchForm } from '../couriers/dispatch-form';
 import { OrderStatusPill } from '../order-status';
 import { OrdersApi } from '../orders.api';
@@ -154,12 +155,27 @@ export class OrderList {
     this.chosen.set(new Set(on ? this.freeRows().map(x => x.code) : []));
   }
 
-  protected async runBulk() {
+  /** Packed orders can be booked at a courier company before they leave. */
+  protected readonly canBook = computed(
+    () =>
+      this.shown() === 'packed' &&
+      ['orders.dispatch', 'parcels.book', 'parcels.view'].every(x => this.auth.can(x))
+  );
+
+  protected runBulk = () => this.withChosen(x => this.work(x));
+  protected book = () =>
+    this.withChosen(data =>
+      firstValueFrom(
+        this.dialog.open(BookForm, { data, width: '520px', disableClose: true }).afterClosed()
+      )
+    );
+
+  private async withChosen(what: (orders: OrderLine[]) => Promise<unknown>) {
     const orders = this.list.rows().filter(x => this.chosen().has(x.code));
     if (this.busy() || orders.length === 0) return;
     this.busy.set(true);
     try {
-      await this.work(orders);
+      await what(orders);
     } catch {
       // The interceptor has shown and logged the error.
     }

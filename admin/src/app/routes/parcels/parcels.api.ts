@@ -5,12 +5,14 @@ import { firstValueFrom } from 'rxjs';
 import {
   BillLine,
   Booked,
+  CourierKey,
   CourierState,
   CourierStore,
   Invoice,
   InvoiceLine,
   Label,
   MoneySummary,
+  OrderParcel,
   ParcelDetails,
   ParcelForm,
   ParcelLine,
@@ -63,8 +65,20 @@ export class ParcelsApi {
     firstValueFrom(this.http.put(`${PARCELS}/${id}`, form, { responseType: 'text' }));
   remove = (id: number) =>
     firstValueFrom(this.http.delete(`${PARCELS}/${id}`, { responseType: 'text' }));
-  book = (id: number, evenIfTwice: boolean) =>
-    this.post<Booked>(`${PARCELS}/${id}/book`, { courier: 'pathao', evenIfTwice });
+  book = (id: number, courier: string, evenIfTwice: boolean) =>
+    this.post<Booked>(`${PARCELS}/${id}/book`, { courier, evenIfTwice });
+  choices = () => this.get<{ key: string; name: string; ready: boolean }[]>(`${PARCELS}/couriers`);
+  ofOrders = (codes: string[]) =>
+    this.get<OrderParcel[]>(`${PARCELS}/of-orders`, { codes: codes.join(',') });
+  /** Gives a packed order to a courier, with what the order already says. */
+  bookOrder = (code: string, courier: string, evenIfTwice: boolean) =>
+    firstValueFrom(
+      this.http.post<Booked>(
+        `${PARCELS}/of-orders/book`,
+        { code, courier, evenIfTwice },
+        { context: ownError() }
+      )
+    );
   settle = (id: number, consignmentId: string | null) =>
     this.do(`${PARCELS}/${id}/settle`, { consignmentId });
   setStep = (id: number, body: { status: string; collected: number | null; reason: string }) =>
@@ -117,14 +131,15 @@ export class ParcelsApi {
 
   couriers = () => this.get<CourierState[]>(COURIERS);
   courierStores = (courier: string) => this.get<CourierStore[]>(`${COURIERS}/${courier}/stores`);
-  connect = (courier: string, refreshToken: string) =>
-    this.do(`${COURIERS}/${courier}/connect`, { refreshToken });
+  connect = (courier: string, keys: Partial<Record<CourierKey, string>>) =>
+    this.do(`${COURIERS}/${courier}/connect`, keys);
   changeCourier = (
     courier: string,
     body: { defaultWeight: number; stores: { storeId: number; courierStoreId: string }[] }
   ) => firstValueFrom(this.http.put(`${COURIERS}/${courier}`, body, { responseType: 'text' }));
-  newHook = (courier: string) =>
-    this.post<{ path: string; secret: string }>(`${COURIERS}/${courier}/updates`, {});
+  /** With a secret that the courier made, or null for a new one. */
+  newHook = (courier: string, secret: string | null) =>
+    this.post<{ path: string; secret: string }>(`${COURIERS}/${courier}/updates`, { secret });
   disconnect = (courier: string) =>
     firstValueFrom(this.http.delete(`${COURIERS}/${courier}`, { responseType: 'text' }));
 
