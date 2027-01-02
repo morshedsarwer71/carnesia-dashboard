@@ -1,0 +1,254 @@
+@if (studio.problem()) {
+  <app-load-problem [text]="studio.problem()" (again)="studio.load()" />
+} @else if (look(); as now) {
+  <div class="toolbar sticky">
+    <p class="state" role="status">
+      <strong>{{ state() | translate }}</strong>
+      @if (design()!.publishedAt; as at) {
+        <small class="muted">
+          {{ 'design.published_at' | translate: { time: at | date: 'dd/MM/yyyy, HH:mm' } }}
+        </small>
+      }
+    </p>
+    <span class="fill"></span>
+    <button
+      matButton
+      type="button"
+      [disabled]="!design()!.address || studio.busy()"
+      (click)="see()"
+    >
+      <mat-icon svgIcon="visibility" />
+      {{ 'design.see' | translate }}
+    </button>
+    <button
+      matButton="outlined"
+      type="button"
+      [disabled]="!studio.isChanged() || studio.busy()"
+      (click)="save()"
+    >
+      {{ 'design.save_draft' | translate }}
+    </button>
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="(!studio.isChanged() && !design()!.hasDraft) || studio.busy()"
+      (click)="publish()"
+    >
+      {{ 'design.publish' | translate }}
+    </button>
+    <button
+      matIconButton
+      type="button"
+      [attr.aria-label]="'design.more' | translate"
+      [matMenuTriggerFor]="more"
+    >
+      <mat-icon svgIcon="more_vert" />
+    </button>
+    <mat-menu #more>
+      <button
+        mat-menu-item
+        type="button"
+        [disabled]="!studio.isChanged() && !design()!.hasDraft"
+        (click)="dropDraft()"
+      >
+        {{ 'design.drop_draft' | translate }}
+      </button>
+      <button mat-menu-item type="button" (click)="startAgain()">
+        {{ 'design.start_again' | translate }}
+      </button>
+    </mat-menu>
+  </div>
+  @if (!design()!.address) {
+    <p class="muted">{{ 'design.no_address' | translate }}</p>
+  }
+  @if (hard().length) {
+    <p class="hard" role="status">
+      @for (one of hard(); track one) {
+        {{ one | translate }}
+      }
+    </p>
+  }
+
+  <datalist id="site-pages">
+    @for (one of studio.addresses(); track one) {
+      <option [value]="one"></option>
+    }
+  </datalist>
+
+  <div class="both">
+    <mat-tab-group class="card" mat-stretch-tabs="false" animationDuration="0ms">
+      <mat-tab [label]="'design.tab_shop' | translate">
+        <ng-template matTabContent>
+          <app-look-fields [fields]="fields.SHOP" />
+          <h3>{{ 'design.social' | translate }}</h3>
+          <app-link-list
+            [links]="now.social"
+            [most]="10"
+            (changed)="studio.change({ social: $event })"
+          />
+          <h3>{{ 'design.found' | translate }}</h3>
+          <app-look-fields [fields]="fields.FOUND" />
+        </ng-template>
+      </mat-tab>
+
+      <mat-tab [label]="'design.tab_colors' | translate">
+        <ng-template matTabContent>
+          <h3>{{ 'design.color_sets' | translate }}</h3>
+          <div class="sets">
+            @for (one of colorSets; track one.name) {
+              <button type="button" (click)="studio.change(one.colors)">
+                <span class="dots" aria-hidden="true">
+                  <i [style.background]="one.colors.brandColor"></i>
+                  <i [style.background]="one.colors.saleColor"></i>
+                  <i [style.background]="one.colors.softColor"></i>
+                  <i [style.background]="one.colors.pageColor"></i>
+                </span>
+                {{ 'design.set_' + one.name | translate }}
+              </button>
+            }
+          </div>
+          <h3>{{ 'design.own_colors' | translate }}</h3>
+          <app-look-fields [fields]="fields.COLORS" />
+          <h3>{{ 'design.letters' | translate }}</h3>
+          <app-look-fields [fields]="fields.SHAPES" />
+        </ng-template>
+      </mat-tab>
+
+      <mat-tab [label]="'design.tab_home' | translate">
+        <ng-template matTabContent><app-home-blocks /></ng-template>
+      </mat-tab>
+
+      <mat-tab [label]="'design.tab_menu' | translate">
+        <ng-template matTabContent>
+          <h3>{{ 'design.top' | translate }}</h3>
+          <app-look-fields [fields]="fields.TOP" />
+          <app-link-list
+            [links]="now.menu"
+            [most]="8"
+            (changed)="studio.change({ menu: $event })"
+          />
+          <h3>{{ 'design.bottom' | translate }}</h3>
+          <app-look-fields [fields]="fields.BOTTOM" />
+          @for (group of now.footerColumns; track $index; let i = $index) {
+            <div class="group">
+              <div class="line">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{ 'design.column_title' | translate }}</mat-label>
+                  <input
+                    #title
+                    matInput
+                    maxlength="60"
+                    [value]="group.title"
+                    (input)="changeGroup(i, { title: title.value })"
+                  />
+                </mat-form-field>
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'delete_one' | translate: { name: group.title }"
+                  (click)="studio.change({ footerColumns: without(now.footerColumns, i) })"
+                >
+                  <mat-icon svgIcon="delete" />
+                </button>
+              </div>
+              <app-link-list
+                [links]="group.links"
+                [most]="12"
+                (changed)="changeGroup(i, { links: $event })"
+              />
+            </div>
+          }
+          @if (now.footerColumns.length < 4) {
+            <button matButton="outlined" type="button" (click)="addGroup()">
+              <mat-icon svgIcon="add" />
+              {{ 'design.add_column' | translate }}
+            </button>
+          }
+        </ng-template>
+      </mat-tab>
+
+      <mat-tab [label]="'design.tab_features' | translate">
+        <ng-template matTabContent>
+          <app-look-fields [fields]="fields.FEATURES" />
+          <h3>{{ 'design.product_notes' | translate }}</h3>
+          @for (note of now.productNotes; track $index; let i = $index) {
+            <div class="line">
+              <mat-form-field class="sign" appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'design.sign' | translate }}</mat-label>
+                <mat-select [value]="note.sign" (valueChange)="changeNote(i, { sign: $event })">
+                  @for (one of signs; track one) {
+                    <mat-option [value]="one">{{ 'design.sign_' + one | translate }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'site.text' | translate }}</mat-label>
+                <input
+                  #text
+                  matInput
+                  maxlength="80"
+                  [value]="note.text"
+                  (input)="changeNote(i, { text: text.value })"
+                />
+              </mat-form-field>
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'delete_one' | translate: { name: note.text }"
+                (click)="studio.change({ productNotes: without(now.productNotes, i) })"
+              >
+                <mat-icon svgIcon="delete" />
+              </button>
+            </div>
+          }
+          @if (now.productNotes.length < 3) {
+            <button matButton type="button" (click)="addNote()">
+              <mat-icon svgIcon="add" />
+              {{ 'design.add_note' | translate }}
+            </button>
+          }
+        </ng-template>
+      </mat-tab>
+
+      <mat-tab [label]="'design.tab_outlets' | translate">
+        <ng-template matTabContent>
+          <p class="muted">{{ 'design.outlets_about' | translate }}</p>
+          <ul>
+            @for (outlet of now.outlets; track $index; let i = $index) {
+              <li class="line">
+                <div class="fill">
+                  <strong>{{ outlet.name }}, {{ outlet.city }}</strong>
+                  <small class="muted">{{ outlet.address }}</small>
+                </div>
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'edit_one' | translate: { name: outlet.name }"
+                  (click)="editOutlet(i)"
+                >
+                  <mat-icon svgIcon="edit" />
+                </button>
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="'delete_one' | translate: { name: outlet.name }"
+                  (click)="studio.change({ outlets: without(now.outlets, i) })"
+                >
+                  <mat-icon svgIcon="delete" />
+                </button>
+              </li>
+            }
+          </ul>
+          <button matButton="outlined" type="button" (click)="editOutlet(-1)">
+            <mat-icon svgIcon="add" />
+            {{ 'design.add_outlet' | translate }}
+          </button>
+        </ng-template>
+      </mat-tab>
+    </mat-tab-group>
+
+    <app-look-preview />
+  </div>
+} @else {
+  <p class="muted" role="status">{{ 'loading' | translate }}</p>
+}

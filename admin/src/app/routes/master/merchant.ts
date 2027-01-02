@@ -60,6 +60,10 @@ import { MODULES_FIELD, TermValues, feeFields, feesOfForm, feesToForm } from './
             <dd>{{ now.createdAt | date: 'dd/MM/yyyy' }}</dd>
           </div>
           <div>
+            <dt>{{ 'master.domain' | translate }}</dt>
+            <dd>{{ now.domain || '–' }}</dd>
+          </div>
+          <div>
             <dt>{{ 'plan.free_until' | translate }}</dt>
             <dd>{{ (now.freeUntil | date: 'dd/MM/yyyy') || '–' }}</dd>
           </div>
@@ -114,10 +118,10 @@ export class MerchantPage {
   protected readonly shown = computed(() => (this.info.hasValue() ? this.info.value() : null));
 
   protected turn(now: MerchantDetails, state: MerchantState) {
-    const { modules, freeUntil, note } = now;
+    const { modules, freeUntil, note, domain } = now;
     const fees = now.hasOwnFees ? now.fees : null;
     return this.done(
-      this.api.change(now.id, { state, modules, fees, freeUntil, note }).then(
+      this.api.change(now.id, { state, modules, fees, freeUntil, note, domain }).then(
         () => true,
         () => false
       )
@@ -130,6 +134,7 @@ export class MerchantPage {
       modules: now.modules,
       freeUntil: now.freeUntil ?? '',
       note: now.note ?? '',
+      domain: now.domain ?? '',
       ownFees: now.hasOwnFees,
       ...feesToForm(now.fees),
     };
@@ -150,6 +155,7 @@ export class MerchantPage {
           { key: 'freeUntil', label: 'plan.free_until', kind: 'day' },
           { key: 'ownFees', label: 'master.own_fees', kind: 'switch' },
           ...feeFields(x => !!x['ownFees']),
+          { key: 'domain', label: 'master.domain', hint: 'master.domain_hint', maxLength: 200 },
           { key: 'note', label: 'master.note', kind: 'long', maxLength: 1000 },
         ],
         value,
@@ -160,6 +166,7 @@ export class MerchantPage {
             fees: x['ownFees'] ? feesOfForm(x) : null,
             freeUntil: (x['freeUntil'] as string) || null,
             note: (x['note'] as string) || null,
+            domain: (x['domain'] as string) || null,
           } satisfies MerchantTerms),
       })
     );

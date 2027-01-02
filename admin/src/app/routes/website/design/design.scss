@@ -1,0 +1,131 @@
+.state {
+  display: grid;
+  margin: 0;
+}
+
+.hard {
+  margin: 0;
+  color: var(--c3);
+}
+
+.both {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--gap);
+  align-items: start;
+}
+
+app-look-preview {
+  position: sticky;
+  top: 0;
+}
+
+// The tabs scroll sideways by themselves; what is in them lies one under the other.
+.card {
+  display: block;
+  padding-top: 4px;
+}
+
+::ng-deep app-design .mat-mdc-tab-body-content {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding-top: 18px;
+  overflow: hidden;
+
+  > app-look-fields,
+  > app-link-list,
+  > app-home-blocks,
+  > ul {
+    width: 100%;
+  }
+}
+
+h3 {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    display: grid;
+    gap: 6px;
+    padding: 10px 14px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: var(--pan);
+    border: 1px solid var(--line);
+    border-radius: min(var(--radius), 10px);
+
+    &:focus-visible {
+      outline: 2px solid var(--pri);
+    }
+  }
+}
+
+.dots {
+  display: flex;
+
+  i {
+    width: 24px;
+    height: 24px;
+    margin-inline-end: -6px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+}
+
+.group {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: min(var(--radius), 10px);
+}
+
+.line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sign {
+    flex: 0 1 170px;
+  }
+}
+
+ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+
+  small {
+    display: block;
+  }
+}
+
+@media (width < 1100px) {
+  .both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  app-look-preview {
+    position: static;
+  }
+}
