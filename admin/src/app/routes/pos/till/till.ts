@@ -15,9 +15,30 @@ import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { ScanBox, ScanProblem } from '@shared/scan-box';
 import { TakaPipe } from '@shared/taka.pipe';
 import { firstValueFrom } from 'rxjs';
-import { givenPercent, linesOf, offOf, pack, reduced, savings, settle, sumsOf } from '../money';
+import {
+  givenPercent,
+  linesOf,
+  offOf,
+  pack,
+  pricedLoose,
+  reduced,
+  round,
+  savings,
+  settle,
+  spread,
+  sumsOf,
+} from '../money';
 import { PosApi } from '../pos.api';
-import { Approval, CASH, CartGoods, Off, Payment } from '../pos.models';
+import {
+  Approval,
+  CASH,
+  CartGoods,
+  CartLoose,
+  GoodsOnSale,
+  NewBill,
+  Off,
+  Payment,
+} from '../pos.models';
 import { ApprovalDialog } from './approval-dialog';
 import { DiscountDialog, DiscountQuestion } from './discount-dialog';
 import { Drafts } from './drafts';
@@ -67,13 +88,41 @@ export class Till {
   protected readonly savings = computed(() =>
     savings(this.packed().left, this.combosOnSale()).slice(0, 3)
   );
-  private readonly priced = computed(() => [...this.packed().left, ...this.packed().combos]);
+  private readonly priced = computed(() => [
+    ...this.packed().left,
+    ...this.packed().combos,
+    ...pricedLoose(this.draft().loose),
+  ]);
 
   /** With the discounts of single products. */
   private readonly goods = computed(() => reduced(this.priced(), this.draft().itemOff));
   protected readonly lines = computed(() =>
     linesOf(reduced(this.packed().left, this.draft().itemOff))
   );
+
+  protected readonly hasGoods = computed(
+    () => this.draft().goods.length + this.draft().loose.length > 0
+  );
+
+  /** The products that need the serial number of each piece. */
+  protected readonly serials = computed(() => {
+    const counts = new Map<string, { productCode: string; name: string; count: number }>();
+    for (const { productCode, name, asksSerial, quantity } of this.draft().goods)
+      if (asksSerial)
+        counts.set(productCode, {
+          productCode,
+          name,
+          count: (counts.get(productCode)?.count ?? 0) + quantity,
+        });
+    return [...counts.values()].map(x => {
+      const typed = this.draft().serials[x.productCode] ?? [];
+      return { ...x, numbers: Array.from({ length: x.count }, (_, i) => typed[i] ?? '') };
+    });
+  });
+  protected readonly serialsMissing = computed(() => {
+    const all = this.serials().flatMap(x => x.numbers.map(number => number.trim().toUpperCase()));
+    return all.includes('') || new Set(all).size !== all.length;
+  });
 
   // The customer
   protected readonly phoneWrong = computed(
@@ -94,8 +143,8 @@ export class Till {
   // The coupon is asked again whenever the amount or the customer changes.
   protected readonly coupon = resource({
     params: () => {
-      const { coupon, phone, goods } = this.draft();
-      if (!coupon || !goods.length) return undefined;
+      const { coupon, phone } = this.draft();
+      if (!coupon || !this.hasGoods()) return undefined;
       const amount = this.subtotal();
       return { coupon, amount, phone: PHONE.test(phone) ? phone : '' };
     },
@@ -130,6 +179,23 @@ export class Till {
     )
   );
 
+  // What goods of an older bill pay for. When they are worth more, the rest is paid back.
+  private readonly back = computed(() => this.draft().exchange?.value ?? 0);
+  protected readonly toPay = computed(() => round(Math.max(0, this.sums().total - this.back())));
+  protected readonly payBack = computed(() =>
+    this.draft().exchange ? round(Math.max(0, this.back() - this.sums().total)) : 0
+  );
+  protected readonly mustBuyMore = computed(
+    () => !!this.payBack() && this.hasGoods() && !!this.rules()?.noMoneyBack
+  );
+  protected readonly refunds = computed(() => {
+    const payments = this.draft().exchange?.payments ?? [];
+    const amounts = spread(this.payBack(), payments);
+    return payments
+      .map(({ id, type }) => ({ paymentId: id, type, amount: amounts.get(id) ?? 0 }))
+      .filter(x => x.amount > 0);
+  });
+
   // The money
   protected readonly type = signal(CASH);
   protected readonly splits = signal(false);
@@ -140,7 +206,7 @@ export class Till {
   protected readonly reference = signal('');
   protected readonly parts = signal<Record<string, number>>({});
   private readonly payments = computed<Payment[]>(() => {
-    const total = this.sums().total;
+    const total = this.toPay();
     if (this.splits() || this.onCredit())
       return Object.entries(this.parts())
         .filter(([, amount]) => amount > 0)
@@ -149,7 +215,7 @@ export class Till {
       ? [{ type: CASH, amount: this.received() ?? total, reference: null }]
       : [{ type: this.type(), amount: total, reference: this.reference().trim() || null }];
   });
-  protected readonly settled = computed(() => settle(this.sums().total, this.payments()));
+  protected readonly settled = computed(() => settle(this.toPay(), this.payments()));
   protected readonly due = computed(() => (this.onCredit() ? this.settled().left : 0));
   /** How much this customer may still buy on credit. */
   protected readonly room = computed(() => this.known()?.room ?? this.rules()?.creditLimit ?? 0);
@@ -160,13 +226,15 @@ export class Till {
 
   protected readonly busy = signal(false);
   /** The bill just sold, until the next customer. */
-  protected readonly sold = signal<{ code: string; change: number } | null>(null);
+  protected readonly sold = signal<{ code: string; change: number; paidBack: number } | null>(null);
   /** Why goods can no longer be sold, by what their label says. */
   protected readonly lost = signal<Record<string, string>>({});
   protected readonly ready = computed(
     () =>
-      this.draft().goods.length > 0 &&
+      this.hasGoods() &&
       !this.busy() &&
+      !this.serialsMissing() &&
+      !this.mustBuyMore() &&
       !this.phoneWrong() &&
       !this.customer.isLoading() &&
       !this.coupon.isLoading() &&
@@ -183,6 +251,12 @@ export class Till {
     const old = this.draft().goods.find(before);
     if (old && old.scanBy === ScanBy.Piece) throw this.refusal('pos.scanned_before');
     const found = await this.api.goods(code);
+    // Weighed goods, and those that are on the bill in parts already, go on in parts
+    const parts = this.draft().loose.find(x => x.goods.productCode === found.productCode);
+    if (found.loose && !old && (parts || found.loose.fractions || !found.available)) {
+      this.sold.set(null);
+      return this.addLoose(found, (parts?.amount ?? 0) + quantity);
+    }
     if (found.scanBy === ScanBy.Piece && quantity > 1) throw this.refusal('pos.one_by_one');
     const goods = { ...found, quantity: quantity + (old?.quantity ?? 0) };
     if (goods.quantity > found.available)
@@ -195,6 +269,63 @@ export class Till {
 
   private refusal = (key: string, params?: Record<string, number>) =>
     new ScanProblem(this.translate.instant(key, params));
+
+  private addLoose(goods: GoodsOnSale, amount: number) {
+    const { loose } = goods;
+    if (!loose || amount > loose.available)
+      throw this.refusal('pos.only_left', { count: loose?.available ?? 0 });
+    const line: CartLoose = { goods: { ...goods, loose }, amount };
+    const all = this.draft().loose;
+    const same = (x: CartLoose) => x.goods.productCode === goods.productCode;
+    this.drafts.change({
+      loose: all.some(same) ? all.map(x => (same(x) ? line : x)) : [...all, line],
+    });
+    return `${goods.name} × ${amount} ${loose.unit}`;
+  }
+
+  /** Sells parts of a pack instead of whole ones. */
+  protected inParts(goods: CartGoods) {
+    this.remove(goods);
+    const before = this.draft().loose.find(x => x.goods.productCode === goods.productCode);
+    if (!before) this.addLoose(goods, Math.min(1, goods.loose!.available));
+  }
+
+  protected inPacks({ goods }: CartLoose) {
+    this.removeLoose(goods.productCode);
+    const all = this.draft().goods;
+    if (!all.some(x => x.code === goods.code))
+      this.drafts.change({ goods: [...all, { ...goods, quantity: 1 }] });
+  }
+
+  protected removeLoose(productCode: string) {
+    this.drafts.change({
+      loose: this.draft().loose.filter(x => x.goods.productCode !== productCode),
+    });
+  }
+
+  protected setAmount({ goods }: CartLoose, box: HTMLInputElement) {
+    const typed = box.valueAsNumber || 1;
+    const wanted = goods.loose.fractions ? Math.round(typed * 1000) / 1000 : Math.trunc(typed);
+    const least = goods.loose.fractions ? 0.001 : 1;
+    const amount = Math.min(Math.max(least, wanted), goods.loose.available);
+    box.value = `${amount}`;
+    this.drafts.change({
+      loose: this.draft().loose.map(x =>
+        x.goods.productCode === goods.productCode ? { ...x, amount } : x
+      ),
+    });
+    this.lost.update(x => ({ ...x, [`loose ${goods.productCode}`]: '' }));
+  }
+
+  protected setSerial(productCode: string, index: number, number: string) {
+    const numbers = this.serials().find(x => x.productCode === productCode)!.numbers;
+    this.drafts.change({
+      serials: {
+        ...this.draft().serials,
+        [productCode]: numbers.map((x, i) => (i === index ? number.trim() : x)),
+      },
+    });
+  }
 
   protected async discountItem(goods: CartGoods) {
     const { itemOff } = this.draft();
@@ -267,6 +398,8 @@ export class Till {
     this.lost.update(x => ({ ...x, [goods.code]: '' }));
   }
 
+  protected totalOf = (x: CartLoose) => round(x.goods.loose.price * x.amount);
+
   protected lostOf = (goods: CartGoods[]) => goods.find(x => this.lost()[x.code]);
 
   protected countOf = (goods: CartGoods[]) => goods.reduce((sum, x) => sum + x.quantity, 0);
@@ -287,16 +420,22 @@ export class Till {
   protected async sell() {
     if (!this.ready()) return;
     this.busy.set(true);
-    const { goods, phone, name, coupon, itemOff, billOff, approval } = this.draft();
+    const { goods, loose, phone, name, coupon, itemOff, billOff, approval, exchange } =
+      this.draft();
     const { left, combos } = this.packed();
     const sold = new Set(left.map(x => x.productCode));
     const { total, creditUsed } = this.sums();
     const change = this.settled().change;
+    const paidBack = this.payBack();
     try {
-      const code = await this.api.sell({
+      const bill: NewBill = {
         customerPhone: phone || null,
         customerName: name.trim() || null,
         goods: goods.map(({ code, quantity }) => ({ code, quantity })),
+        loose: loose.map(x => ({ productCode: x.goods.productCode, amount: x.amount })),
+        serials: this.serials().flatMap(({ productCode, numbers }) =>
+          numbers.map(serial => ({ productCode, serial }))
+        ),
         combos: combos.map(({ code, quantity }) => ({ code, quantity })),
         coupon: coupon || null,
         itemDiscounts: Object.entries(itemOff)
@@ -308,10 +447,22 @@ export class Till {
         agreedTotal: total,
         due: this.due(),
         payments: this.payments().filter(x => x.amount > 0),
-      });
+      };
+      const code = await (exchange
+        ? this.api.exchange(
+            exchange.code,
+            {
+              pieces: exchange.pieces,
+              loose: exchange.loose,
+              refunds: this.refunds().map(({ paymentId, amount }) => ({ paymentId, amount })),
+              comment: null,
+            },
+            bill
+          )
+        : this.api.sell(bill));
       this.drafts.clear();
       this.startAgain();
-      this.sold.set({ code, change });
+      this.sold.set({ code, change, paidBack });
     } catch {
       // The interceptor has shown the reason, such as a new price or a piece sold at another till.
       // An approval may have run out, so it is asked again.
@@ -352,7 +503,7 @@ export class Till {
 
   /** Brings the prices up to date and marks what somebody else has sold meanwhile. */
   private async readAgain() {
-    const before = this.draft().goods;
+    const { goods: before, loose } = this.draft();
     const lost: Record<string, string> = {};
     const now = await Promise.all(
       before.map(async old => {
@@ -367,8 +518,23 @@ export class Till {
         }
       })
     );
-    if (this.draft().goods !== before) return;
-    this.drafts.change({ goods: now });
+    const looseNow = await Promise.all(
+      loose.map(async old => {
+        const key = `loose ${old.goods.productCode}`;
+        try {
+          const goods = await this.api.goods(old.goods.code);
+          if (!goods.loose) throw this.refusal('pos.whole_only');
+          if (goods.loose.available < old.amount)
+            lost[key] = this.refusal('pos.only_left', { count: goods.loose.available }).message;
+          return { ...old, goods: { ...goods, loose: goods.loose } };
+        } catch (err) {
+          lost[key] = err instanceof ScanProblem ? err.message : this.messages.textOf(err);
+          return old;
+        }
+      })
+    );
+    if (this.draft().goods !== before || this.draft().loose !== loose) return;
+    this.drafts.change({ goods: now, loose: looseNow });
     this.lost.set(lost);
   }
 

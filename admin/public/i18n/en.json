@@ -163,7 +163,17 @@
     "starts_hidden": "A new product starts hidden. Show it on the website from the product list.",
     "price_at_once": "A new MRP takes effect at once.",
     "starts_shown": "A new product shows on the website at once.",
-    "many_pictures": "Many pictures"
+    "many_pictures": "Many pictures",
+    "at_till": "At the till",
+    "in_parts": "Also sold in parts, such as strips, pieces or kilos",
+    "loose_unit": "A part is called",
+    "loose_units": "strip, piece, kg, gram, litre, metre",
+    "loose_size": "How many in a pack",
+    "loose_price": "Price of one part (৳)",
+    "loose_fractions": "Can be split, such as 1.25 kg",
+    "warranty_months": "Warranty in months",
+    "asks_serial": "Ask for the serial number or IMEI of each piece",
+    "till_hint": "Parts and warranty work once they are switched on in the POS settings."
   },
   "variant": {
     "title": "Colours and sizes",
@@ -838,7 +848,24 @@
     "due": "Left to pay later:",
     "due_phone": "A sale on credit needs the customer's phone.",
     "due_room": "This customer may buy for {{amount}} more on credit.",
-    "sell_due": "Sell, {{amount}} later"
+    "sell_due": "Sell, {{amount}} later",
+    "pay_Exchange": "Goods that came back",
+    "in_parts": "By the {{unit}}, {{price}}",
+    "in_packs": "Whole pack, {{price}}",
+    "amount_in": "Amount in {{unit}}",
+    "whole_only": "only whole packs are sold now",
+    "serial": "Serial or IMEI",
+    "serials_of": "Serial numbers of {{name}}",
+    "serials_missing": "Each piece needs its own serial number.",
+    "warranty_months": "{{months}} months warranty",
+    "warranty_until": "Warranty until",
+    "exchange_for": "Exchange for bill {{code}}",
+    "exchange_worth": "{{amount}} comes back in goods. Scan what the customer takes.",
+    "exchange_stop": "Stop the exchange",
+    "exchange_goods": "Goods that came back",
+    "exchange_more": "Money is not paid back. Choose goods for {{amount}} more.",
+    "to_pay": "To pay",
+    "finish": "Finish"
   },
   "bill": {
     "title": "Bills",
@@ -860,7 +887,10 @@
     "done_back": "Taken back. {{amount}} paid back.",
     "item_discount": "The prices are {{amount}} lower by discounts on products",
     "combo": "Combo",
-    "off_due": "{{amount}} comes off what the customer owes."
+    "off_due": "{{amount}} comes off what the customer owes.",
+    "exchange": "Exchange for other goods",
+    "only_exchange": "Money is not paid back here. Exchange the goods for others.",
+    "loose_left": "up to {{amount}} {{unit}}"
   },
   "labels": {
     "title": "Labels and scanning",
@@ -984,7 +1014,21 @@
     "credit": "Selling on credit",
     "credit_sale": "Customers with a phone number may pay later",
     "credit_limit": "One customer may owe",
-    "credit_limit_hint": "On the page Dues a customer can get a limit of their own."
+    "credit_limit_hint": "On the page Dues a customer can get a limit of their own.",
+    "shop_type": "Type of shop",
+    "shop_type_hint": "Fills in what such a shop usually needs. Change what you like, then save.",
+    "type_grocery": "Grocery",
+    "type_pharmacy": "Pharmacy",
+    "type_clothing": "Clothes and shoes",
+    "type_electronics": "Mobiles and electronics",
+    "type_cosmetics": "Cosmetics",
+    "type_hardware": "Hardware",
+    "loose": "Sell parts of a pack, such as strips or kilos",
+    "warranty": "Print the warranty and ask for serial numbers",
+    "back": "Goods that come back",
+    "exchange": "Goods can be exchanged for others",
+    "exchange_in_time": "Exchange only for some days",
+    "no_money_back": "No money back, only other goods"
   },
   "due": {
     "title": "Dues",
@@ -1993,5 +2037,27 @@
     "deleted": "The kind is deleted",
     "ask_delete": "Delete the kind {{name}}?",
     "number_only": "Write a number"
+  },
+  "warranty": {
+    "title": "Warranty",
+    "search": "Serial, IMEI, label, bill or phone",
+    "find": "Find",
+    "about": "Find out when a piece was sold and until when its warranty lasts.",
+    "none_found": "No sold piece matches.",
+    "lasts": "Under warranty",
+    "over": "Warranty is over",
+    "none": "No warranty"
+  },
+  "open_pack": {
+    "title": "Opened packs",
+    "search": "Product or label",
+    "left": "Left",
+    "of": "{{left}} of {{size}}",
+    "opened": "Opened",
+    "correct": "Correct",
+    "correct_of": "Correct {{name}}",
+    "really_left": "Really left",
+    "none_found": "No opened pack matches.",
+    "none_yet": "No pack is open."
   }
 }

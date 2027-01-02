@@ -394,3 +394,18 @@ export interface TransferSuggestion {
   sold: number;
   quantity: number;
 }
+
+/** A pack that was opened at the till to sell parts of it. */
+export interface OpenPack {
+  id: number;
+  uid: string;
+  productName: string;
+  sku: string;
+  unit: string | null;
+  /** How many were in it. */
+  size: number;
+  left: number;
+  expiryDate: string | null;
+  openedAt: string;
+  note: string | null;
+}

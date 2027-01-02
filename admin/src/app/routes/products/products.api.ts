@@ -104,9 +104,15 @@ export class ProductsApi {
 
   changeParent = (id: number, parent: ProductParent) => this.put(`product-parents/${id}`, parent);
 
-  add = (product: ProductFields, categories: CategoryPick[], images: Picture[], scanBy: ScanBy) =>
+  add = (
+    { till, ...product }: ProductFields,
+    categories: CategoryPick[],
+    images: Picture[],
+    scanBy: ScanBy
+  ) =>
     this.post('products', {
       productDTO: product,
+      till,
       freeProducts: [],
       prodCategories: categories,
       images,
@@ -114,9 +120,15 @@ export class ProductsApi {
     });
 
   /** Null leaves the free products as they are. */
-  change = (id: number, product: ProductFields, categories: CategoryPick[], scanBy: ScanBy) =>
+  change = (
+    id: number,
+    { till, ...product }: ProductFields,
+    categories: CategoryPick[],
+    scanBy: ScanBy
+  ) =>
     this.put(`products/${id}`, {
       updateProductDTO: product,
+      till,
       updateFreeProducts: null,
       updateProdCategories: categories,
       scanBy,

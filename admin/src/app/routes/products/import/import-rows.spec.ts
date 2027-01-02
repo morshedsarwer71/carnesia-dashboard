@@ -3,7 +3,8 @@ import { SAMPLE, rowsOf } from './import-rows';
 describe('rowsOf', () => {
   it('reads the sample that people download', () => {
     const rows = rowsOf(SAMPLE.map(row => row.map(String)))!;
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
+    expect(rows[3]).toMatchObject({ looseUnit: 'strip', looseSize: 10, asksSerial: false });
     expect(rows[0]).toMatchObject({ line: 2, sku: 'POLO-RED-M', mrp: 950, discount: 10 });
     expect(rows[0].isPercent).toBe(true);
     expect(rows[2]).toMatchObject({ discount: 20, isPercent: false, size: null });

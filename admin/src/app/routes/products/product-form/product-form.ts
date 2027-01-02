@@ -40,6 +40,7 @@ import {
   detailsFit,
   detailsToSend,
   hasFormatting,
+  neededInParts,
   pickOf,
   salesPrice,
   toFields,
@@ -98,7 +99,7 @@ export class ProductForm implements HasChanges {
 
   protected readonly countries = COUNTRIES;
   protected readonly labelKinds = SCAN_BY;
-  protected readonly units = ['mg', 'g', 'kg', 'ml', 'l'];
+  protected readonly units = ['pcs', 'mg', 'g', 'kg', 'ml', 'l'];
 
   protected readonly data = resource({
     params: () => ({ id: this.id() ?? this.like() }),
@@ -159,6 +160,16 @@ export class ProductForm implements HasChanges {
     points: [EMPTY_FORM.points, [Validators.min(0), Validators.pattern(/^\d*$/)]],
     isNewArrival: [EMPTY_FORM.isNewArrival],
     scanBy: [EMPTY_FORM.scanBy],
+    inParts: [EMPTY_FORM.inParts],
+    looseUnit: [EMPTY_FORM.looseUnit, neededInParts],
+    looseSize: [EMPTY_FORM.looseSize, neededInParts],
+    loosePrice: [EMPTY_FORM.loosePrice, neededInParts],
+    looseFractions: [EMPTY_FORM.looseFractions],
+    warrantyMonths: [
+      EMPTY_FORM.warrantyMonths,
+      [Validators.min(0), Validators.max(600), Validators.pattern(/^\d*$/)],
+    ],
+    asksSerial: [EMPTY_FORM.asksSerial],
     description: [EMPTY_FORM.description],
     details: [EMPTY_FORM.details, detailsFit],
     metaTitle: [EMPTY_FORM.metaTitle],
@@ -271,6 +282,11 @@ export class ProductForm implements HasChanges {
 
   protected warnBeforeClosing(event: BeforeUnloadEvent) {
     if (this.hasChanges()) event.preventDefault();
+  }
+
+  protected checkParts() {
+    for (const key of ['looseUnit', 'looseSize', 'loosePrice'] as const)
+      this.form.controls[key].updateValueAndValidity();
   }
 
   protected setKind(id: number | null) {

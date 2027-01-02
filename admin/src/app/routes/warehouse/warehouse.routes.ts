@@ -100,6 +100,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pieces/piece-desk').then(m => m.PieceDesk),
       },
       {
+        path: 'open-packs',
+        title: 'open_pack.title',
+        canActivate: [needs('stock.scan')],
+        loadComponent: () => import('./open-packs/open-packs').then(m => m.OpenPacks),
+      },
+      {
         path: 'counts',
         title: 'count.title',
         canActivate: [needs('cycle-counts.scan')],

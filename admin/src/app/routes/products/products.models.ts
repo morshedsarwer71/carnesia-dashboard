@@ -75,6 +75,21 @@ export interface ProductFields {
   discount: number;
   upSells: string | null;
   crossSells: string | null;
+  till: TillInfo;
+}
+
+/** How the till sells a product. */
+export interface TillInfo {
+  /** What a part of a pack is called, such as strip or kg. Null: only whole packs are sold. */
+  looseUnit: string | null;
+  /** How many of them are in one pack. */
+  looseSize: number | null;
+  loosePrice: number | null;
+  /** Such as 1.25 kg. */
+  looseFractions: boolean;
+  warrantyMonths: number | null;
+  /** The till asks for the serial number of each piece. */
+  asksSerial: boolean;
 }
 
 /** `GET products/{id}`. */

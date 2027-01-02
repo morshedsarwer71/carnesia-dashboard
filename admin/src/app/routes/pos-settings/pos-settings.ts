@@ -9,24 +9,8 @@ import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LoadProblem } from '@shared/load-problem';
 import { firstValueFrom } from 'rxjs';
-
-interface PosRules {
-  itemDiscount: boolean;
-  billDiscount: boolean;
-  /** In percent, without asking anybody. */
-  discountLimit: number;
-  /** In percent, with an approval. */
-  discountCeiling: number;
-  /** User ids. */
-  noDiscount: string[];
-  approvers: string[];
-  blocksExpired: boolean;
-  /** Null: goods come back at any time. */
-  returnDays: number | null;
-  creditSale: boolean;
-  /** In taka: what one customer may owe. */
-  creditLimit: number;
-}
+import { PosRules } from './pos-settings.models';
+import { SHOP_TYPES } from './shop-types';
 
 interface Person {
   id: string;
@@ -92,6 +76,11 @@ export class PosSettings {
 
   protected change(part: Partial<PosRules>) {
     this.rules.update(now => now && { ...now, ...part });
+  }
+
+  protected readonly shopTypes = Object.keys(SHOP_TYPES);
+  protected fillFor(type: string) {
+    this.rules.update(now => now && { ...now, ...SHOP_TYPES[type](now) });
   }
 
   protected numberIn = (box: HTMLInputElement) => box.valueAsNumber || 0;

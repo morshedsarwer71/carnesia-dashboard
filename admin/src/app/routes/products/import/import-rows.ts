@@ -17,19 +17,35 @@ const COLUMNS = {
   origin: ['Made in', 'Origin'],
   description: ['Description'],
   picture: ['Picture address', 'Picture', 'Image'],
+  looseUnit: ['Part'],
+  looseSize: ['Parts in a pack'],
+  loosePrice: ['Price of a part'],
+  looseFractions: ['Sold by weight'],
+  warrantyMonths: ['Warranty months', 'Warranty'],
+  asksSerial: ['Serial number'],
   kind: ['Kind', 'Kind of product'],
 } as const;
 type Column = keyof typeof COLUMNS;
-const NUMBERS: readonly string[] = ['mrp', 'discount', 'vat', 'weight'];
+const NUMBERS: readonly string[] = [
+  ...['mrp', 'discount', 'vat', 'weight'],
+  ...['looseSize', 'loosePrice', 'warrantyMonths'],
+];
+/** Anything that stands there means yes, except a no. */
+const SWITCHES: readonly string[] = ['looseFractions', 'asksSerial'];
+const NO = ['', 'no', 'n', '0', 'না'];
 
 export const SAMPLE = [
   Object.values(COLUMNS).map(x => x[0]),
   ['Polo shirt', 'Aarong', 'Men > Shirts', 'Red', '', 'M', 'POLO-RED-M', 950, '10%', 5],
   ['Polo shirt', 'Aarong', 'Men > Shirts', 'Red', '', 'L', 'POLO-RED-L', 950, '10%', 5],
   ['Coffee mug', 'Aarong', 'Home', '', '', '', 'MUG-1', 350, 20, 5],
+  [
+    ...['Napa 500 mg', 'Beximco', 'Medicine', '', '', '', 'NAPA-500', 120, '', ''],
+    ...['', '', '', '', '', 'strip', 10, 12],
+  ],
 ];
 
-export interface ImportRow extends Partial<Record<Column, string | number | null>> {
+export interface ImportRow extends Partial<Record<Column, string | number | boolean | null>> {
   /** As the spreadsheet counts. */
   line: number;
   isPercent: boolean;
@@ -60,7 +76,11 @@ export function rowsOf(sheet: string[][]): ImportRow[] | null {
       for (const [key, place] of places) {
         const text = (cells[place] ?? '').trim();
         if (key === 'discount') row.isPercent = text.endsWith('%');
-        row[key as Column] = NUMBERS.includes(key) ? numberOf(text) : text || null;
+        row[key as Column] = NUMBERS.includes(key)
+          ? numberOf(text)
+          : SWITCHES.includes(key)
+            ? !NO.includes(text.toLowerCase())
+            : text || null;
       }
       if (row.kind)
         row.fields = Object.fromEntries(

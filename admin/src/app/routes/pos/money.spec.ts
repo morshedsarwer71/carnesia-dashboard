@@ -1,5 +1,15 @@
-import { givenPercent, linesOf, pack, reduced, savings, settle, spread, sumsOf } from './money';
-import { CartGoods } from './pos.models';
+import {
+  givenPercent,
+  linesOf,
+  pack,
+  pricedLoose,
+  reduced,
+  savings,
+  settle,
+  spread,
+  sumsOf,
+} from './money';
+import { CartGoods, CartLoose } from './pos.models';
 
 const shirt = { productCode: '1', price: 90 };
 const book = { productCode: '2', price: 33.33 };
@@ -23,6 +33,14 @@ describe('money at the till', () => {
       [1, 20],
     ]);
     expect(sumsOf(cart, 0, 0, 5)).toMatchObject({ subtotal: 80, total: 84 });
+  });
+
+  it('adds parts of packs, which no discount of a product reaches', () => {
+    const rice = { productCode: '4', price: 1500, loose: { unit: 'kg', price: 62.5 } };
+    const loose = pricedLoose([{ goods: rice, amount: 1.25 }] as CartLoose[]);
+    const off = { 4: { value: 50, isPercent: true } };
+    expect(reduced(loose, off)[0].before).toBeNull();
+    expect(sumsOf([shirt, ...loose], 0, 0, 0).total).toBe(168.13);
   });
 
   it('counts what the seller gives as the API does', () => {

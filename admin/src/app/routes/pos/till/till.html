@@ -7,6 +7,9 @@
       @if (bill.change) {
         <p class="change">{{ 'pos.give_back' | translate }} {{ bill.change | taka }}</p>
       }
+      @if (bill.paidBack) {
+        <p class="change">{{ 'bill.pay_back' | translate }} {{ bill.paidBack | taka }}</p>
+      }
       <div class="buttons">
         <a matButton="filled" [routerLink]="['/print/receipt', bill.code]">
           <mat-icon svgIcon="print" />
@@ -24,10 +27,24 @@
       <span class="muted">{{ 'pos.held' | translate }}</span>
       @for (bill of drafts.held(); track $index) {
         <button matButton="outlined" type="button" [disabled]="busy()" (click)="resume($index)">
-          {{ bill.name || bill.phone || ('pos.unnamed' | translate) }} ({{ countOf(bill.goods) }})
+          {{ bill.name || bill.phone || ('pos.unnamed' | translate) }} ({{
+            countOf(bill.goods) + bill.loose.length
+          }})
         </button>
       }
     </div>
+  }
+
+  @if (draft().exchange; as old) {
+    <section class="card">
+      <div class="buttons">
+        <strong>{{ 'pos.exchange_for' | translate: { code: old.code } }}</strong>
+        <span>{{ 'pos.exchange_worth' | translate: { amount: (old.value | taka) } }}</span>
+        <button matButton type="button" [disabled]="busy()" (click)="clear()">
+          {{ 'pos.exchange_stop' | translate }}
+        </button>
+      </div>
+    </section>
   }
 
   <div class="till">
@@ -47,6 +64,20 @@
               }
               {{ line.first.price | taka }}
             </small>
+            @if (line.first.warrantyMonths; as months) {
+              <small class="muted">{{ 'pos.warranty_months' | translate: { months } }}</small>
+            }
+            @if (line.first.loose; as loose) {
+              <button
+                matButton
+                type="button"
+                class="switch"
+                [disabled]="busy()"
+                (click)="inParts(line.pieces[line.pieces.length - 1])"
+              >
+                {{ 'pos.in_parts' | translate: { unit: loose.unit, price: (loose.price | taka) } }}
+              </button>
+            }
             @if (lostOf(line.pieces); as piece) {
               <small class="wrong">{{ piece.code }}: {{ lost()[piece.code] }}</small>
             }
@@ -83,6 +114,58 @@
               [disabled]="busy()"
               [attr.aria-label]="'pos.remove' | translate: { name: line.first.name }"
               (click)="remove(lostOf(line.pieces) ?? line.pieces[line.pieces.length - 1])"
+            >
+              <mat-icon svgIcon="close" />
+            </button>
+          </span>
+        </div>
+      }
+      @for (line of draft().loose; track line.goods.productCode) {
+        @let goods = line.goods;
+        <div class="item">
+          @if (goods.imageUrl; as picture) {
+            <img [src]="picture | pictureUrl" alt="" />
+          }
+          <span class="what">
+            {{ goods.name }}
+            <small class="muted">
+              {{ line.amount }} {{ goods.loose.unit }} × {{ goods.loose.price | taka }}
+            </small>
+            @if (goods.available) {
+              <button
+                matButton
+                type="button"
+                class="switch"
+                [disabled]="busy()"
+                (click)="inPacks(line)"
+              >
+                {{ 'pos.in_packs' | translate: { price: (goods.price | taka) } }}
+              </button>
+            }
+            @if (lost()['loose ' + goods.productCode]; as why) {
+              <small class="wrong">{{ why }}</small>
+            }
+          </span>
+          <input
+            #part
+            type="number"
+            [attr.inputmode]="goods.loose.fractions ? 'decimal' : 'numeric'"
+            [min]="goods.loose.fractions ? 0.001 : 1"
+            [max]="goods.loose.available"
+            [step]="goods.loose.fractions ? 'any' : 1"
+            [disabled]="busy()"
+            [attr.aria-label]="'pos.amount_in' | translate: { unit: goods.loose.unit }"
+            [value]="line.amount"
+            (change)="setAmount(line, part)"
+          />
+          <span class="end">
+            <strong>{{ totalOf(line) | taka }}</strong>
+            <button
+              matIconButton
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'pos.remove' | translate: { name: goods.name }"
+              (click)="removeLoose(goods.productCode)"
             >
               <mat-icon svgIcon="close" />
             </button>
@@ -135,7 +218,25 @@
           </button>
         </div>
       }
-      @if (draft().goods.length) {
+      @for (product of serials(); track product.productCode) {
+        <div class="serials">
+          <span>{{ 'pos.serials_of' | translate: { name: product.name } }}</span>
+          @for (number of product.numbers; track $index) {
+            <input
+              #serial
+              maxlength="50"
+              autocomplete="off"
+              autocapitalize="characters"
+              [disabled]="busy()"
+              [attr.aria-label]="'pos.serial' | translate"
+              [placeholder]="'pos.serial' | translate"
+              [value]="number"
+              (change)="setSerial(product.productCode, $index, serial.value)"
+            />
+          }
+        </div>
+      }
+      @if (hasGoods()) {
         <div class="buttons">
           <button matButton type="button" [disabled]="busy()" (click)="hold()">
             {{ 'pos.hold' | translate }}
@@ -149,7 +250,7 @@
       }
     </section>
 
-    @if (draft().goods.length) {
+    @if (hasGoods()) {
       <section class="card">
         <div class="fields">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -237,6 +338,12 @@
           }
           <dt class="sum">{{ 'purchase.total' | translate }}</dt>
           <dd class="sum">{{ sums().total | taka }}</dd>
+          @if (draft().exchange; as old) {
+            <dt>{{ 'pos.exchange_goods' | translate }}</dt>
+            <dd>−{{ old.value | taka }}</dd>
+            <dt class="sum">{{ (payBack() ? 'bill.pay_back' : 'pos.to_pay') | translate }}</dt>
+            <dd class="sum">{{ payBack() || toPay() | taka }}</dd>
+          }
         </dl>
 
         @if (tooHigh()) {
@@ -256,7 +363,23 @@
           <p class="change">{{ 'pos.approved' | translate }}</p>
         }
 
-        @if (splits() || onCredit()) {
+        @if (serialsMissing()) {
+          <p class="wrong">{{ 'pos.serials_missing' | translate }}</p>
+        }
+        @if (mustBuyMore()) {
+          <p class="wrong" role="alert">
+            {{ 'pos.exchange_more' | translate: { amount: (payBack() | taka) } }}
+          </p>
+        }
+        @for (refund of refunds(); track refund.paymentId) {
+          <p class="change">
+            {{ 'pos.pay_' + refund.type | translate }}: {{ refund.amount | taka }}
+          </p>
+        }
+
+        @if (!toPay()) {
+          <!-- Nothing to pay, such as when the goods that came back are worth more -->
+        } @else if (splits() || onCredit()) {
           <div class="parts">
             @for (kind of place.value()?.paymentTypes; track kind) {
               <label>
@@ -296,7 +419,7 @@
                 inputmode="decimal"
                 min="0"
                 step="any"
-                [placeholder]="'' + sums().total"
+                [placeholder]="'' + toPay()"
                 [value]="received() ?? ''"
                 (input)="setReceived(received_)"
               />
@@ -315,12 +438,12 @@
             </mat-form-field>
           }
         }
-        @if (!onCredit()) {
+        @if (toPay() && !onCredit()) {
           <mat-checkbox [checked]="splits()" (change)="splits.set($event.checked)">
             {{ 'pos.split' | translate }}
           </mat-checkbox>
         }
-        @if (rules()?.creditSale) {
+        @if (toPay() && rules()?.creditSale) {
           <mat-checkbox [checked]="onCredit()" (change)="onCredit.set($event.checked)">
             {{ 'pos.on_credit' | translate }}
           </mat-checkbox>
@@ -342,8 +465,8 @@
         }
         <button matButton="filled" type="button" class="pay" [disabled]="!ready()" (click)="sell()">
           {{
-            (busy() ? 'form.saving' : due() ? 'pos.sell_due' : 'pos.take')
-              | translate: { amount: (due() || sums().total | taka) }
+            (busy() ? 'form.saving' : due() ? 'pos.sell_due' : toPay() ? 'pos.take' : 'pos.finish')
+              | translate: { amount: (due() || toPay() | taka) }
           }}
         </button>
       </section>

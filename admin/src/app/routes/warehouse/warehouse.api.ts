@@ -16,6 +16,7 @@ import {
   MissingPiece,
   NewPurchase,
   NewTransfer,
+  OpenPack,
   Piece,
   PieceLine,
   PurchaseLine,
@@ -169,6 +170,10 @@ export class WarehouseApi {
   /** Puts pieces on a shelf: those that had none, or those from another shelf. */
   shelve = (how: 'put-away' | 'move', scan: Scan & { binId: number; fromBinId?: number | null }) =>
     this.send('post', `scans/${how}`, scan);
+
+  openPacks = (query: Signal<Query>) => this.list<OpenPack>('open-packs/list', query);
+  correctPack = (id: number, values: { left: number; note: string }) =>
+    this.send('put', `open-packs/${id}`, values);
 
   counts = (query: Signal<Query>) => this.list<CountLine>('stock-counts/list', query);
   count = (code: string) => this.get<CountLine>(`stock-counts/${code}/summary`);
