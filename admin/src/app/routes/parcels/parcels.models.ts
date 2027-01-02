@@ -110,7 +110,7 @@ export interface Parcel extends Basics {
 
 export interface ParcelDetails {
   parcel: Parcel;
-  readings: { id: number; photo: boolean; text: string | null; at: string }[];
+  readings: { id: number; photo: boolean; text: string | null; isRead: boolean; at: string }[];
   events: { id: number; at: string; status: ParcelStep; text: string | null; by: string }[];
 }
 
@@ -140,6 +140,8 @@ export interface Booked {
   result: 'booked' | 'incomplete' | 'refused' | 'unknown' | 'twice';
   consignmentId: string | null;
   message: string | null;
+  /** An order that waits in the panel, of the same customer. */
+  order: string | null;
   twins: { id: number; name: string; toCollect: number | null; consignmentId: string | null }[];
 }
 

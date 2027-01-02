@@ -9,6 +9,8 @@ export interface MenuItem {
   icon: IconName;
   /** Shown to those who hold one of these. Empty: to everyone. */
   permissions: string[];
+  /** Shown as well to those who hold all of these. */
+  orAll?: string[];
   /** For who runs the system alone. */
   masterOnly?: true;
   /** One of the four places at the bottom of a phone. */
@@ -92,8 +94,9 @@ const MENU: MenuItem[] = [
     route: '/accounts',
     name: 'accounts',
     icon: 'account_balance',
+    permissions: ['accounting.receive', 'banks.manage', 'stores.edit', 'stores.vat.manage'],
     // Every member of the staff may see vendor payments at the start, and not everyone needs this.
-    permissions: ['accounting.receive', 'banks.manage', 'vendors.list', 'stores.vat.manage'],
+    orAll: ['vendors.list', 'vendor-payments.view'],
   },
   {
     route: '/reports',
@@ -122,7 +125,11 @@ export class MenuService {
   private readonly auth = inject(AuthService);
 
   readonly items = computed(() =>
-    MENU.filter(x => this.auth.can(...x.permissions) && (!x.masterOnly || this.auth.isMaster()))
+    MENU.filter(
+      x =>
+        (this.auth.can(...x.permissions) || x.orAll?.every(y => this.auth.can(y))) &&
+        (!x.masterOnly || this.auth.isMaster())
+    )
   );
   /** Those who hold none of the four see what they have. */
   readonly phoneBar = computed(() => {

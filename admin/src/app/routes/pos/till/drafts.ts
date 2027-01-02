@@ -49,8 +49,7 @@ interface Kept {
  */
 @Service()
 export class Drafts {
-  private readonly username = inject(AuthService).user()!.username;
-  private readonly key = `pos-drafts-${this.username}`;
+  private readonly key = `pos-drafts-${inject(AuthService).owner}`;
   private readonly kept = signal<Kept>(readJson<Kept>(this.key) ?? { now: EMPTY, held: [] });
 
   readonly now = computed<Draft>(() => ({ ...EMPTY, ...this.kept().now }));
