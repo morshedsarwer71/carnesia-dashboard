@@ -178,12 +178,14 @@ export class ParcelPage {
       if (wasNew) await this.router.navigate(['/parcels/list', id], { replaceUrl: true });
       let answer = await this.api.book(id, courier, false);
       if (answer.result === 'twice') {
-        const twin = answer.twins[0];
-        const sure = await this.sure('parcel.ask_twice', 'parcel.send_anyway', {
-          name: twin.name,
-          amount: twin.toCollect ?? 0,
-          number: twin.consignmentId ?? '—',
-        });
+        const twin = answer.twins.at(0);
+        const sure = twin
+          ? await this.sure('parcel.ask_twice', 'parcel.send_anyway', {
+              name: twin.name,
+              amount: twin.toCollect ?? 0,
+              number: twin.consignmentId ?? '—',
+            })
+          : await this.sure('parcel.ask_has_order', 'parcel.send_anyway', { order: answer.order });
         if (!sure) return;
         answer = await this.api.book(id, courier, true);
       }
@@ -205,6 +207,10 @@ export class ParcelPage {
       await this.router.navigate(['/parcels/list']);
     });
   }
+
+  /** A courier's refusal is a problem too, and reading changes nothing about it. */
+  protected canReadAgain = () =>
+    !!this.parcel()?.problem && this.details()!.readings.some(x => !x.isRead);
 
   protected readAgain = () => this.work(() => this.api.readAgain(Number(this.id())));
 

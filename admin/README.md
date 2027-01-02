@@ -2,7 +2,7 @@
 
 The Angular panel that replaces the Blazor one (`../Carnesia`) module by module. The Blazor panel stays in use until every module is here.
 
-Ready: login, menu by permission, three styles, products (list, add, change, show or hide, delete). The other modules are in the menu as "Coming later".
+Every module of the menu is here: till, orders, products, warehouse, deliveries, courier parcels, customer support, offers, website, customers, accounts, reports and staff. Who runs the system also sees the merchants and their bills.
 
 It is built on Angular 22, Angular Material and the layout ideas of the free template [ng-matero](https://github.com/ng-matero/ng-matero) (MIT, see `LICENSE.ng-matero`), without its demo pages and the libraries that only those used.
 

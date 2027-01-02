@@ -69,7 +69,9 @@ export class Login {
       await this.auth.login(username.trim(), password, shop.trim().toLowerCase());
       const url = this.returnUrl();
       // Only a page of this panel, never an address that someone put into a link.
-      await this.router.navigateByUrl(url && /^\/(?![/\\])/.test(url) ? url : '/');
+      const target = url && /^\/(?![/\\])/.test(url) ? url : '/';
+      if (this.auth.isSomeoneElse) location.assign(new URL(target.slice(1), document.baseURI));
+      else await this.router.navigateByUrl(target);
     } catch (err) {
       const status = err instanceof HttpErrorResponse ? err.status : 0;
       const known = { 401: 'login.refused', 400: 'login.unknown_shop' }[status];

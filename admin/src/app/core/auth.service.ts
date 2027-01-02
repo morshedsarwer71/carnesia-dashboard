@@ -75,6 +75,8 @@ export class AuthService {
 
   private readonly currentUser = signal<User | null>(null);
   private renewing: Promise<string> | null = null;
+  /** Who was logged in last since this page was loaded. */
+  private seen = '';
 
   readonly user = this.currentUser.asReadonly();
   readonly loggedIn = computed(() => this.currentUser() !== null);
@@ -84,6 +86,17 @@ export class AuthService {
 
   /** Runs the system itself: lets merchants in, bills them and looks after the backup. */
   readonly isMaster = computed(() => this.isAdmin() && !!this.currentUser()?.isMaster);
+
+  /** The shop and the user, for what this browser keeps. Two shops can both have a user of the same name. */
+  get owner() {
+    return [this.merchant, this.currentUser()?.username].filter(Boolean).join('.');
+  }
+
+  /**
+   * Whether someone else was logged in since this page was loaded. Parts of the panel still hold what they read for that
+   * person, so the page has to be loaded afresh.
+   */
+  isSomeoneElse = false;
 
   get hasSession() {
     return this.session !== null;
@@ -150,6 +163,8 @@ export class AuthService {
       isApproved: access.isApproved,
       isMaster: access.isMaster,
     });
+    this.isSomeoneElse ||= this.seen !== '' && this.seen !== this.owner;
+    this.seen = this.owner;
   }
 
   /** A token that is still good, renewed first when it is old. */

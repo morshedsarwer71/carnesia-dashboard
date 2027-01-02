@@ -436,7 +436,7 @@
     "nothing_to_suggest": "The sales of the last {{days}} days show nothing to send"
   },
   "piece": {
-    "title": "UID tracking",
+    "title": "Scan / UID",
     "now": "Now",
     "place": "Shelf",
     "history": "What happened to it",
@@ -729,7 +729,7 @@
     "damaged": "Damaged",
     "needs_shelf": "Put it on a shelf",
     "is_back": "Came back",
-    "shelf_hint": "What came back is stock again once you scan it onto a shelf: Warehouse, Scan.",
+    "shelf_hint": "What came back is stock again once you scan it onto a shelf: Warehouse, Scan / UID.",
     "not_here": "not in this order, already back, or not so many",
     "scanned": "{{product}} came back",
     "take": "Take back ({{count}})",
@@ -1912,7 +1912,10 @@
     "key_api_secret": "Secret Key",
     "their_secret": "The courier gave me a secret",
     "their_secret_hint": "Copy it from the courier’s webhook page",
-    "short_secret": "The secret needs at least 8 characters"
+    "short_secret": "The secret needs at least 8 characters",
+    "ask_has_order": "The customer with this phone number has an order in your panel that was not sent yet: {{order}}. It may be the same one. Send this parcel anyway?",
+    "connect_first": "Connect your courier account first. Then parcels can be sent from here.",
+    "connect_now": "Connect a courier"
   },
   "sign_up": {
     "title": "Open a shop",

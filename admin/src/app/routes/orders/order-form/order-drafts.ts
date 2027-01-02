@@ -22,7 +22,7 @@ export interface OrderDraft {
 /** Kept in this browser for each user. Prices are worked out again when it is taken up. */
 @Service()
 export class OrderDrafts {
-  private readonly key = `order-drafts-${inject(AuthService).user()!.username}`;
+  private readonly key = `order-drafts-${inject(AuthService).owner}`;
   private readonly kept = signal(readJson<OrderDraft[]>(this.key) ?? []);
   readonly all = this.kept.asReadonly();
 

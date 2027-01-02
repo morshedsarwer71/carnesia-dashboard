@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -80,6 +80,15 @@ export class PurchaseForm implements HasChanges {
   protected readonly tried = signal(false);
   protected readonly saving = signal(false);
   private saved = false;
+
+  constructor() {
+    // Nobody has to choose where there is no choice
+    effect(() => {
+      const stores = this.choices.hasValue() ? this.choices.value().stores : [];
+      const { storeId } = this.form.controls;
+      if (stores.length === 1 && storeId.value === null) storeId.setValue(stores[0].id);
+    });
+  }
 
   protected readonly quantityWrong = (x: Line) => !isWhole(x.quantity) || !x.quantity;
   protected readonly priceWrong = (x: Line) => x.price === null || !(x.price >= 0);

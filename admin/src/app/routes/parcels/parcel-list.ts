@@ -13,7 +13,7 @@ import { LoadProblem } from '@shared/load-problem';
 import { PagedList, asPage, asPageSize, asText } from '@shared/paged-list';
 import { PaginatorTexts } from '@shared/paginator-texts';
 import { TakaPipe } from '@shared/taka.pipe';
-import { courierName } from './couriers';
+import { CourierChoice, courierName } from './couriers';
 import { ParcelIntake } from './parcel-intake';
 import { ParcelsApi } from './parcels.api';
 import { GROUPS, GROUP_NAMES, Group, ParcelLine, colourOf, countOf } from './parcels.models';
@@ -39,6 +39,14 @@ const LOOK_AGAIN = 2500;
   ],
   providers: [{ provide: MatPaginatorIntl, useClass: PaginatorTexts }],
   template: `
+    @if (canConnect && couriers.isKnown() && !couriers.key()) {
+      <section class="card connect" role="status">
+        <p>{{ 'parcel.connect_first' | translate }}</p>
+        <a matButton="filled" routerLink="/parcels/courier">
+          {{ 'parcel.connect_now' | translate }}
+        </a>
+      </section>
+    }
     @if (canBook) {
       <app-parcel-intake (taken)="reload()" />
     }
@@ -186,6 +194,18 @@ const LOOK_AGAIN = 2500;
     }
   `,
   styles: `
+    .connect {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .connect p {
+      margin: 0;
+    }
+
     .tick {
       width: 1px;
     }
@@ -233,6 +253,9 @@ export class ParcelList {
   readonly size = input(25, { transform: asPageSize });
 
   protected readonly canBook = inject(AuthService).can('parcels.book');
+  /** Only the merchant's admin gets to the page of the accounts. */
+  protected readonly canConnect = inject(AuthService).isAdmin();
+  protected readonly couriers = inject(CourierChoice);
   protected readonly nameOf = courierName;
   protected readonly groups = GROUP_NAMES;
   protected readonly count = countOf;
