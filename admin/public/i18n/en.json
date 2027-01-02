@@ -31,7 +31,11 @@
     "show_password": "Show the password",
     "submit": "Log in",
     "busy": "Logging in…",
-    "refused": "The username or password is wrong. After 5 wrong tries, wait 5 minutes."
+    "refused": "The username or password is wrong. After 5 wrong tries, wait 5 minutes.",
+    "shop": "Shop code",
+    "shop_hint": "The short name chosen when the shop was opened",
+    "unknown_shop": "There is no shop with this code.",
+    "no_shop_yet": "Open a new shop"
   },
   "home": {
     "hello": "Hello, {{name}}",
@@ -1285,7 +1289,24 @@
     "ask_on": "New bills of {{name}} will have VAT on them.",
     "ask_off": "New bills of {{name}} will have no VAT.",
     "turn_on": "Turn on",
-    "turn_off": "Turn off"
+    "turn_off": "Turn off",
+    "type": "Type",
+    "type_Showroom": "Showroom",
+    "type_DarkStore": "Dark store",
+    "type_none": "Not chosen",
+    "type_hint": "A dark store only packs orders",
+    "opens_at": "Opens at",
+    "closes_at": "Closes at",
+    "hours": "Open",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "place": "Place on the map",
+    "here": "Use where I am now",
+    "finding": "Looking…",
+    "no_place": "The browser did not tell where you are. Type the numbers.",
+    "place_half": "Fill in both latitude and longitude, or neither",
+    "hours_half": "Fill in both the opening and the closing time, or neither",
+    "on_map": "Show on the map"
   },
   "money": {
     "collect": "Money to collect",
@@ -1568,7 +1589,8 @@
     "parcels_view": "See the courier parcels of their store with photos and labels",
     "parcels_book": "Make courier parcels from photos, screenshots and texts, and send them",
     "parcels_status": "Change the status of a parcel by hand and take back returns",
-    "parcels_money": "See and change the courier money and invoices of all stores"
+    "parcels_money": "See and change the courier money and invoices of all stores",
+    "reports_all_stores": "Reports of every store. Without it reports only show the stores where the person works"
   },
   "backup": {
     "title": "Automatic backup",
@@ -1816,5 +1838,46 @@
     "not_ours": "Not ordered in this panel",
     "on_other": "Also on an earlier invoice",
     "sheet": "Download the sheet"
+  },
+  "sign_up": {
+    "title": "Open a shop",
+    "you": "About you",
+    "owner_name": "Merchant name",
+    "nid": "NID number (optional)",
+    "nid_wrong": "10, 13 or 17 digits",
+    "phone": "Mobile number",
+    "phone_hint": "You will log in with it",
+    "phone_wrong": "11 digits, beginning with 01",
+    "email": "Email (optional)",
+    "email_hint": "To set a forgotten password again",
+    "email_wrong": "This is no email address",
+    "password_hint": "At least 8 characters",
+    "shop": "Your shop",
+    "shop_name": "Shop name",
+    "code_wrong": "3 to 30 English letters, digits or hyphens",
+    "code_hint": "Your staff log in with it, such as rahim-store",
+    "first_store": "Your first store",
+    "more_later": "You can add more stores later.",
+    "next": "Open the shop",
+    "busy": "One moment…",
+    "code": "Code from the SMS",
+    "code_sent": "We sent a code to {{phone}}.",
+    "code_again": "Send a new code",
+    "change": "Change something",
+    "closed": "New shops cannot be opened here at the moment.",
+    "to_login": "I already have a shop",
+    "done": "{{name}} is open",
+    "done_hint": "Keep this code. You and your staff log in with it.",
+    "staff_link": "Login address for your staff",
+    "start": "Go to the panel"
+  },
+  "shop_info": {
+    "title": "Shop information",
+    "edit": "Change the information",
+    "nid": "NID number",
+    "nid_new": "New NID number",
+    "nid_keep": "Empty: it stays as it is",
+    "since": "Open since",
+    "email": "Email"
   }
 }

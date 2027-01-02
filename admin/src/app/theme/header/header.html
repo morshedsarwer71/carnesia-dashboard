@@ -97,6 +97,10 @@
       <span>{{ 'profile.title' | translate }}</span>
     </a>
     @if (isAdmin()) {
+      <a mat-menu-item routerLink="/shop-info">
+        <mat-icon svgIcon="storefront" />
+        <span>{{ 'shop_info.title' | translate }}</span>
+      </a>
       <a mat-menu-item routerLink="/pos-settings">
         <mat-icon svgIcon="point_of_sale" />
         <span>{{ 'till.title' | translate }}</span>

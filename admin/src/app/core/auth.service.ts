@@ -13,8 +13,21 @@ interface TokenPair {
 
 interface Session extends TokenPair {
   username: string;
+  /** The code of the shop, when the person named it at the login. */
+  shop?: string;
   /** When this browser received it. The server's own clock may differ. */
   receivedAt: number;
+}
+
+/** Whether new shops can be opened, and whether a code by SMS comes first. */
+export interface SignUpState {
+  isOpen: boolean;
+  needsCode: boolean;
+}
+
+export interface OpenedShop extends TokenPair {
+  shopCode: string;
+  username: string;
 }
 
 export interface User {
@@ -35,6 +48,8 @@ interface Profile {
 }
 
 const KEY = 'admin-session';
+/** Of the last login, so that nobody types it every day. */
+const SHOP = 'admin-shop';
 /** The API's token lasts 15 minutes; it is renewed a little earlier. */
 const TOKEN_AGE = 14 * 60_000;
 const AUTH = '/api/v1/admin/auth';
@@ -65,10 +80,35 @@ export class AuthService {
     return !!user && (anyOf.length === 0 || anyOf.some(x => user.permissions.has(x)));
   }
 
-  async login(username: string, password: string) {
-    const pair = await this.post<TokenPair>('staff-login', { username, password });
-    this.save(pair, username);
+  /** This panel serves one shop only, which `config.json` names. */
+  readonly servesOneShop = !!this.config.merchant;
+
+  /** Whose data is asked for, as the `X-Merchant` header. Empty: the API decides by the address, or takes the first merchant. */
+  get merchant() {
+    return this.config.merchant || (this.session?.shop ?? '');
+  }
+
+  get lastShop() {
+    return readJson<string>(SHOP) ?? '';
+  }
+
+  async login(username: string, password: string, shop = '') {
+    const pair = await this.post<TokenPair>('staff-login', { username, password }, shop);
+    writeJson(SHOP, shop || null);
+    this.save(pair, username, shop);
     await this.loadUser();
+  }
+
+  signUpState = () => firstValueFrom(this.http.get<SignUpState>(this.url('sign-up')));
+  sendSignUpCode = (phone: string) =>
+    firstValueFrom(this.http.post(this.url('sign-up/code'), { phone }, { responseType: 'text' }));
+
+  /** Opens a shop and logs its owner in. */
+  async signUp(form: object): Promise<OpenedShop> {
+    const opened = await firstValueFrom(this.http.post<OpenedShop>(this.url('sign-up'), form));
+    writeJson(SHOP, opened.shopCode);
+    this.save(opened, opened.username, opened.shopCode);
+    return opened;
   }
 
   /** Reads who is logged in and what they may do. */
@@ -145,7 +185,7 @@ export class AuthService {
       if (session.token !== old) return session.token;
       try {
         const pair = await this.post<TokenPair>('refresh', { refreshToken: session.refreshToken });
-        this.save(pair, session.username);
+        this.save(pair, session.username, session.shop);
         return pair.token;
       } catch (err) {
         // Only a clear refusal ends the login. A lost connection does not.
@@ -160,8 +200,9 @@ export class AuthService {
     return readJson<Session>(KEY);
   }
 
-  private save({ token, refreshToken }: TokenPair, username: string) {
-    writeJson(KEY, { token, refreshToken, username, receivedAt: Date.now() } satisfies Session);
+  private save({ token, refreshToken }: TokenPair, username: string, shop?: string) {
+    const session: Session = { token, refreshToken, username, shop, receivedAt: Date.now() };
+    writeJson(KEY, session);
   }
 
   private forget() {
@@ -169,17 +210,18 @@ export class AuthService {
     this.currentUser.set(null);
   }
 
-  private post<T>(path: string, body: unknown) {
-    return firstValueFrom(this.http.post<T>(this.url(path), body, { headers: this.headers() }));
+  private post<T>(path: string, body: unknown, shop = this.merchant) {
+    const headers = this.headers(undefined, this.config.merchant || shop);
+    return firstValueFrom(this.http.post<T>(this.url(path), body, { headers }));
   }
 
   private url(path: string) {
     return `${this.config.apiUrl}${AUTH}/${path}`;
   }
 
-  private headers(token?: string): Record<string, string> {
+  private headers(token?: string, merchant = this.merchant): Record<string, string> {
     return {
-      ...(this.config.merchant && { 'X-Merchant': this.config.merchant }),
+      ...(merchant && { 'X-Merchant': merchant }),
       ...(token && { Authorization: `Bearer ${token}` }),
     };
   }

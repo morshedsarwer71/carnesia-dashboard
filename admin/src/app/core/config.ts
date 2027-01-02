@@ -4,7 +4,7 @@ import { InjectionToken } from '@angular/core';
 export interface AppConfig {
   /** Address of the API, such as `https://api.example.com`. Empty: the same address as this page. */
   apiUrl: string;
-  /** Sent as `X-Merchant`. Empty: the first merchant. */
+  /** Sent as `X-Merchant`. Empty: each person names the shop at the login, and new shops can be opened. */
   merchant: string;
 }
 

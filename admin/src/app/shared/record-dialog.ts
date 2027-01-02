@@ -20,6 +20,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { PictureInput } from './picture-input';
+import { Place, PlaceInput, placeFits } from './place-input';
 import { PictureShape } from './shrink-picture';
 import { Column, ProductLine, ProductLines, linesFit } from './product-lines';
 
@@ -41,6 +42,7 @@ export interface Field<T> {
     | 'time'
     | 'moment'
     | 'picture'
+    | 'place'
     | 'products';
   required?: boolean;
   min?: number;
@@ -83,6 +85,7 @@ export interface RecordForm<T> {
     MatSlideToggleModule,
     TranslatePipe,
     PictureInput,
+    PlaceInput,
     ProductLines,
   ],
   template: `
@@ -108,6 +111,18 @@ export interface RecordForm<T> {
                 @if (form.controls[field.key].touched && form.controls[field.key].invalid) {
                   <p class="wide wrong" role="alert">{{ 'form.required' | translate }}</p>
                 }
+              }
+              @case ('place') {
+                <div class="wide">
+                  <h3>{{ field.label | translate }}</h3>
+                  <app-place-input
+                    [place]="placeOf(field.key)"
+                    (changed)="form.controls[field.key].setValue($event)"
+                  />
+                  @if (form.controls[field.key].touched && form.controls[field.key].invalid) {
+                    <p class="wrong" role="alert">{{ 'store.place_half' | translate }}</p>
+                  }
+                </div>
               }
               @case ('products') {
                 <div class="wide">
@@ -263,6 +278,7 @@ class RecordDialog {
     )
   );
 
+  protected placeOf = (key: string) => this.form.controls[key].value as Place;
   protected linesOf = (key: string) => this.form.controls[key].value as ProductLine[];
 
   protected async save() {
@@ -289,6 +305,9 @@ class RecordDialog {
 
 function rulesOf(field: Field<Record<string, unknown>>) {
   return [
+    ...(field.kind === 'place'
+      ? [(control: AbstractControl<Place>) => (placeFits(control.value) ? null : { place: true })]
+      : []),
     ...(field.kind === 'products'
       ? [
           (control: AbstractControl<ProductLine[]>) =>

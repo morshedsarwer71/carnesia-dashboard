@@ -10,6 +10,7 @@ import { Confirm } from '@shared/confirm';
 import { LoadProblem } from '@shared/load-problem';
 import { problemOfResource } from '@shared/loaded';
 import { Records } from '@shared/record-dialog';
+import { STORE_TYPES, detailsOf, formOf, wrongDetails } from '@shared/store-details';
 import { firstValueFrom } from 'rxjs';
 import { AccountsApi, Store } from './accounts.api';
 
@@ -56,6 +57,28 @@ import { AccountsApi, Store } from './accounts.api';
               <br />
               <a [href]="'tel:' + store.phone">{{ store.phone }}</a>
             </p>
+            @if (store.type || store.opensAt) {
+              <p>
+                @if (store.type) {
+                  {{ 'store.type_' + store.type | translate }}
+                }
+                @if (store.opensAt) {
+                  <span class="muted">
+                    {{ 'store.hours' | translate }}: {{ clock(store.opensAt) }} –
+                    {{ clock(store.closesAt) }}
+                  </span>
+                }
+              </p>
+            }
+            @if (store.latitude !== null) {
+              <a
+                target="_blank"
+                rel="noopener"
+                [href]="'https://www.google.com/maps?q=' + store.latitude + ',' + store.longitude"
+              >
+                {{ 'store.on_map' | translate }}
+              </a>
+            }
             @if (store.vatNumber) {
               <p class="muted">{{ 'store.vat_number' | translate }}: {{ store.vatNumber }}</p>
             }
@@ -125,6 +148,11 @@ export class StoreList {
     loader: () => this.api.vatChanges(),
   });
 
+  protected clock = (time: string | null) => {
+    const [hour, minute] = (time ?? '').split(':');
+    return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) < 12 ? 'AM' : 'PM'}`;
+  };
+
   protected async edit(store: Store | null) {
     const saved = await this.records.edit({
       title: store ? 'store.edit' : 'store.add',
@@ -133,7 +161,19 @@ export class StoreList {
         { key: 'initial', label: 'vendor.initial', maxLength: 10 },
         { key: 'phone', label: 'order.phone', required: true, maxLength: 20 },
         { key: 'vatNumber', label: 'store.vat_number', maxLength: 50 },
+        {
+          key: 'type',
+          label: 'store.type',
+          kind: 'choice',
+          choices: [
+            { value: null, label: 'store.type_none' },
+            ...STORE_TYPES.map(x => ({ value: x, label: 'store.type_' + x })),
+          ],
+        },
+        { key: 'opensAt', label: 'store.opens_at', kind: 'time' },
+        { key: 'closesAt', label: 'store.closes_at', kind: 'time' },
         { key: 'address', label: 'store.address', kind: 'long', required: true, maxLength: 300 },
+        { key: 'place', label: 'store.place', kind: 'place' },
       ],
       value: {
         name: store?.name ?? '',
@@ -141,8 +181,10 @@ export class StoreList {
         phone: store?.phone ?? '',
         vatNumber: store?.vatNumber ?? '',
         address: store?.address ?? '',
+        ...formOf(store),
       },
-      save: x => this.api.saveStore(store?.id ?? null, x),
+      check: wrongDetails,
+      save: x => this.api.saveStore(store?.id ?? null, { ...x, ...detailsOf(x) }),
     });
     if (!saved) return;
     this.messages.done('courier.saved');

@@ -2,6 +2,20 @@
   <form class="card" [formGroup]="form" (ngSubmit)="login()">
     <h1>{{ 'login.title' | translate }}</h1>
 
+    @if (!auth.servesOneShop) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'login.shop' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="shop"
+          autocomplete="organization"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <mat-hint>{{ 'login.shop_hint' | translate }}</mat-hint>
+      </mat-form-field>
+    }
+
     <mat-form-field appearance="outline">
       <mat-label>{{ 'login.username' | translate }}</mat-label>
       <input
@@ -40,6 +54,9 @@
     <button matButton="filled" type="submit" [disabled]="busy()">
       {{ (busy() ? 'login.busy' : 'login.submit') | translate }}
     </button>
+    @if (signUp.value()?.isOpen) {
+      <a matButton="outlined" routerLink="/sign-up">{{ 'login.no_shop_yet' | translate }}</a>
+    }
     <button matButton type="button" (click)="toggleLanguage()">
       {{ settings.language() === 'en' ? 'বাংলা' : 'English' }}
     </button>
