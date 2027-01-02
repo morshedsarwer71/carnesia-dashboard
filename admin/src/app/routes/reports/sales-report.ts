@@ -1,5 +1,4 @@
 import { DatePipe } from '@angular/common';
-import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,7 +13,6 @@ import { problemOfResource } from '@shared/loaded';
 import { asText } from '@shared/paged-list';
 import { downloadSheet } from '@shared/spreadsheet';
 import { TakaPipe } from '@shared/taka.pipe';
-import { Store } from '../warehouse/warehouse.models';
 import { PERIODS, Period, daysOf, keysOf } from './period';
 import { ReportFilters } from './report-filters';
 import { ReportsApi, SalesReport, SalesRow } from './reports.api';
@@ -90,8 +88,8 @@ const date = new DatePipe('en-US');
         >
           <mat-option [value]="null">{{ 'report.all' | translate }}</mat-option>
           <mat-option value="online">{{ 'report.online' | translate }}</mat-option>
-          @for (store of stores.value(); track store.storeId) {
-            <mat-option [value]="store.storeId + ''">{{ store.storeName }}</mat-option>
+          @for (store of stores(); track store.id) {
+            <mat-option [value]="store.id + ''">{{ store.name }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -236,9 +234,7 @@ export class SalesReportPage {
     categoryId: this.categoryId(),
     text: this.text(),
   }));
-  protected readonly stores = httpResource<Store[]>(() => '/api/v1/admin/stores', {
-    defaultValue: [],
-  });
+  protected readonly stores = this.api.stores;
   protected readonly report = this.api.sales(this.query);
   protected readonly problem = problemOfResource(this.report);
   /** The report before stays on the page while the next one loads. */

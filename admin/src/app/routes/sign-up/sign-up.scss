@@ -1,0 +1,51 @@
+main {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 16px;
+}
+
+.card {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 720px);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h2 {
+  margin: 16px 0 4px;
+  font-size: 17px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 8px 16px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.code {
+  font-size: 28px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+a:not([matButton]) {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  color: var(--c3);
+
+  &:empty {
+    display: none;
+  }
+}

@@ -46,7 +46,7 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   const config = inject(APP_CONFIG);
   const auth = inject(AuthService);
 
-  const send = (token: string) => sendWith(token, req, next, config.apiUrl, config.merchant);
+  const send = (token: string) => sendWith(token, req, next, config.apiUrl, auth.merchant);
 
   return from(auth.token()).pipe(
     switchMap(token =>

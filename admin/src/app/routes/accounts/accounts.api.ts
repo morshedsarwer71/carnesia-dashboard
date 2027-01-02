@@ -1,6 +1,7 @@
 import { HttpClient, HttpContext, httpResource } from '@angular/common/http';
 import { Service, Signal, inject } from '@angular/core';
 import { SHOWS_OWN_ERROR } from '@core/api.interceptors';
+import { StoreDetails } from '@shared/store-details';
 import { firstValueFrom } from 'rxjs';
 
 const API = '/api/v1/admin';
@@ -120,7 +121,7 @@ export interface VendorPayment {
   notedBy: string | null;
 }
 
-export interface Store {
+export interface Store extends StoreDetails {
   id: number;
   name: string;
   initial: string | null;

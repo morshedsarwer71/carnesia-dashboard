@@ -9,6 +9,12 @@ export const routes: Routes = [
     loadComponent: () => import('./routes/login/login').then(m => m.Login),
   },
   {
+    path: 'sign-up',
+    title: 'sign_up.title',
+    canActivate: [loggedOut],
+    loadComponent: () => import('./routes/sign-up/sign-up').then(m => m.SignUp),
+  },
+  {
     path: 'print/labels/:code',
     title: 'label.title',
     canActivate: [loggedIn, needs('purchase-orders.view')],
@@ -65,6 +71,12 @@ export const routes: Routes = [
         path: 'pos',
         canActivate: [needs('pos.sell', 'pos.orders.view')],
         loadChildren: () => import('./routes/pos/pos.routes').then(m => m.routes),
+      },
+      {
+        path: 'shop-info',
+        title: 'shop_info.title',
+        canActivate: [adminOnly],
+        loadComponent: () => import('./routes/shop-info/shop-info').then(m => m.ShopInfo),
       },
       {
         path: 'print-settings',

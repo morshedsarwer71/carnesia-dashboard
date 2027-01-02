@@ -15,9 +15,8 @@ import { problemOfResource } from '@shared/loaded';
 import { asNumber, asText } from '@shared/paged-list';
 import { downloadSheet } from '@shared/spreadsheet';
 import { TakaPipe } from '@shared/taka.pipe';
-import { Store } from '../warehouse/warehouse.models';
 import { daysOf } from './period';
-import { PurchaseRow } from './reports.api';
+import { PurchaseRow, ReportsApi } from './reports.api';
 
 /** As many purchases as are read at once. */
 const MOST = 1000;
@@ -69,8 +68,8 @@ const MOST = 1000;
           (valueChange)="show({ storeId: $event })"
         >
           <mat-option [value]="null">{{ 'report.all' | translate }}</mat-option>
-          @for (store of stores.value(); track store.storeId) {
-            <mat-option [value]="store.storeId">{{ store.storeName }}</mat-option>
+          @for (store of stores(); track store.id) {
+            <mat-option [value]="store.id">{{ store.name }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -182,9 +181,7 @@ export class PurchaseReportPage {
     const usual = daysOf('days30');
     return { from: this.from() || usual.from, to: this.to() || usual.to };
   });
-  protected readonly stores = httpResource<Store[]>(() => '/api/v1/admin/stores', {
-    defaultValue: [],
-  });
+  protected readonly stores = inject(ReportsApi).stores;
   protected readonly report = httpResource<PurchaseRow[]>(() => ({
     url: '/api/v1/admin/reports/purchase-orders',
     method: 'POST',

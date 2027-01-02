@@ -1,7 +1,10 @@
 import { HttpClient, HttpContext, httpResource } from '@angular/common/http';
-import { Service, Signal, inject } from '@angular/core';
+import { Service, Signal, computed, inject } from '@angular/core';
 import { SHOWS_OWN_ERROR } from '@core/api.interceptors';
+import { AuthService } from '@core/auth.service';
+import { MyStoresService } from '@core/my-stores';
 import { firstValueFrom } from 'rxjs';
+import { Store } from '../warehouse/warehouse.models';
 
 const API = '/api/v1/admin/reports';
 
@@ -76,6 +79,21 @@ const given = (query: Query) => Object.fromEntries(Object.entries(query).filter(
 @Service()
 export class ReportsApi {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly mine = inject(MyStoresService);
+
+  /** Without this permission the API only reports on the stores where the person works. */
+  private readonly everyStore = computed(() => this.auth.can('reports.all-stores'));
+  private readonly all = httpResource<Store[]>(
+    () => (this.everyStore() ? '/api/v1/admin/stores' : undefined),
+    { defaultValue: [] }
+  );
+  /** The stores to choose from. */
+  readonly stores = computed(() =>
+    this.everyStore()
+      ? this.all.value().map(x => ({ id: x.storeId, name: x.storeName }))
+      : this.mine.all()
+  );
 
   sales = (query: Signal<Query | undefined>) => this.load<SalesReport>('sales/summary', query);
   stock = (query: Signal<Query | undefined>) => this.load<StockReport>('stock/summary', query);

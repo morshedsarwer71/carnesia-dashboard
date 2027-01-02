@@ -27,7 +27,7 @@ Copy `dist/browser` to any web server. An address that is no file has to answer 
 | Name | Meaning |
 | --- | --- |
 | `apiUrl` | Address of the API. Empty: the same address as the panel, with `/api` and `/Images` passed on to the API. This is the simplest. Another address has to be in the API's list of allowed websites (CORS). |
-| `merchant` | Sent as `X-Merchant`. Empty: the first merchant. |
+| `merchant` | The code of the one shop that this panel serves, sent as `X-Merchant`. Empty: one panel for all shops. Everyone types the code of their shop at the login, or follows a link such as `/login?shop=rahim-store`, and new shops can be opened at `/sign-up`. Without a code it is the first merchant. |
 
 It needs the API with `GET /api/v1/admin/products/list`.
 
