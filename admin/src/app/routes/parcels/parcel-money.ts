@@ -1,13 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
 import { RouterLink } from '@angular/router';
 import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LoadProblem } from '@shared/load-problem';
-import { PagedList, asPage, asPageSize } from '@shared/paged-list';
+import { PagedList, asPage, asPageSize, asText } from '@shared/paged-list';
 import { PaginatorTexts } from '@shared/paginator-texts';
 import { Records } from '@shared/record-dialog';
 import { downloadSheet, readSheet } from '@shared/spreadsheet';
@@ -25,7 +27,9 @@ const MOST_LINES = 2000;
     DatePipe,
     RouterLink,
     MatButtonModule,
+    MatFormFieldModule,
     MatIconModule,
+    MatInputModule,
     MatPaginatorModule,
     TranslatePipe,
     LoadProblem,
@@ -92,13 +96,27 @@ const MOST_LINES = 2000;
       <input #file type="file" accept=".csv,.xlsx" hidden (change)="add(file)" />
     </div>
     <p class="muted">{{ 'parcel.about_invoices' | translate }}</p>
+    <div class="toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search wide">
+        <mat-icon matPrefix svgIcon="search" />
+        <input
+          #box
+          matInput
+          type="search"
+          [attr.aria-label]="'parcel.find_invoice' | translate"
+          [placeholder]="'parcel.find_invoice' | translate"
+          [value]="text()"
+          (input)="list.search(box.value)"
+        />
+      </mat-form-field>
+    </div>
 
     @if (list.problem()) {
       <app-load-problem [text]="list.problem()" (again)="list.reload()" />
     } @else if (list.empty()) {
       <div class="empty">
         <mat-icon svgIcon="receipt_long" />
-        <p>{{ 'parcel.no_invoices' | translate }}</p>
+        <p>{{ (text() ? 'parcel.no_such_invoice' : 'parcel.no_invoices') | translate }}</p>
       </div>
     } @else {
       <div class="table-box" [class.loading]="list.loading()" [attr.aria-busy]="list.loading()">
@@ -117,7 +135,10 @@ const MOST_LINES = 2000;
               @let net = netOf(bill);
               <tr>
                 <td>
-                  <a routerLink="/parcels/list" [queryParams]="{ invoice: bill.id, group: 'all' }">
+                  <a
+                    [routerLink]="['/parcels/money', bill.id]"
+                    [queryParams]="{ text: isNumberOf(bill) ? null : text() || null }"
+                  >
                     <strong>{{ bill.number }}</strong>
                   </a>
                   <br />
@@ -169,6 +190,11 @@ const MOST_LINES = 2000;
       margin: 0;
     }
 
+    .wide {
+      flex: 1 1 320px;
+      max-width: 460px;
+    }
+
     dd {
       font-size: 1.15em;
       font-weight: 600;
@@ -184,15 +210,26 @@ export class ParcelMoney {
   private readonly records = inject(Records);
   private readonly messages = inject(MessageService);
 
+  readonly text = input('', { transform: asText });
   readonly page = input(1, { transform: asPage });
   readonly size = input(25, { transform: asPageSize });
   protected readonly netOf = netOf;
   protected readonly sums = this.api.money(computed(() => ({})));
   protected readonly list = new PagedList(
-    this.api.invoices(computed(() => ({ page: this.page(), pageSize: this.size() }))),
+    this.api.invoices(
+      computed(() => ({
+        page: this.page(),
+        pageSize: this.size(),
+        ...(this.text() && { search: this.text() }),
+      }))
+    ),
     this.page,
     this.size
   );
+
+  /** A bill found by an order on it opens with that order, one found by its own number with all. */
+  protected isNumberOf = (bill: Invoice) =>
+    bill.number.toLowerCase().includes(this.text().toLowerCase());
 
   protected example() {
     downloadSheet('courier-bill', [SHEET_HEAD]);

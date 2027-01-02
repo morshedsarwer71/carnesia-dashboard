@@ -59,7 +59,7 @@ import { ParcelsApi } from './parcels.api';
           <strong>{{ label.toCollect | taka }}</strong>
         </div>
         <div class="row small">
-          <span>{{ label.orderNumber }}</span>
+          <span>{{ label.number }} {{ label.orderNumber }}</span>
           <span>{{ label.weight }} kg</span>
         </div>
         @if (label.product || label.note) {

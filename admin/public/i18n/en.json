@@ -1705,7 +1705,7 @@
     "more": "More",
     "product": "Product",
     "note": "Note for the courier",
-    "order_number": "Your order number",
+    "order_number": "The shop’s own order number",
     "weight": "Weight (kg)",
     "amount_from": "It said:",
     "wrong_phone": "Write 11 digits, such as 01712345678",
@@ -1806,6 +1806,15 @@
     "ask_news_again": "The earlier address stops working. Make a new one?",
     "news_address": "Callback URL",
     "news_secret": "Secret",
-    "secret_once": "Copy the secret now. It is not shown again."
+    "secret_once": "Copy the secret now. It is not shown again.",
+    "number": "Order number",
+    "orders": "Orders",
+    "find_invoice": "Invoice, order, consignment, phone or name",
+    "find_order": "Order, consignment, phone or name",
+    "no_such_invoice": "No invoice has this. The order may not be on an invoice yet.",
+    "no_orders": "No such order on this invoice.",
+    "not_ours": "Not ordered in this panel",
+    "on_other": "Also on an earlier invoice",
+    "sheet": "Download the sheet"
   }
 }

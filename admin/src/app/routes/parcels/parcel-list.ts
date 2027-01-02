@@ -10,7 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LoadProblem } from '@shared/load-problem';
-import { PagedList, asNumber, asPage, asPageSize, asText } from '@shared/paged-list';
+import { PagedList, asPage, asPageSize, asText } from '@shared/paged-list';
 import { PaginatorTexts } from '@shared/paginator-texts';
 import { TakaPipe } from '@shared/taka.pipe';
 import { ParcelIntake } from './parcel-intake';
@@ -146,6 +146,8 @@ const LOOK_AGAIN = 2500;
                   </a>
                   <br />
                   <span class="muted">{{ line.phoneNumber || '…' }}</span>
+                  <br />
+                  <span class="muted">{{ line.number }}</span>
                 </td>
                 <td class="wide-only address">{{ line.address }}</td>
                 <td class="number">
@@ -225,7 +227,6 @@ export class ParcelList {
   });
   /** From the address: `silent` or `not-back`, instead of a group. */
   readonly only = input('', { transform: asText });
-  readonly invoice = input(null, { transform: asNumber });
   readonly text = input('', { transform: asText });
   readonly page = input(1, { transform: asPage });
   readonly size = input(25, { transform: asPageSize });
@@ -246,12 +247,10 @@ export class ParcelList {
         page: this.page(),
         pageSize: this.size(),
         ...(this.text() && { search: this.text() }),
-        ...(this.invoice()
-          ? { invoiceId: this.invoice()! }
-          : this.only()
-            ? { [this.only() === 'silent' ? 'silent' : 'notBack']: true }
-            : // A search looks everywhere, or the person thinks that the parcel is gone
-              !this.text() && { status: GROUPS[this.group()].join(',') }),
+        ...(this.only()
+          ? { [this.only() === 'silent' ? 'silent' : 'notBack']: true }
+          : // A search looks everywhere, or the person thinks that the parcel is gone
+            !this.text() && { status: GROUPS[this.group()].join(',') }),
       }))
     ),
     this.page,
