@@ -31,6 +31,12 @@ export const routes: Routes = [
         loadComponent: () => import('./categories/category-list').then(m => m.CategoryList),
       },
       {
+        path: 'kinds',
+        title: 'kind.title',
+        canActivate: [needs('products.manage'), needs('categories.manage')],
+        loadComponent: () => import('./kinds/kind-list').then(m => m.KindList),
+      },
+      {
         path: 'brands',
         title: 'brand.title',
         canActivate: [needs('brands.edit')],

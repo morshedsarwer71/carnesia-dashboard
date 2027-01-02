@@ -2,6 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { SHOWS_OWN_ERROR } from '@core/api.interceptors';
 import { firstValueFrom } from 'rxjs';
+import { ProductField, ProductKind } from './kinds/kind.models';
 
 const API = '/api/v1/admin';
 const ownError = () => new HttpContext().set(SHOWS_OWN_ERROR, true);
@@ -66,6 +67,13 @@ export class CatalogueApi {
   changeBrand = (id: number, brand: object) =>
     firstValueFrom(this.http.put(`${API}/brands/${id}/details`, brand));
   removeBrand = (id: number) => firstValueFrom(this.http.delete(`${API}/brands/${id}/empty`));
+
+  kinds = () => this.get<ProductKind[]>('product-kinds');
+  saveKind = (id: number | null, kind: { name: string; fields: ProductField[] }) =>
+    id === null
+      ? this.post<number>('product-kinds', kind)
+      : firstValueFrom(this.http.put<number>(`${API}/product-kinds/${id}`, kind));
+  removeKind = (id: number) => firstValueFrom(this.http.delete(`${API}/product-kinds/${id}`));
 
   waitingPrices = () => this.get<WaitingPrice[]>('product-prices/waiting');
   approvePrice = (id: number) => this.post(`product-prices/${id}/approve`, null);

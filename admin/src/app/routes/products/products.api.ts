@@ -80,6 +80,7 @@ export class ProductsApi {
         brandId: about.parent.brandId,
         originId: about.parent.originId,
         richDescription: about.parent.description,
+        kindDetails: about.parent.kindDetails,
         prodCategories,
         images,
         variants,

@@ -26,6 +26,9 @@ import { SCAN_BY, StockLabelsApi } from '@shared/labels';
 import { PictureUrlPipe } from '@shared/picture-url.pipe';
 import { shrinkPicture } from '@shared/shrink-picture';
 import { TakaPipe } from '@shared/taka.pipe';
+import { CatalogueApi } from '../catalogue.api';
+import { KindFields } from '../kinds/kind-fields';
+import { Values, wrongFields } from '../kinds/kind.models';
 import { ProductsApi } from '../products.api';
 import { Product, ProductListItem } from '../products.models';
 import { VariantEditor } from './variant-editor';
@@ -70,6 +73,7 @@ interface NewPicture {
     TranslatePipe,
     PictureUrlPipe,
     TakaPipe,
+    KindFields,
     VariantEditor,
     VariantList,
   ],
@@ -80,6 +84,7 @@ interface NewPicture {
 export class ProductForm implements HasChanges {
   protected readonly automatic = inject(Approvals).automatic;
   private readonly api = inject(ProductsApi);
+  private readonly catalogue = inject(CatalogueApi);
   private readonly labels = inject(StockLabelsApi);
   private readonly router = inject(Router);
   private readonly messages = inject(MessageService);
@@ -98,15 +103,16 @@ export class ProductForm implements HasChanges {
   protected readonly data = resource({
     params: () => ({ id: this.id() ?? this.like() }),
     loader: async ({ params: { id } }) => {
-      const [brands, tree, product, scanBy] = await Promise.all([
+      const [brands, tree, product, scanBy, kinds] = await Promise.all([
         this.api.brands(),
         this.api.categories(),
         id ? this.api.get(Number(id)) : undefined,
         id ? undefined : this.labels.ofNewProducts(),
+        this.catalogue.kinds(),
       ]);
       if (product === null) throw new Error(this.translate.instant('product.not_found'));
       const variants = product ? await this.api.variants(product.productParentId) : [];
-      return { brands, categories: categoryOptions(tree), product, variants, scanBy };
+      return { brands, categories: categoryOptions(tree), product, variants, scanBy, kinds };
     },
   });
   protected readonly problem = computed(() => {
@@ -197,6 +203,14 @@ export class ProductForm implements HasChanges {
     }
   );
 
+  /** The kind and its fields belong to all variants together, like the brand. */
+  protected readonly kindId = signal<number | null>(null);
+  protected readonly details = signal<Values>({});
+  protected readonly detailsChanged = signal(false);
+  protected readonly kindFields = computed(
+    () => this.found()?.kinds.find(x => x.id === this.kindId())?.fields ?? []
+  );
+
   /** New pictures in base64, sent when the form is saved. */
   protected readonly added = signal<NewPicture[]>([]);
   private readonly removed = signal<number[]>([]);
@@ -222,6 +236,9 @@ export class ProductForm implements HasChanges {
       const product = this.product();
       if (!product) return;
       this.form.reset(toForm(product));
+      this.kindId.set(product.kindId);
+      this.details.set(product.details ?? {});
+      this.detailsChanged.set(false);
       this.added.set([]);
       this.removed.set([]);
       this.tried.set(false);
@@ -246,6 +263,7 @@ export class ProductForm implements HasChanges {
     return (
       !this.saved &&
       (this.form.dirty ||
+        this.detailsChanged() ||
         this.added().length + this.removed().length > 0 ||
         (this.several() && this.draft.changed()))
     );
@@ -253,6 +271,16 @@ export class ProductForm implements HasChanges {
 
   protected warnBeforeClosing(event: BeforeUnloadEvent) {
     if (this.hasChanges()) event.preventDefault();
+  }
+
+  protected setKind(id: number | null) {
+    this.kindId.set(id);
+    this.detailsChanged.set(true);
+  }
+
+  protected setDetails(values: Values) {
+    this.details.set(values);
+    this.detailsChanged.set(true);
   }
 
   protected async addPictures(box: HTMLInputElement) {
@@ -294,7 +322,12 @@ export class ProductForm implements HasChanges {
     this.form.markAllAsTouched();
     const form = this.form.getRawValue();
     if (this.price() < 0) this.form.controls.discount.setErrors({ tooMuch: true });
-    if (this.form.invalid || this.needsPicture() || (this.several() && !this.draft.complete())) {
+    if (
+      this.form.invalid ||
+      this.needsPicture() ||
+      wrongFields(this.kindFields(), this.details()).length > 0 ||
+      (this.several() && !this.draft.complete())
+    ) {
       this.messages.done('form.incomplete');
       return;
     }
@@ -388,6 +421,7 @@ export class ProductForm implements HasChanges {
       originId: origin.trim(),
       productType,
       description: detailsToSend(details, this.product()),
+      kindDetails: { kindId: this.kindId(), values: this.details() },
     };
   }
 

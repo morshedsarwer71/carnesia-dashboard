@@ -88,6 +88,9 @@ export interface Product extends ProductFields {
   waitingMRP: number | null;
   /** HTML in base64. */
   richDescription: string | null;
+  kindId: number | null;
+  /** The values of the fields of its kind, by the key of the field. */
+  details: Record<string, string> | null;
   prodCategories: CategoryPick[];
   scanBy: ScanBy;
   images: { id: number; imageUrl: string; altImageName: string }[];
@@ -100,6 +103,7 @@ export interface ProductParent {
   productType: string;
   /** HTML in base64. */
   description: string;
+  kindDetails: { kindId: number | null; values: Record<string, string> };
 }
 
 /** What `POST products/with-variants` takes for each colour and size. */

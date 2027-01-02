@@ -18,6 +18,16 @@ describe('rowsOf', () => {
     expect(rows).toEqual([expect.objectContaining({ line: 3, mrp: 1200, brand: null })]);
   });
 
+  it('takes the other columns as fields of the kind', () => {
+    const rows = rowsOf([
+      ['SKU', 'Name', 'MRP', 'Kind', 'Author', 'Pages'],
+      ['A', 'Novel', '100', 'Book', 'Humayun', ''],
+      ['B', 'Mug', '100', '', 'x', ''],
+    ])!;
+    expect(rows[0]).toMatchObject({ kind: 'Book', fields: { Author: 'Humayun' } });
+    expect(rows[1].fields).toBeUndefined();
+  });
+
   it('refuses a sheet without the needed columns', () => {
     expect(rowsOf([['Name'], ['Mug']])).toBeNull();
   });

@@ -17,6 +17,7 @@ const COLUMNS = {
   origin: ['Made in', 'Origin'],
   description: ['Description'],
   picture: ['Picture address', 'Picture', 'Image'],
+  kind: ['Kind', 'Kind of product'],
 } as const;
 type Column = keyof typeof COLUMNS;
 const NUMBERS: readonly string[] = ['mrp', 'discount', 'vat', 'weight'];
@@ -32,6 +33,8 @@ export interface ImportRow extends Partial<Record<Column, string | number | null
   /** As the spreadsheet counts. */
   line: number;
   isPercent: boolean;
+  /** What stands in the other columns, by their names. The API takes those of the kind. */
+  fields?: Record<string, string>;
 }
 
 /** Null when a column that every product needs is not there. */
@@ -42,6 +45,11 @@ export function rowsOf(sheet: string[][]): ImportRow[] | null {
   );
   const has = (key: Column) => places.some(x => x[0] === key && x[1] >= 0);
   if (!has('name') || !has('sku') || !has('mrp')) return null;
+
+  const known = new Set(places.map(x => x[1]));
+  const others = (sheet[0] ?? [])
+    .map((name, place) => ({ name: name.trim(), place }))
+    .filter(x => x.name && !known.has(x.place));
 
   return sheet
     .map((cells, index) => ({ cells, line: index + 1 }))
@@ -54,6 +62,10 @@ export function rowsOf(sheet: string[][]): ImportRow[] | null {
         if (key === 'discount') row.isPercent = text.endsWith('%');
         row[key as Column] = NUMBERS.includes(key) ? numberOf(text) : text || null;
       }
+      if (row.kind)
+        row.fields = Object.fromEntries(
+          others.map(x => [x.name, (cells[x.place] ?? '').trim()]).filter(x => x[1])
+        );
       return row;
     });
 }

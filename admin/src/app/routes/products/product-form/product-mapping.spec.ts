@@ -49,6 +49,8 @@ const product: Product = {
   richDescription: html('<p>এক</p><p>two<br>three</p>'),
   prodCategories: [{ parentCatId: 1, childCatId: 4, gChildCatId: 0 }],
   scanBy: 2,
+  kindId: null,
+  details: null,
   images: [],
 };
 

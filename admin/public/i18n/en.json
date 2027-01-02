@@ -1066,7 +1066,8 @@
     "problems": "{{count}} mistakes. Correct them in the file and choose it again.",
     "ready": "The file is right: {{products}} products in {{variants}} lines. They start hidden on the website, unless new products are approved automatically.",
     "add": "Add {{count}} products",
-    "saved": "{{count}} products are added"
+    "saved": "{{count}} products are added",
+    "step_fields": "For products with fields of their own, add a column named Kind with the name of the kind, and one column for each field."
   },
   "promo": {
     "name": "Name",
@@ -1959,5 +1960,38 @@
     "opens_now": "A shop opens without approval",
     "opens_later": "Waits for your approval",
     "free_days": "Free days at the start"
+  },
+  "yes": "Yes",
+  "no": "No",
+  "kind": {
+    "title": "Product fields",
+    "about": "Make the fields that each kind of product needs, such as the author of a book or the RAM of a phone.",
+    "kind": "Kind of product",
+    "none": "None",
+    "add": "Add a kind",
+    "edit": "Change the kind",
+    "start_from": "Start from an example, or write your own:",
+    "name": "Name, such as Book",
+    "field": "Field",
+    "type": "What goes in",
+    "type_0": "Text",
+    "type_1": "Long text",
+    "type_2": "Number",
+    "type_3": "Choice",
+    "type_4": "Yes or no",
+    "type_5": "Date",
+    "unit": "Unit",
+    "choices": "Choices, with a comma between them",
+    "required": "Required",
+    "on_website": "On the website",
+    "move_up": "Move {{name}} up",
+    "add_field": "Add a field",
+    "loses": "{{count}} products lose what is written in the field that you took away.",
+    "products": "{{count}} products",
+    "none_yet": "No kinds yet. Products can do without.",
+    "saved": "The kind is saved",
+    "deleted": "The kind is deleted",
+    "ask_delete": "Delete the kind {{name}}?",
+    "number_only": "Write a number"
   }
 }

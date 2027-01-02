@@ -54,6 +54,23 @@
           <input matInput formControlName="origin" list="countries" />
           <mat-error>{{ 'form.required' | translate }}</mat-error>
         </mat-form-field>
+        @if (!likeName() && lists.kinds.length) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'kind.kind' | translate }}</mat-label>
+            <mat-select [value]="kindId()" (selectionChange)="setKind($event.value)">
+              <mat-option [value]="null">{{ 'kind.none' | translate }}</mat-option>
+              @for (kind of lists.kinds; track kind.id) {
+                <mat-option [value]="kind.id">{{ kind.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <app-kind-fields
+            [fields]="kindFields()"
+            [values]="details()"
+            [tried]="tried()"
+            (changed)="setDetails($event)"
+          />
+        }
         <datalist id="countries">
           @for (country of countries; track country) {
             <option [value]="country"></option>
