@@ -16,7 +16,7 @@ import { ProductPicker } from '@shared/product-picker';
 import { FoundLine, SheetLines } from '@shared/sheet-lines';
 import { TakaPipe } from '@shared/taka.pipe';
 import { WarehouseApi } from '../warehouse.api';
-import { StockLine } from '../warehouse.models';
+import { PURCHASE_TYPES, StockLine } from '../warehouse.models';
 import { amountOf, isWhole, localDay } from './quantities';
 
 interface Line {
@@ -55,8 +55,7 @@ export class PurchaseForm implements HasChanges {
 
   protected readonly automatic = inject(Approvals).automatic;
   protected readonly canAddVendor = inject(AuthService).can('vendors.create');
-  /** As the old panel writes them. */
-  protected readonly types = ['Cash', 'Credit', 'Consignment'];
+  protected readonly types = PURCHASE_TYPES;
   protected readonly choices = resource({ loader: this.api.choices });
   protected readonly problem = computed(() => {
     const error = this.choices.error();
@@ -67,6 +66,8 @@ export class PurchaseForm implements HasChanges {
     vendorId: [null as number | null, Validators.required],
     storeId: [null as number | null, Validators.required],
     type: ['Cash', Validators.required],
+    /** For credit: until when it is paid. */
+    payBy: [''],
     date: [localDay(new Date()), Validators.required],
     note: [''],
   });
@@ -131,12 +132,13 @@ export class PurchaseForm implements HasChanges {
       this.messages.done('form.incomplete');
       return;
     }
-    const { vendorId, storeId, type, date, note } = this.form.getRawValue();
+    const { vendorId, storeId, type, payBy, date, note } = this.form.getRawValue();
     this.saving.set(true);
     try {
       await this.api.addPurchase({
         createPODTO: {
           poType: type,
+          payBy: type === 'Credit' ? payBy || null : null,
           receiveDate: date,
           vendorId: vendorId!,
           poRcvStoreId: storeId!,

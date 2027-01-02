@@ -81,6 +81,11 @@ export class WarehouseApi {
   purchase = (code: string) => this.get<PurchaseProgress>(`purchase-orders/${code}/progress`);
   approve = (code: string) => this.send('post', `purchase-orders/${code}/approve`);
   cancel = (code: string) => this.send('post', `purchase-orders/${code}/cancel`);
+  changeTerms = (code: string, terms: { type: string; payBy: string | null }) =>
+    this.send('put', `purchase-orders/${code}/terms`, terms);
+  purchaseRules = () => this.get<{ spreadDiscount: boolean }>('purchase-rules');
+  changePurchaseRules = (rules: { spreadDiscount: boolean }) =>
+    this.send('put', 'purchase-rules', rules);
   receive = (code: string, delivery: Delivery) =>
     firstValueFrom(
       this.http.post<DeliveryResult>(`${API}/purchase-orders/${code}/deliveries`, delivery)

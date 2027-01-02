@@ -307,7 +307,8 @@
     "done_cancel": "The purchase is cancelled",
     "send_auto": "Save the purchase",
     "saved_auto": "The purchase is saved and approved",
-    "print": "Print the purchase"
+    "print": "Print the purchase",
+    "pay_by": "Pay by"
   },
   "receive": {
     "title": "Receive goods",
@@ -318,7 +319,12 @@
     "save": "Receive {{count}} pieces",
     "saved": "The delivery is saved",
     "hint_auto": "Count what came. It goes to the shelf and into the stock at once.",
-    "shelved": "{{count}} pieces are in stock, on shelf {{bin}}"
+    "shelved": "{{count}} pieces are in stock, on shelf {{bin}}",
+    "discount": "Discount on the delivery",
+    "discount_kind": "In",
+    "spread": "Share it among the products",
+    "spread_on": "Each product gets cheaper by its share of the value, so your profit is right.",
+    "spread_off": "Only what you owe the vendor gets less. The products keep their purchase price. Goods on consignment always share it."
   },
   "label": {
     "title": "Labels",
@@ -1382,7 +1388,10 @@
     "add_method": "New way to pay",
     "charge_types": "Kinds of charges",
     "charge_types_hint": "What is kept back from your money, such as a delivery fee or a bKash fee.",
-    "add_charge_type": "New kind of charge"
+    "add_charge_type": "New kind of charge",
+    "due": "Due now",
+    "unsold": "On consignment, not sold yet",
+    "to_pay": "Left to pay"
   },
   "site": {
     "banners": "Banners and texts",

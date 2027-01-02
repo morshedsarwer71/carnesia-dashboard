@@ -101,12 +101,28 @@ export interface VendorBalance {
   paid: number;
   /** Below 0 when it was paid in advance. */
   owes: number;
+  /** The part that is to be paid by today. */
+  due: number;
+  /** Goods on consignment that are not sold yet. */
+  unsold: number;
+}
+
+export interface VendorPurchase {
+  code: string;
+  orderedAt: string;
+  received: number;
+  paid: number;
+  type: string;
+  payBy: string | null;
+  /** What is left to pay. Payments to the account cover first what is due first. */
+  open: number;
+  unsold: number;
 }
 
 export interface VendorAccount {
   balance: VendorBalance;
   bankAccount: string | null;
-  purchases: { code: string; orderedAt: string; received: number; paid: number }[];
+  purchases: VendorPurchase[];
   returns: { code: string; day: string | null; amount: number }[];
   payments: VendorPayment[];
 }
