@@ -38,6 +38,8 @@ export interface MerchantDetails {
   hasOwnFees: boolean;
   freeUntil: string | null;
   note: string | null;
+  /** The host name of its own website. */
+  domain: string | null;
   usage: Usage[];
   bills: MerchantBill[];
 }
@@ -49,6 +51,8 @@ export interface MerchantTerms {
   fees: Fees | null;
   freeUntil: string | null;
   note: string | null;
+  /** The host name of its own website. */
+  domain: string | null;
 }
 
 export interface UsualTerms {
