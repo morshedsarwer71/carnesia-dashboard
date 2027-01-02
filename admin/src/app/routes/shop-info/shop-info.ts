@@ -7,6 +7,7 @@ import { MessageService } from '@core/message.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LoadProblem } from '@shared/load-problem';
 import { problemOfResource } from '@shared/loaded';
+import { MerchantBills, Plan, PlanTable } from '@shared/merchant-plan';
 import { Records } from '@shared/record-dialog';
 import { firstValueFrom } from 'rxjs';
 
@@ -26,7 +27,7 @@ const URL = '/api/v1/admin/merchant';
 /** What the merchant said when the shop was opened. */
 @Component({
   selector: 'app-shop-info',
-  imports: [DatePipe, MatButtonModule, TranslatePipe, LoadProblem],
+  imports: [DatePipe, MatButtonModule, TranslatePipe, LoadProblem, PlanTable, MerchantBills],
   template: `
     @if (problem()) {
       <app-load-problem [text]="problem()" (again)="info.reload()" />
@@ -69,6 +70,20 @@ const URL = '/api/v1/admin/merchant';
           <a [href]="link(now)">{{ link(now) }}</a>
         </p>
       </section>
+      @if (plan.hasValue()) {
+        @let own = plan.value();
+        <h2>{{ 'plan.title' | translate }}</h2>
+        @if (own.freeUntil) {
+          <p class="muted">
+            {{ 'plan.free_until' | translate }}: {{ own.freeUntil | date: 'dd/MM/yyyy' }}
+          </p>
+        }
+        <app-plan-table [modules]="own.modules" [fees]="own.fees" [usage]="[own.usage]" />
+        @if (own.bills.length) {
+          <h2>{{ 'master.bills' | translate }}</h2>
+          <app-merchant-bills [bills]="own.bills" />
+        }
+      }
     } @else {
       <p class="muted" role="status">{{ 'loading' | translate }}</p>
     }
@@ -94,6 +109,7 @@ export class ShopInfo {
     url: URL,
     context: new HttpContext().set(SHOWS_OWN_ERROR, true),
   }));
+  protected readonly plan = httpResource<Plan>(() => `${URL}/plan`);
   protected readonly problem = problemOfResource(this.info);
 
   protected link = (info: Info) =>

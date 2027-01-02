@@ -117,6 +117,8 @@
         <mat-icon svgIcon="fact_check" />
         <span>{{ 'approval.title' | translate }}</span>
       </a>
+    }
+    @if (isMaster()) {
       <a mat-menu-item routerLink="/backup">
         <mat-icon svgIcon="backup" />
         <span>{{ 'backup.title' | translate }}</span>

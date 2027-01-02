@@ -9,6 +9,8 @@ export interface MenuItem {
   icon: IconName;
   /** Shown to those who hold one of these. Empty: to everyone. */
   permissions: string[];
+  /** For who runs the system alone. */
+  masterOnly?: true;
   /** One of the four places at the bottom of a phone. */
   onPhoneBar?: true;
 }
@@ -99,6 +101,13 @@ const MENU: MenuItem[] = [
     icon: 'badge',
     permissions: ['users.manage'],
   },
+  {
+    route: '/master',
+    name: 'master',
+    icon: 'storefront',
+    permissions: [],
+    masterOnly: true,
+  },
 ];
 
 /** The modules that the user who is logged in may open. */
@@ -106,7 +115,9 @@ const MENU: MenuItem[] = [
 export class MenuService {
   private readonly auth = inject(AuthService);
 
-  readonly items = computed(() => MENU.filter(x => this.auth.can(...x.permissions)));
+  readonly items = computed(() =>
+    MENU.filter(x => this.auth.can(...x.permissions) && (!x.masterOnly || this.auth.isMaster()))
+  );
   /** Those who hold none of the four see what they have. */
   readonly phoneBar = computed(() => {
     const usual = this.items().filter(x => x.onPhoneBar);
